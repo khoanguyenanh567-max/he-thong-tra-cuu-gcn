@@ -73,6 +73,7 @@
     resultModal: document.getElementById('result-modal'),
     resultModalBackdrop: document.getElementById('result-modal-backdrop'),
     resultModalClose: document.getElementById('result-modal-close'),
+    resultModalIcon: document.getElementById('result-modal-icon'),
     resultModalBadge: document.getElementById('result-modal-badge'),
     resultModalTitle: document.getElementById('result-modal-title'),
     resultModalBody: document.getElementById('result-modal-body'),
@@ -858,15 +859,98 @@
   /* ========================================================================
      Render Kết quả tra cứu trong Modal
      ======================================================================== */
+  function getModalStatusIconSvg(variant) {
+    if (variant === 'success') {
+      return (
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>' +
+        '<polyline points="22 4 12 14.01 9 11.01"></polyline>' +
+        '</svg>'
+      );
+    }
+    if (variant === 'warning') {
+      return (
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' +
+        '<circle cx="12" cy="12" r="10"></circle>' +
+        '<line x1="12" y1="8" x2="12" y2="12"></line>' +
+        '<line x1="12" y1="16" x2="12.01" y2="16"></line>' +
+        '</svg>'
+      );
+    }
+    if (variant === 'error') {
+      return (
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' +
+        '<circle cx="12" cy="12" r="10"></circle>' +
+        '<line x1="15" y1="9" x2="9" y2="15"></line>' +
+        '<line x1="9" y1="9" x2="15" y2="15"></line>' +
+        '</svg>'
+      );
+    }
+    return (
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' +
+      '<circle cx="12" cy="12" r="10"></circle>' +
+      '<line x1="12" y1="16" x2="12" y2="12"></line>' +
+      '<line x1="12" y1="8" x2="12.01" y2="8"></line>' +
+      '</svg>'
+    );
+  }
+
   function setModalHeader(badgeText, badgeVariant, titleText) {
+    const variant = badgeVariant || 'info';
+    if (els.resultModal) {
+      els.resultModal.classList.remove(
+        'modal--success',
+        'modal--warning',
+        'modal--error',
+        'modal--info'
+      );
+      els.resultModal.classList.add('modal--' + variant);
+    }
+    if (els.resultModalIcon) {
+      els.resultModalIcon.className = 'modal-status-icon modal-status-icon--' + variant;
+      els.resultModalIcon.innerHTML = getModalStatusIconSvg(variant);
+    }
     if (els.resultModalBadge) {
       els.resultModalBadge.textContent = badgeText;
-      els.resultModalBadge.className =
-        'modal-badge' + (badgeVariant ? ' modal-badge--' + badgeVariant : '');
+      els.resultModalBadge.className = 'modal-badge modal-badge--' + variant;
     }
     if (els.resultModalTitle) {
       els.resultModalTitle.textContent = titleText;
     }
+  }
+
+  function buildResultSummary(programName, queriedName, matchCount) {
+    const summary = document.createElement('div');
+    summary.className = 'result-summary';
+
+    const progRow = document.createElement('div');
+    progRow.className = 'result-summary__row';
+    const progLabel = document.createElement('span');
+    progLabel.className = 'result-summary__label';
+    progLabel.textContent = 'Chương trình';
+    const progVal = document.createElement('strong');
+    progVal.className = 'result-summary__value';
+    progVal.textContent = programName;
+    progRow.appendChild(progLabel);
+    progRow.appendChild(progVal);
+    summary.appendChild(progRow);
+
+    const queryRow = document.createElement('div');
+    queryRow.className = 'result-summary__row';
+    const queryLabel = document.createElement('span');
+    queryLabel.className = 'result-summary__label';
+    queryLabel.textContent = matchCount > 1 ? 'Từ khóa đối chiếu' : 'Họ và tên tra cứu';
+    const queryVal = document.createElement('strong');
+    queryVal.className = 'result-summary__value';
+    queryVal.textContent =
+      matchCount > 1
+        ? queriedName + ' (' + matchCount + ' kết quả phù hợp)'
+        : queriedName;
+    queryRow.appendChild(queryLabel);
+    queryRow.appendChild(queryVal);
+    summary.appendChild(queryRow);
+
+    return summary;
   }
 
   function buildMatchCard(match) {
@@ -987,13 +1071,10 @@
       return;
     }
 
-    setModalHeader('TÌM THẤY GIẤY CHỨNG NHẬN', 'success', 'Bản gốc sẵn sàng tải xuống');
+    setModalHeader('TÌM THẤY GIẤY CHỨNG NHẬN', 'success', 'Giấy chứng nhận sẵn sàng mở và tải xuống');
     els.resultModalBody.innerHTML = '';
 
-    const summary = document.createElement('div');
-    summary.className = 'result-summary';
-    summary.textContent = 'Chương trình: ' + programName + ' • Từ khóa: ' + queriedName;
-    els.resultModalBody.appendChild(summary);
+    els.resultModalBody.appendChild(buildResultSummary(programName, queriedName, 1));
 
     const list = document.createElement('div');
     list.className = 'result-list';
@@ -1001,9 +1082,9 @@
     els.resultModalBody.appendChild(list);
 
     const note = document.createElement('p');
-    note.className = 'modal-hint result-note';
+    note.className = 'modal-hint modal-hint--success result-note';
     note.textContent =
-      'Lưu ý: Bạn hãy nhấn Xem bản gốc để kiểm tra lại thông tin cá nhân trước khi tải về lưu trữ hoặc nộp minh chứng.';
+      'Lưu ý: Vui lòng nhấn Xem bản gốc để kiểm tra lại thông tin cá nhân trước khi tải xuống lưu trữ hoặc nộp minh chứng.';
     els.resultModalBody.appendChild(note);
 
     renderModalFooter({
@@ -1026,23 +1107,13 @@
     }
 
     setModalHeader(
-      'CÓ ' + matches.length + ' KẾT QUẢ PHÙ HỢP',
+      'TÌM THẤY GIẤY CHỨNG NHẬN',
       'success',
-      'Vui lòng đối chiếu đúng bản của bạn'
+      'Có ' + matches.length + ' kết quả phù hợp — Vui lòng chọn đúng bản của bạn'
     );
     els.resultModalBody.innerHTML = '';
 
-    const summary = document.createElement('div');
-    summary.className = 'result-summary';
-    summary.textContent =
-      'Chương trình: ' +
-      programName +
-      ' • Tìm thấy ' +
-      matches.length +
-      ' tệp khớp với "' +
-      queriedName +
-      '".';
-    els.resultModalBody.appendChild(summary);
+    els.resultModalBody.appendChild(buildResultSummary(programName, queriedName, matches.length));
 
     const list = document.createElement('div');
     list.className = 'result-list';
@@ -1078,9 +1149,9 @@
         '".';
 
     const hint = document.createElement('p');
-    hint.className = 'modal-hint';
+    hint.className = 'modal-hint modal-hint--warning';
     hint.textContent =
-      'Gợi ý: Bạn hãy kiểm tra lại chính tả họ và tên, thử nhập đầy đủ họ đệm hoặc chọn lại đúng chương trình đã tham gia. Nếu cần hỗ trợ thêm, vui lòng liên hệ Ban Tuyên giáo – Truyền thông ở mục Thông tin liên hệ.';
+      'Gợi ý: Bạn hãy kiểm tra lại chính tả họ và tên, thử nhập đầy đủ họ đệm hoặc chọn đúng chương trình đã tham gia. Nếu cần hỗ trợ thêm, vui lòng liên hệ Ban Tuyên giáo – Truyền thông ở mục Thông tin liên hệ.';
 
     els.resultModalBody.appendChild(msg);
     els.resultModalBody.appendChild(hint);
@@ -1098,12 +1169,16 @@
   }
 
   function renderErrorModal(errObj) {
+    const code = (errObj && errObj.code) || '';
+    const isWarning = code === 'E_VALIDATION' || code === 'E_RATE_LIMIT';
+    const badgeVariant = isWarning ? 'warning' : 'error';
+    const badgeLabel = isWarning ? 'LƯU Ý THAO TÁC' : 'LỖI KẾT NỐI / HỆ THỐNG';
     const title = (errObj && errObj.title) || 'Không thể hoàn tất tra cứu';
     const message =
       (errObj && errObj.message) || 'Hệ thống tạm thời gián đoạn. Vui lòng thử lại sau ít giây.';
     const actionHint = (errObj && errObj.actionHint) || '';
 
-    setModalHeader('THÔNG BÁO HỆ THỐNG', 'error', title);
+    setModalHeader(badgeLabel, badgeVariant, title);
     els.resultModalBody.innerHTML = '';
 
     const msg = document.createElement('p');
@@ -1113,7 +1188,7 @@
 
     if (actionHint) {
       const hint = document.createElement('p');
-      hint.className = 'modal-hint';
+      hint.className = 'modal-hint modal-hint--' + badgeVariant;
       hint.textContent = actionHint;
       els.resultModalBody.appendChild(hint);
     }
