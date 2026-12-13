@@ -39,6 +39,12 @@
   const resultSection = document.getElementById('result-section');
   const resultContainer = document.getElementById('result-container');
   const noticeSection = document.getElementById('notice-section');
+  const statProgramCount = document.getElementById('stat-program-count');
+
+  // Navigation & UI enhancement references
+  const navToggle = document.getElementById('nav-toggle');
+  const primaryNav = document.getElementById('primary-nav');
+  const navLinks = Array.from(document.querySelectorAll('.nav-link'));
 
   // State Machine: idle -> validating -> loading -> success | empty | multi | error
   const state = {
@@ -62,6 +68,12 @@
 
   function cleanInputName(raw) {
     return String(raw || '').normalize('NFC').trim().replace(/\s+/g, ' ');
+  }
+
+  function updateStatProgramCount(value) {
+    if (statProgramCount) {
+      statProgramCount.textContent = value;
+    }
   }
 
   function setFieldError(el, errorEl, message) {
@@ -287,7 +299,6 @@
         ${cardsHtml}
       </div>
     `;
-    // Show archival notice only for non-fuzzy multi-matches where real certificates were found
     showNotice(!data.isFuzzyOnly);
     focusResults();
   }
@@ -379,6 +390,7 @@
     refreshBtn.classList.add('is-spinning');
     programStatusText.textContent = 'Đang tải danh sách chương trình từ Google Drive...';
     programSelect.innerHTML = '<option value="">Đang tải danh sách chương trình...</option>';
+    updateStatProgramCount('...');
     updateSearchButtonState();
 
     try {
@@ -408,6 +420,7 @@
         };
         programSelect.innerHTML = '<option value="">Không thể tải danh sách chương trình</option>';
         programStatusText.textContent = err.title;
+        updateStatProgramCount('—');
         renderError(err, { onRetry: () => loadPrograms({ forceRefresh: true }) });
         return;
       }
@@ -420,6 +433,7 @@
         programSelect.disabled = true;
         state.programsLoaded = false;
         programStatusText.textContent = 'Chưa có chương trình khả dụng trong thư mục Google Drive.';
+        updateStatProgramCount('0');
         return;
       }
 
@@ -434,8 +448,10 @@
       programSelect.disabled = false;
       state.programsLoaded = true;
       programStatusText.textContent = `Đã đồng bộ ${list.length} chương trình từ Google Drive.`;
+      updateStatProgramCount(String(list.length));
     } catch (err) {
       if (err && err.name === 'AbortError') return;
+      updateStatProgramCount('—');
       if (err && err.isMissingGasConfig) {
         programSelect.innerHTML = '<option value="">Hệ thống đang cần cấu hình URL Apps Script</option>';
         programStatusText.textContent = 'Chưa cấu hình gasUrl trong public/config.js.';
@@ -473,7 +489,6 @@
       return;
     }
 
-    // Cancel any in-flight search request
     if (state.activeSearchController) {
       state.activeSearchController.abort();
     }
@@ -491,7 +506,6 @@
     try {
       let res;
       if (BACKEND_MODE === 'gas') {
-        // Use text/plain to avoid CORS OPTIONS preflight (unsupported by Google Apps Script)
         res = await fetch(GAS_URL, {
           method: 'POST',
           redirect: 'follow',
@@ -563,6 +577,95 @@
     }
   }
 
+  // Mobile Navigation Drawer & Active Link Feedback
+  function initNavigation() {
+    if (navToggle && primaryNav) {
+      const closeMenu = () => {
+        primaryNav.classList.remove('is-open');
+        navToggle.setAttribute('aria-expanded', 'false');
+        navToggle.setAttribute('aria-label', 'Mở menu điều hướng');
+      };
+
+      navToggle.addEventListener('click', () => {
+        const willOpen = !primaryNav.classList.contains('is-open');
+        primaryNav.classList.toggle('is-open', willOpen);
+        navToggle.setAttribute('aria-expanded', String(willOpen));
+        navToggle.setAttribute('aria-label', willOpen ? 'Đóng menu điều hướng' : 'Mở menu điều hướng');
+      });
+
+      primaryNav.addEventListener('click', (e) => {
+        if (e.target.closest('a')) {
+          closeMenu();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && primaryNav.classList.contains('is-open')) {
+          closeMenu();
+          navToggle.focus();
+        }
+      });
+    }
+
+    if (navLinks.length > 0 && 'IntersectionObserver' in window) {
+      const sectionIds = navLinks
+        .map((link) => link.getAttribute('href'))
+        .filter((href) => href && href.startsWith('#'));
+
+      const setActiveLink = (hash) => {
+        navLinks.forEach((link) => {
+          link.classList.toggle('is-active', link.getAttribute('href') === hash);
+        });
+      };
+
+      navLinks.forEach((link) => {
+        link.addEventListener('click', () => setActiveLink(link.getAttribute('href')));
+      });
+
+      const sectionObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              setActiveLink(`#${entry.target.id}`);
+            }
+          });
+        },
+        { rootMargin: '-25% 0px -60% 0px', threshold: 0.05 }
+      );
+
+      sectionIds.forEach((hash) => {
+        const target = document.querySelector(hash);
+        if (target) sectionObserver.observe(target);
+      });
+    }
+  }
+
+  // Subtle Scroll Reveal Animation
+  function initScrollReveal() {
+    const prefersReduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const elements = document.querySelectorAll('[data-reveal]');
+    if (!elements.length || prefersReduced || !('IntersectionObserver' in window)) {
+      return;
+    }
+
+    document.documentElement.classList.add('js-reveal-ready');
+
+    const observer = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -32px 0px' }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+  }
+
   // Event bindings
   programSelect.addEventListener('change', () => {
     setFieldError(programSelect, programError, '');
@@ -588,6 +691,8 @@
     if (state.activeProgramsController) state.activeProgramsController.abort();
   });
 
-  // Initial sync on load
+  // Initialize UI enhancements and initial program sync
+  initNavigation();
+  initScrollReveal();
   loadPrograms({ forceRefresh: false });
 })();
