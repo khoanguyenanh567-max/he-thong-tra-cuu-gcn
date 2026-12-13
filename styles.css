@@ -76,6 +76,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   font-size: 16px;
   scroll-behavior: smooth;
@@ -93,6 +97,7 @@ body {
   color: var(--color-navy);
   background-color: var(--color-white);
   line-height: 1.65;
+  overflow-x: hidden;
   overflow-x: clip;
 }
 
@@ -734,6 +739,11 @@ body.modal-open {
   text-overflow: ellipsis;
   white-space: nowrap;
   cursor: pointer;
+}
+
+.form-select option {
+  color: var(--color-navy);
+  background-color: var(--color-white);
 }
 
 .form-input-clearable {
@@ -1999,6 +2009,10 @@ body.modal-open {
 .modal-dialog {
   width: 100%;
   max-width: 440px;
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 36px 32px 30px;
   border-radius: var(--radius-xl);
   background: var(--color-white);
