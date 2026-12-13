@@ -1170,7 +1170,7 @@
       : '';
 
     if (!programId) {
-      showFormAlert('Bạn vui lòng chọn chương trình cần tra cứu trước nhé.', 'warning');
+      showFormAlert('Vui lòng chọn chương trình cần tra cứu trước khi tiếp tục.', 'warning');
       if (els.programSelect) els.programSelect.focus();
       return;
     }
