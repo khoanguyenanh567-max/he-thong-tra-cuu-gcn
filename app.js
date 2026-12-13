@@ -13,19 +13,23 @@
   const API_BASE_URL = String(CONFIG.apiBaseUrl || '').replace(/\/+$/, '');
   const REQUEST_TIMEOUT_MS = Number(CONFIG.timeoutMs) > 0 ? Number(CONFIG.timeoutMs) : 25000;
   const INITIAL_VISIBLE_PROGRAMS = 6;
+  const FILTER_DEBOUNCE_MS = 120;
 
   const state = {
     programs: [],
     programsLoaded: false,
     programsError: null,
+    syncedAt: '',
     selectedProgramId: '',
     filterQuery: '',
     showAllPrograms: false,
+    isSearching: false,
     activeProgramsController: null,
     activeSearchController: null,
     modalCloseTimers: new WeakMap(),
     lastFocusedElement: null,
     highlightTimer: null,
+    filterDebounceTimer: null,
     sessionId: getOrCreateSessionId(),
   };
 
@@ -53,6 +57,7 @@
     submitLabel: document.querySelector('#submit-btn .btn-submit__label'),
 
     statPrograms: document.getElementById('stat-programs'),
+    statSynced: document.getElementById('stat-synced'),
     statStatusDot: document.getElementById('stat-status-dot'),
     statStatusText: document.getElementById('stat-status-text'),
 
@@ -113,6 +118,40 @@
     }
   }
 
+  function isSafeHttpUrl(url) {
+    if (typeof url !== 'string' || !url.trim()) return false;
+    try {
+      const parsed = new URL(url, window.location.origin);
+      return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function formatDateVi(isoString, includeTime) {
+    if (!isoString) return '';
+    const date = new Date(isoString);
+    if (Number.isNaN(date.getTime())) return '';
+    try {
+      if (includeTime) {
+        return new Intl.DateTimeFormat('vi-VN', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        }).format(date);
+      }
+      return new Intl.DateTimeFormat('vi-VN', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+      }).format(date);
+    } catch (_) {
+      return '';
+    }
+  }
+
   function isInAppBrowser() {
     const ua = navigator.userAgent || navigator.vendor || window.opera || '';
     return /FBAN|FBAV|Instagram|Zalo|Line|BytedanceWebview|TikTok|Messenger/i.test(ua);
@@ -120,6 +159,10 @@
 
   function showToast(message, type) {
     if (!els.toastContainer || !message) return;
+    while (els.toastContainer.children.length >= 3) {
+      els.toastContainer.removeChild(els.toastContainer.firstChild);
+    }
+
     const toast = document.createElement('div');
     toast.className = 'toast' + (type === 'error' ? ' toast--error' : '');
     toast.textContent = message;
@@ -141,7 +184,7 @@
         await navigator.clipboard.writeText(text);
         return true;
       } catch (_) {
-        // fallback bên dưới
+        // Dự phòng cho trình duyệt cũ hoặc trình duyệt tích hợp
       }
     }
 
@@ -191,22 +234,25 @@
       els.fullnameError.hidden = true;
       els.fullnameError.textContent = '';
       els.fullnameInput.classList.remove('is-invalid');
+      els.fullnameInput.removeAttribute('aria-invalid');
       return;
     }
     els.fullnameError.textContent = message;
     els.fullnameError.hidden = false;
+    els.fullnameInput.classList.remove('is-valid');
     els.fullnameInput.classList.add('is-invalid');
+    els.fullnameInput.setAttribute('aria-invalid', 'true');
   }
 
   function updateSubmitAvailability() {
     if (!els.submitBtn) return;
-    const isBusy = els.submitBtn.classList.contains('is-loading');
+    const isBusy = state.isSearching || els.submitBtn.classList.contains('is-loading');
     const canSubmit = state.programsLoaded && state.programs.length > 0 && !isBusy;
     els.submitBtn.disabled = !canSubmit;
   }
 
   /* ========================================================================
-     Fetch với timeout bao phủ cả fetch() và đọc body res.text()
+     Fetch có kiểm soát timeout cho toàn bộ quá trình kết nối & đọc dữ liệu
      ======================================================================== */
   async function fetchJsonWithTimeout(url, options, timeoutMs, externalController) {
     const controller = externalController || new AbortController();
@@ -264,7 +310,7 @@
   }
 
   /* ========================================================================
-     Tải danh mục chương trình & Render cả Dropdown lẫn Directory
+     Tải danh mục chương trình & Render Dropdown + Directory
      ======================================================================== */
   function buildProgramsEndpoint(forceRefresh) {
     if (API_MODE === 'gas') {
@@ -370,9 +416,21 @@
     top.appendChild(icon);
     top.appendChild(badge);
 
+    const body = document.createElement('div');
+    body.className = 'program-card__body';
+
     const title = document.createElement('h3');
     title.className = 'program-card__title';
     title.textContent = program.name;
+    body.appendChild(title);
+
+    const formattedDate = formatDateVi(program.updatedAt, false);
+    if (formattedDate) {
+      const dateEl = document.createElement('p');
+      dateEl.className = 'program-card__date';
+      dateEl.textContent = 'Cập nhật: ' + formattedDate;
+      body.appendChild(dateEl);
+    }
 
     const footer = document.createElement('div');
     footer.className = 'program-card__footer';
@@ -393,7 +451,7 @@
     footer.appendChild(arrow);
 
     card.appendChild(top);
-    card.appendChild(title);
+    card.appendChild(body);
     card.appendChild(footer);
 
     card.addEventListener('click', function () {
@@ -467,7 +525,7 @@
       const p = document.createElement('p');
       p.textContent = normQuery
         ? 'Thử nhập từ khóa ngắn gọn hơn hoặc xóa bộ lọc để xem toàn bộ danh mục.'
-        : 'Vui lòng nhấn làm mới sau ít phút khi Ban Tuyên giáo cập nhật thư mục mới.';
+        : 'Vui lòng nhấn làm mới sau ít phút khi Ban Tuyên giáo – Truyền thông cập nhật thư mục mới.';
 
       const actionBtn = document.createElement('button');
       actionBtn.type = 'button';
@@ -496,7 +554,8 @@
       return;
     }
 
-    const shouldTruncate = !normQuery && !state.showAllPrograms && filtered.length > INITIAL_VISIBLE_PROGRAMS;
+    const shouldTruncate =
+      !normQuery && !state.showAllPrograms && filtered.length > INITIAL_VISIBLE_PROGRAMS;
     const visibleItems = shouldTruncate ? filtered.slice(0, INITIAL_VISIBLE_PROGRAMS) : filtered;
 
     const fragment = document.createDocumentFragment();
@@ -549,7 +608,7 @@
       }
     }, 420);
 
-    showToast('Đã chọn: ' + program.name);
+    showToast('Đã chọn chương trình: ' + program.name);
   }
 
   function setRefreshSpinning(isSpinning) {
@@ -578,7 +637,7 @@
         if (els.programSelect) els.programSelect.value = matched.id;
       }
     } catch (_) {
-      // Bỏ qua nếu URL không hợp lệ
+      // Bỏ qua nếu tham số URL không hợp lệ
     }
   }
 
@@ -594,7 +653,7 @@
     const endpoint = buildProgramsEndpoint(Boolean(forceRefresh));
     if (!endpoint) {
       state.programsLoaded = false;
-      state.programsError = 'Chưa cấu hình địa chỉ máy chủ tra cứu (config.js).';
+      state.programsError = 'Chưa cấu hình địa chỉ máy chủ tra cứu trong tệp config.js.';
       setStatus('error', 'Thiếu cấu hình');
       if (els.programHint) els.programHint.textContent = state.programsError;
       renderProgramsDirectory();
@@ -609,11 +668,17 @@
     }
 
     try {
-      const data = await fetchJsonWithTimeout(endpoint, { method: 'GET' }, REQUEST_TIMEOUT_MS, controller);
+      const data = await fetchJsonWithTimeout(
+        endpoint,
+        { method: 'GET' },
+        REQUEST_TIMEOUT_MS,
+        controller
+      );
       if (state.activeProgramsController !== controller) return;
 
       if (data.status === 'error') {
-        const errMessage = (data.error && data.error.message) || 'Không thể tải danh sách chương trình.';
+        const errMessage =
+          (data.error && data.error.message) || 'Không thể tải danh sách chương trình.';
         throw new Error(errMessage);
       }
 
@@ -626,11 +691,13 @@
           return {
             id: String(item.id),
             name: String(item.name).trim(),
+            updatedAt: item.updatedAt ? String(item.updatedAt) : '',
           };
         });
 
       state.programsLoaded = true;
       state.programsError = null;
+      state.syncedAt = data.syncedAt ? String(data.syncedAt) : '';
 
       applyProgramFromUrlParam();
       renderProgramsSelect();
@@ -638,6 +705,12 @@
 
       if (els.statPrograms) {
         els.statPrograms.textContent = String(state.programs.length);
+      }
+      if (els.statSynced) {
+        const syncedLabel = formatDateVi(state.syncedAt, true);
+        els.statSynced.textContent = syncedLabel
+          ? 'Đồng bộ gần nhất: ' + syncedLabel
+          : 'Đồng bộ trực tiếp từ kho lưu trữ';
       }
       setStatus('ready', 'Sẵn sàng tra cứu');
 
@@ -657,7 +730,8 @@
       state.programsError = (err && err.message) || 'Không thể kết nối máy chủ tra cứu.';
       if (!state.programsLoaded) {
         if (els.programSelect) {
-          els.programSelect.innerHTML = '<option value="">Không tải được danh sách chương trình</option>';
+          els.programSelect.innerHTML =
+            '<option value="">Không tải được danh sách chương trình</option>';
           els.programSelect.disabled = true;
         }
         if (els.statPrograms) els.statPrograms.textContent = '--';
@@ -676,9 +750,37 @@
   }
 
   /* ========================================================================
-     Quản lý Modal (chống kẹt scroll-lock body.modal-open)
+     Quản lý Modal (chống kẹt cuộn & hỗ trợ Focus Trap chuẩn tiếp cận)
      ======================================================================== */
+  function getFocusableElements(container) {
+    if (!container) return [];
+    const selector =
+      'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    return Array.from(container.querySelectorAll(selector)).filter(function (el) {
+      return !el.hidden && el.offsetParent !== null;
+    });
+  }
+
+  function handleModalKeydown(e) {
+    if (!els.resultModal || els.resultModal.hidden || e.key !== 'Tab') return;
+    const dialog = els.resultModal.querySelector('.modal-dialog');
+    const focusables = getFocusableElements(dialog);
+    if (!focusables.length) return;
+
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
   function clearModalTimer(modalEl) {
+    if (!modalEl) return;
     const existingTimer = state.modalCloseTimers.get(modalEl);
     if (existingTimer) {
       window.clearTimeout(existingTimer);
@@ -727,7 +829,10 @@
 
       if (typeof overrideCallback === 'function') {
         overrideCallback();
-      } else if (state.lastFocusedElement && typeof state.lastFocusedElement.focus === 'function') {
+      } else if (
+        state.lastFocusedElement &&
+        typeof state.lastFocusedElement.focus === 'function'
+      ) {
         state.lastFocusedElement.focus();
       }
     }, 190);
@@ -741,7 +846,8 @@
   function setModalHeader(badgeText, badgeVariant, titleText) {
     if (els.resultModalBadge) {
       els.resultModalBadge.textContent = badgeText;
-      els.resultModalBadge.className = 'modal-badge' + (badgeVariant ? ' modal-badge--' + badgeVariant : '');
+      els.resultModalBadge.className =
+        'modal-badge' + (badgeVariant ? ' modal-badge--' + badgeVariant : '');
     }
     if (els.resultModalTitle) {
       els.resultModalTitle.textContent = titleText;
@@ -752,6 +858,22 @@
     const item = document.createElement('article');
     item.className = 'result-item';
 
+    const mime = String(match.mimeType || '').toLowerCase();
+    const isPdf = mime.indexOf('pdf') !== -1;
+
+    const head = document.createElement('div');
+    head.className = 'result-item__head';
+
+    const iconWrap = document.createElement('span');
+    iconWrap.className = 'result-item__icon';
+    iconWrap.setAttribute('aria-hidden', 'true');
+    iconWrap.innerHTML = isPdf
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>';
+
+    const infoWrap = document.createElement('div');
+    infoWrap.className = 'result-item__info';
+
     const nameEl = document.createElement('h3');
     nameEl.className = 'result-item__name';
     nameEl.textContent = match.fileName || match.name || 'Giấy chứng nhận điện tử';
@@ -759,45 +881,61 @@
     const meta = document.createElement('div');
     meta.className = 'result-item__meta';
 
-    const mime = String(match.mimeType || '').toLowerCase();
-    const formatLabel = mime.indexOf('pdf') !== -1 ? 'PDF bản gốc' : 'Ảnh bản gốc';
     const formatPill = document.createElement('span');
     formatPill.className = 'result-pill';
-    formatPill.textContent = formatLabel;
+    formatPill.textContent = isPdf ? 'Tệp PDF bản gốc' : 'Hình ảnh bản gốc';
     meta.appendChild(formatPill);
 
-    if (typeof match.score === 'number' && match.score < 1) {
+    if (typeof match.score === 'number') {
       const scorePill = document.createElement('span');
-      scorePill.className = 'result-pill';
-      scorePill.textContent = 'Độ khớp ~' + Math.round(match.score * 100) + '%';
+      if (match.score >= 0.98) {
+        scorePill.className = 'result-pill result-pill--exact';
+        scorePill.textContent = 'Khớp chính xác';
+      } else {
+        scorePill.className = 'result-pill';
+        scorePill.textContent = 'Độ khớp ~' + Math.round(match.score * 100) + '%';
+      }
       meta.appendChild(scorePill);
     }
+
+    infoWrap.appendChild(nameEl);
+    infoWrap.appendChild(meta);
+    head.appendChild(iconWrap);
+    head.appendChild(infoWrap);
 
     const actions = document.createElement('div');
     actions.className = 'result-item__actions';
 
-    if (match.viewUrl) {
+    if (isSafeHttpUrl(match.viewUrl)) {
       const viewLink = document.createElement('a');
       viewLink.href = match.viewUrl;
       viewLink.target = '_blank';
       viewLink.rel = 'noopener noreferrer';
       viewLink.className = 'btn-result-secondary';
-      viewLink.textContent = 'Xem bản gốc';
+      viewLink.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
+        '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>' +
+        '<circle cx="12" cy="12" r="3"></circle>' +
+        '</svg><span>Xem bản gốc</span>';
       actions.appendChild(viewLink);
     }
 
-    if (match.downloadUrl) {
+    if (isSafeHttpUrl(match.downloadUrl)) {
       const downloadLink = document.createElement('a');
       downloadLink.href = match.downloadUrl;
       downloadLink.target = '_blank';
       downloadLink.rel = 'noopener noreferrer';
       downloadLink.className = 'btn-result-primary';
-      downloadLink.textContent = 'Tải xuống ngay';
+      downloadLink.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">' +
+        '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>' +
+        '<polyline points="7 10 12 15 17 10"></polyline>' +
+        '<line x1="12" y1="15" x2="12" y2="3"></line>' +
+        '</svg><span>Tải xuống ngay</span>';
       actions.appendChild(downloadLink);
     }
 
-    item.appendChild(nameEl);
-    item.appendChild(meta);
+    item.appendChild(head);
     item.appendChild(actions);
     return item;
   }
@@ -847,6 +985,12 @@
     list.appendChild(buildMatchCard(matches[0]));
     els.resultModalBody.appendChild(list);
 
+    const note = document.createElement('p');
+    note.className = 'modal-hint result-note';
+    note.textContent =
+      'Lưu ý: Vui lòng nhấn Xem bản gốc để đối chiếu thông tin cá nhân trước khi lưu trữ hoặc nộp minh chứng.';
+    els.resultModalBody.appendChild(note);
+
     renderModalFooter({
       label: 'Tra cứu tên khác',
       onClick: function () {
@@ -876,7 +1020,13 @@
     const summary = document.createElement('div');
     summary.className = 'result-summary';
     summary.textContent =
-      'Chương trình: ' + programName + ' • Tìm thấy ' + matches.length + ' tệp khớp với "' + queriedName + '".';
+      'Chương trình: ' +
+      programName +
+      ' • Tìm thấy ' +
+      matches.length +
+      ' tệp khớp với "' +
+      queriedName +
+      '".';
     els.resultModalBody.appendChild(summary);
 
     const list = document.createElement('div');
@@ -906,7 +1056,11 @@
     msg.className = 'modal-message';
     msg.textContent =
       (data && data.message) ||
-      'Không tìm thấy giấy chứng nhận cho "' + queriedName + '" trong chương trình "' + programName + '".';
+      'Không tìm thấy giấy chứng nhận cho "' +
+        queriedName +
+        '" trong chương trình "' +
+        programName +
+        '".';
 
     const hint = document.createElement('p');
     hint.className = 'modal-hint';
@@ -917,7 +1071,7 @@
     els.resultModalBody.appendChild(hint);
 
     renderModalFooter({
-      label: 'Nhập lại họ tên',
+      label: 'Nhập lại họ và tên',
       onClick: function () {
         if (els.fullnameInput) {
           els.fullnameInput.focus();
@@ -966,15 +1120,21 @@
      Thực hiện tra cứu
      ======================================================================== */
   function setSearchLoading(isLoading) {
+    state.isSearching = Boolean(isLoading);
     if (!els.submitBtn) return;
-    els.submitBtn.classList.toggle('is-loading', isLoading);
+    els.submitBtn.classList.toggle('is-loading', state.isSearching);
+    els.submitBtn.setAttribute('aria-busy', state.isSearching ? 'true' : 'false');
     if (els.submitLabel) {
-      els.submitLabel.textContent = isLoading ? 'Đang đối chiếu dữ liệu...' : 'Tra cứu giấy chứng nhận';
+      els.submitLabel.textContent = state.isSearching
+        ? 'Đang đối chiếu dữ liệu...'
+        : 'Tra cứu giấy chứng nhận';
     }
     updateSubmitAvailability();
   }
 
   async function performSearch() {
+    if (state.isSearching) return;
+
     showFormAlert('');
     setFieldError('');
 
@@ -985,12 +1145,14 @@
 
     const endpoint = buildSearchEndpoint();
     if (!endpoint) {
-      showFormAlert('Chưa cấu hình địa chỉ máy chủ tra cứu (config.js).', 'error');
+      showFormAlert('Chưa cấu hình địa chỉ máy chủ tra cứu trong tệp config.js.', 'error');
       return;
     }
 
     const programId = els.programSelect ? els.programSelect.value.trim() : '';
-    const fullName = els.fullnameInput ? els.fullnameInput.value.trim() : '';
+    const fullName = els.fullnameInput
+      ? els.fullnameInput.value.replace(/\s+/g, ' ').trim()
+      : '';
 
     if (!programId) {
       showFormAlert('Vui lòng chọn chương trình / hoạt động trước khi tra cứu.', 'warning');
@@ -1014,6 +1176,10 @@
       setFieldError('Họ và tên phải chứa ít nhất một chữ cái hợp lệ.');
       if (els.fullnameInput) els.fullnameInput.focus();
       return;
+    }
+
+    if (els.fullnameInput) {
+      els.fullnameInput.classList.add('is-valid');
     }
 
     if (state.activeSearchController) {
@@ -1045,7 +1211,12 @@
         body: JSON.stringify(payload),
       };
 
-      const data = await fetchJsonWithTimeout(endpoint, fetchOptions, REQUEST_TIMEOUT_MS, controller);
+      const data = await fetchJsonWithTimeout(
+        endpoint,
+        fetchOptions,
+        REQUEST_TIMEOUT_MS,
+        controller
+      );
       if (state.activeSearchController !== controller) return;
 
       if (data.status === 'error') {
@@ -1074,9 +1245,10 @@
         return;
       }
       renderErrorModal({
-        title: err && err.code === 'E_TIMEOUT' ? 'Hết thời gian chờ phản hồi' : 'Lỗi kết nối máy chủ',
+        title:
+          err && err.code === 'E_TIMEOUT' ? 'Hết thời gian chờ phản hồi' : 'Lỗi kết nối máy chủ',
         message: (err && err.message) || 'Không thể kết nối đến hệ thống tra cứu.',
-        actionHint: 'Vui lòng kiểm tra đường truyền mạng và nhấn Thử lại.',
+        actionHint: 'Vui lòng kiểm tra đường truyền mạng và nhấn Thử lại ngay.',
         retryable: true,
       });
     } finally {
@@ -1088,7 +1260,7 @@
   }
 
   /* ========================================================================
-     Điều hướng Mobile, Scroll-spy & Hiệu ứng xuất hiện
+     Điều hướng Mobile, Scroll-spy tối ưu rAF & Hiệu ứng xuất hiện
      ======================================================================== */
   function setMobileNav(open) {
     if (!els.navMenu || !els.navToggle || !els.navBackdrop) return;
@@ -1128,7 +1300,10 @@
       })
       .filter(Boolean);
 
-    function handleScroll() {
+    let scrollTicking = false;
+
+    function updateOnScroll() {
+      scrollTicking = false;
       const scrollY = window.scrollY || window.pageYOffset;
       if (els.header) {
         els.header.classList.toggle('is-scrolled', scrollY > 12);
@@ -1150,8 +1325,15 @@
       });
     }
 
+    function handleScroll() {
+      if (!scrollTicking) {
+        scrollTicking = true;
+        window.requestAnimationFrame(updateOnScroll);
+      }
+    }
+
     window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
+    updateOnScroll();
   }
 
   /* ========================================================================
@@ -1184,6 +1366,21 @@
       });
     }
 
+    // Tự động đóng menu di động nếu người dùng mở rộng cửa sổ sang kích thước máy tính
+    if (window.matchMedia) {
+      const desktopMq = window.matchMedia('(min-width: 1201px)');
+      const handleMqChange = function (e) {
+        if (e.matches && els.navMenu && els.navMenu.classList.contains('is-open')) {
+          setMobileNav(false);
+        }
+      };
+      if (typeof desktopMq.addEventListener === 'function') {
+        desktopMq.addEventListener('change', handleMqChange);
+      } else if (typeof desktopMq.addListener === 'function') {
+        desktopMq.addListener(handleMqChange);
+      }
+    }
+
     if (els.lookupForm) {
       els.lookupForm.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -1203,6 +1400,8 @@
       els.fullnameInput.addEventListener('input', function () {
         setFieldError('');
         showFormAlert('');
+        const val = els.fullnameInput.value.trim();
+        els.fullnameInput.classList.toggle('is-valid', val.length >= 2 && hasLetters(val));
         if (els.fullnameClearBtn) {
           els.fullnameClearBtn.hidden = !els.fullnameInput.value.length;
         }
@@ -1212,6 +1411,7 @@
     if (els.fullnameClearBtn && els.fullnameInput) {
       els.fullnameClearBtn.addEventListener('click', function () {
         els.fullnameInput.value = '';
+        els.fullnameInput.classList.remove('is-valid');
         els.fullnameClearBtn.hidden = true;
         setFieldError('');
         els.fullnameInput.focus();
@@ -1232,16 +1432,25 @@
 
     if (els.programFilterInput) {
       els.programFilterInput.addEventListener('input', function () {
-        state.filterQuery = els.programFilterInput.value;
+        const nextVal = els.programFilterInput.value;
         if (els.programFilterClear) {
-          els.programFilterClear.hidden = !state.filterQuery.length;
+          els.programFilterClear.hidden = !nextVal.length;
         }
-        renderProgramsDirectory();
+        if (state.filterDebounceTimer) {
+          window.clearTimeout(state.filterDebounceTimer);
+        }
+        state.filterDebounceTimer = window.setTimeout(function () {
+          state.filterQuery = nextVal;
+          renderProgramsDirectory();
+        }, FILTER_DEBOUNCE_MS);
       });
     }
 
     if (els.programFilterClear && els.programFilterInput) {
       els.programFilterClear.addEventListener('click', function () {
+        if (state.filterDebounceTimer) {
+          window.clearTimeout(state.filterDebounceTimer);
+        }
         state.filterQuery = '';
         els.programFilterInput.value = '';
         els.programFilterClear.hidden = true;
@@ -1270,6 +1479,10 @@
     }
 
     document.addEventListener('keydown', function (e) {
+      if (e.key === 'Tab') {
+        handleModalKeydown(e);
+        return;
+      }
       if (e.key !== 'Escape') return;
       if (els.resultModal && !els.resultModal.hidden) {
         closeModalElement(els.resultModal);
@@ -1285,7 +1498,10 @@
         const value = btn.getAttribute('data-copy') || '';
         if (!value) return;
         const ok = await copyText(value);
-        showToast(ok ? 'Đã sao chép: ' + value : 'Không thể sao chép tự động.', ok ? 'success' : 'error');
+        showToast(
+          ok ? 'Đã sao chép: ' + value : 'Không thể sao chép tự động.',
+          ok ? 'success' : 'error'
+        );
       });
     });
 
@@ -1297,7 +1513,9 @@
       els.inappCopyBtn.addEventListener('click', async function () {
         const ok = await copyText(window.location.href);
         showToast(
-          ok ? 'Đã sao chép liên kết trang. Hãy dán vào Chrome hoặc Safari.' : 'Không thể sao chép liên kết.',
+          ok
+            ? 'Đã sao chép liên kết trang. Hãy dán vào trình duyệt Chrome hoặc Safari.'
+            : 'Không thể sao chép liên kết.',
           ok ? 'success' : 'error'
         );
       });
@@ -1319,6 +1537,7 @@
       if (state.activeProgramsController) state.activeProgramsController.abort();
       if (state.activeSearchController) state.activeSearchController.abort();
       if (state.highlightTimer) window.clearTimeout(state.highlightTimer);
+      if (state.filterDebounceTimer) window.clearTimeout(state.filterDebounceTimer);
       clearModalTimer(els.resultModal);
     });
   }
