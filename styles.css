@@ -328,7 +328,7 @@ button {
 
 .brand-divider {
   width: 1px;
-  height: 34px;
+  height: 38px;
   background: linear-gradient(180deg, transparent, var(--color-border-strong), transparent);
   flex-shrink: 0;
 }
@@ -352,9 +352,9 @@ button {
 }
 
 .brand-system {
-  font-size: 0.85rem;
+  font-size: 1.06rem;
   font-weight: 800;
-  letter-spacing: 0.015em;
+  letter-spacing: 0.012em;
   color: var(--color-navy);
   line-height: 1.18;
   white-space: nowrap;
@@ -3421,7 +3421,7 @@ button {
 
   .brand-system {
     white-space: normal;
-    font-size: 0.76rem;
+    font-size: 0.94rem;
   }
 
   .hero-stage {
