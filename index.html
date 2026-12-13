@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#168A9B" />
   <meta
     name="description"
-    content="Hệ thống Tra cứu Giấy chứng nhận Điện tử — Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên."
+    content="Cổng tra cứu giấy chứng nhận điện tử — Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên."
   />
-  <title>Hệ thống Tra cứu Giấy chứng nhận Điện tử | ĐTN – HSV Trường ĐH Tây Nguyên</title>
+  <title>Tra cứu Giấy chứng nhận Điện tử | ĐTN – HSV Trường ĐH Tây Nguyên</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -21,12 +21,12 @@
   <a class="skip-link" href="#search-section">Chuyển đến khu vực tra cứu</a>
 
   <!-- ======================================================================
-       MODULE 1: NAVIGATION BAR (NHẬN DIỆN THƯƠNG HIỆU & ĐIỀU HƯỚNG)
+       MODULE 1: NAVIGATION BAR
        ====================================================================== -->
-  <header class="site-header" role="banner">
+  <header id="site-header" class="site-header" role="banner">
     <div class="container">
       <div class="navbar-shell">
-        <a href="#top" class="brand-lockup" aria-label="Trang chủ Hệ thống Tra cứu Giấy chứng nhận Điện tử">
+        <a href="#top" class="brand-lockup" aria-label="Trang chủ Cổng tra cứu Giấy chứng nhận Điện tử">
           <img
             src="./assets/logo-3-bieu-trung.png"
             alt="Biểu trưng Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên"
@@ -45,11 +45,11 @@
           <ul class="nav-list">
             <li><a href="#search-section" class="nav-link is-active">Tra cứu</a></li>
             <li><a href="#guide-section" class="nav-link">Hướng dẫn</a></li>
-            <li><a href="#features-section" class="nav-link">Tính năng</a></li>
+            <li><a href="#features-section" class="nav-link">Đặc điểm</a></li>
             <li><a href="#faq-section" class="nav-link">Giải đáp</a></li>
             <li><a href="#contact-section" class="nav-link">Liên hệ</a></li>
           </ul>
-          <a href="#search-section" class="btn-nav-cta btn-nav-cta--mobile">
+          <a href="#search-section" class="btn-nav-cta btn-nav-cta--mobile js-focus-search">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="11" cy="11" r="7" />
               <path d="M21 21l-4.35-4.35" />
@@ -59,7 +59,7 @@
         </nav>
 
         <div class="nav-actions">
-          <a href="#search-section" class="btn-nav-cta">
+          <a href="#search-section" class="btn-nav-cta js-focus-search">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="11" cy="11" r="7" />
               <path d="M21 21l-4.35-4.35" />
@@ -89,7 +89,7 @@
 
   <main id="top" class="main-content">
     <!-- ====================================================================
-         MODULE 2: HERO SECTION & SEARCH BAR (TRỌNG TÂM TRA CỨU)
+         MODULE 2: HERO & SEARCH SECTION
          ==================================================================== -->
     <div class="hero-stage">
       <section class="hero-section" aria-labelledby="hero-title">
@@ -98,11 +98,11 @@
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            Cổng tra cứu chính thức · ĐTN – HSV Trường ĐH Tây Nguyên
+            Cổng tra cứu chính thức
           </span>
-          <h1 id="hero-title" class="hero-title">HỆ THỐNG TRA CỨU GIẤY CHỨNG NHẬN ĐIỆN TỬ</h1>
+          <h1 id="hero-title" class="hero-title">Hệ thống Tra cứu Giấy chứng nhận Điện tử</h1>
           <p class="hero-desc">
-            Tra cứu nhanh, đối chiếu chính xác và tải trực tiếp giấy chứng nhận tham gia các chương trình, hoạt động do Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên tổ chức.
+            Tra cứu và tải giấy chứng nhận tham gia các chương trình, hoạt động của Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên.
           </p>
         </div>
       </section>
@@ -117,7 +117,7 @@
                 <span class="toolbar-status-wrap">
                   <span id="program-status-dot" class="status-dot is-loading" aria-hidden="true"></span>
                   <span id="program-status-text" class="program-status" aria-live="polite">
-                    Đang tải danh sách chương trình từ Google Drive...
+                    Đang tải danh sách chương trình...
                   </span>
                 </span>
                 <button
@@ -176,7 +176,7 @@
                       minlength="2"
                       maxlength="100"
                       required
-                      aria-describedby="fullname-error"
+                      aria-describedby="fullname-error search-hint"
                     />
                     <button
                       type="button"
@@ -201,16 +201,19 @@
                       <path d="M21 21l-4.35-4.35" />
                     </svg>
                     <span class="spinner" aria-hidden="true"></span>
-                    <span id="search-btn-label">TRA CỨU</span>
+                    <span id="search-btn-label">Tra cứu</span>
                   </button>
                 </div>
               </div>
+              <p id="search-hint" class="form-helper">
+                Hỗ trợ tìm kiếm tiếng Việt có dấu hoặc không dấu. Ưu tiên nhập đầy đủ họ và tên để đối chiếu chính xác.
+              </p>
             </form>
           </div>
         </div>
       </section>
 
-      <!-- RESULT SECTION (Ẩn cho đến khi có kết quả hoặc trạng thái cần thông báo) -->
+      <!-- RESULT SECTION -->
       <section
         id="result-section"
         class="result-section"
@@ -224,7 +227,7 @@
         </div>
       </section>
 
-      <!-- NOTICE SECTION (CHỈ HIỂN THỊ KHI ĐÃ TRA CỨU ĐƯỢC GIẤY CHỨNG NHẬN) -->
+      <!-- NOTICE SECTION (Chỉ hiển thị khi đã tra cứu được giấy chứng nhận) -->
       <section id="notice-section" class="notice-section" aria-labelledby="notice-title" hidden>
         <div class="container">
           <aside class="notice-card" role="note">
@@ -234,9 +237,9 @@
               </svg>
             </div>
             <div class="notice-content">
-              <h2 id="notice-title" class="notice-title">LƯU Ý VỀ VIỆC LƯU TRỮ GIẤY CHỨNG NHẬN</h2>
+              <h2 id="notice-title" class="notice-title">Lưu ý lưu trữ giấy chứng nhận</h2>
               <p class="notice-text">
-                Vui lòng truy cập đường dẫn và tải giấy chứng nhận về thiết bị cá nhân để lưu trữ. Ban Tổ chức sẽ tiến hành xóa thư mục dữ liệu dùng chung trong thời gian tới. Vì vậy, đề nghị các cá nhân chủ động tải xuống và lưu giữ giấy chứng nhận trước khi dữ liệu được gỡ bỏ.
+                Vui lòng tải giấy chứng nhận về thiết bị cá nhân để lưu trữ. Dữ liệu trên thư mục dùng chung sẽ được Ban Tổ chức rà soát và gỡ bỏ định kỳ.
               </p>
             </div>
           </aside>
@@ -245,7 +248,7 @@
     </div>
 
     <!-- ====================================================================
-         MODULE 3: STATISTICS SECTION (DẢI THÔNG SỐ NỔI BẬT)
+         MODULE 3: STATISTICS SECTION
          ==================================================================== -->
     <section class="stats-section" aria-label="Thông số vận hành hệ thống">
       <div class="container">
@@ -258,7 +261,7 @@
             </div>
             <div class="stat-body">
               <p id="stat-program-count" class="stat-value">—</p>
-              <p class="stat-label">Chương trình đang mở tra cứu</p>
+              <p class="stat-label">Chương trình đang mở</p>
             </div>
           </div>
 
@@ -270,8 +273,8 @@
               </svg>
             </div>
             <div class="stat-body">
-              <p class="stat-value">Chính thức</p>
-              <p class="stat-label">Đồng bộ trực tiếp từ Drive ĐTN – HSV</p>
+              <p class="stat-value">Xác thực</p>
+              <p class="stat-label">Dữ liệu chính thức ĐTN – HSV</p>
             </div>
           </div>
 
@@ -284,7 +287,7 @@
             </div>
             <div class="stat-body">
               <p class="stat-value">24/7</p>
-              <p class="stat-label">Tra cứu trực tuyến trên mọi thiết bị</p>
+              <p class="stat-label">Tra cứu trực tuyến mọi thiết bị</p>
             </div>
           </div>
 
@@ -298,7 +301,7 @@
             </div>
             <div class="stat-body">
               <p class="stat-value">Bản gốc</p>
-              <p class="stat-label">Xem trực tiếp &amp; tải tệp PDF/Ảnh</p>
+              <p class="stat-label">Xem trực tiếp &amp; tải PDF/Ảnh</p>
             </div>
           </div>
         </div>
@@ -306,15 +309,15 @@
     </section>
 
     <!-- ====================================================================
-         MODULE 4: GUIDE SECTION (HƯỚNG DẪN TRA CỨU — CONTENT CARDS)
+         MODULE 4: GUIDE SECTION
          ==================================================================== -->
     <section id="guide-section" class="content-section section-white" aria-labelledby="guide-heading">
       <div class="container">
         <div class="section-header" data-reveal>
-          <span class="section-eyebrow">Quy trình đơn giản</span>
-          <h2 id="guide-heading" class="section-title">Hướng dẫn tra cứu trong 3 bước</h2>
+          <span class="section-eyebrow">Quy trình tra cứu</span>
+          <h2 id="guide-heading" class="section-title">Hướng dẫn thực hiện trong 3 bước</h2>
           <p class="section-subtitle">
-            Thực hiện theo đúng trình tự dưới đây để tìm kiếm và lưu giữ giấy chứng nhận điện tử nhanh chóng, chính xác.
+            Thực hiện tuần tự các bước dưới đây để tìm kiếm và lưu giữ giấy chứng nhận điện tử.
           </p>
         </div>
 
@@ -329,9 +332,9 @@
               </div>
               <span class="step-badge">Bước 01</span>
             </div>
-            <h3 class="card-title">Chọn chương trình tham gia</h3>
+            <h3 class="card-title">Chọn chương trình</h3>
             <p class="card-desc">
-              Chọn đúng tên chương trình hoặc hoạt động trong danh sách thả xuống. Nhấn <strong>Làm mới danh sách</strong> nếu chương trình mới vừa được Ban Tổ chức cập nhật.
+              Chọn đúng chương trình đã tham gia trong danh sách. Nhấn <strong>Làm mới danh sách</strong> nếu chương trình vừa được cập nhật.
             </p>
           </article>
 
@@ -345,9 +348,9 @@
               </div>
               <span class="step-badge">Bước 02</span>
             </div>
-            <h3 class="card-title">Nhập chính xác họ và tên</h3>
+            <h3 class="card-title">Nhập họ và tên</h3>
             <p class="card-desc">
-              Điền đầy đủ họ và tên tiếng Việt có dấu trùng khớp với thông tin đăng ký tham gia chương trình, sau đó nhấn nút <strong>TRA CỨU</strong>.
+              Điền đầy đủ họ và tên theo thông tin đăng ký tham gia hoạt động, sau đó nhấn <strong>Tra cứu</strong>.
             </p>
           </article>
 
@@ -362,9 +365,9 @@
               </div>
               <span class="step-badge">Bước 03</span>
             </div>
-            <h3 class="card-title">Đối chiếu và tải về lưu trữ</h3>
+            <h3 class="card-title">Đối chiếu và tải về</h3>
             <p class="card-desc">
-              Kiểm tra kỹ thông tin trên thẻ kết quả, mở xem trực tiếp hoặc tải tệp gốc về thiết bị cá nhân để sử dụng cho hồ sơ rèn luyện và xét danh hiệu.
+              Kiểm tra thông tin trên thẻ kết quả, mở xem trực tiếp hoặc tải tệp gốc về thiết bị cá nhân để lưu trữ hồ sơ.
             </p>
           </article>
         </div>
@@ -372,15 +375,15 @@
     </section>
 
     <!-- ====================================================================
-         MODULE 5: FEATURES & POLICY SECTION (TÍNH NĂNG — FEATURE CARDS)
+         MODULE 5: FEATURES SECTION
          ==================================================================== -->
     <section id="features-section" class="content-section section-soft" aria-labelledby="features-heading">
       <div class="container">
         <div class="section-header" data-reveal>
-          <span class="section-eyebrow">Giá trị cốt lõi</span>
-          <h2 id="features-heading" class="section-title">Tiện ích &amp; nguyên tắc vận hành</h2>
+          <span class="section-eyebrow">Đặc điểm hệ thống</span>
+          <h2 id="features-heading" class="section-title">Minh bạch, thuận tiện và chuẩn xác</h2>
           <p class="section-subtitle">
-            Thiết kế tối ưu giúp đoàn viên, sinh viên tra cứu thuận tiện, minh bạch và đảm bảo tính chính xác của từng tệp chứng nhận.
+            Hỗ trợ đoàn viên, sinh viên tra cứu nhanh chóng và chủ động quản lý minh chứng hoạt động.
           </p>
         </div>
 
@@ -392,9 +395,9 @@
               </svg>
             </div>
             <div class="feature-body">
-              <h3 class="card-title">Đồng bộ dữ liệu thời gian thực</h3>
+              <h3 class="card-title">Cập nhật trực tiếp</h3>
               <p class="card-desc">
-                Danh sách chương trình và tệp giấy chứng nhận được truy xuất trực tiếp từ kho lưu trữ chính thức trên Google Drive của Ban Tổ chức.
+                Danh mục chương trình và tệp chứng nhận được kết nối trực tiếp từ kho lưu trữ chính thức của Ban Tổ chức.
               </p>
             </div>
           </article>
@@ -408,9 +411,9 @@
               </svg>
             </div>
             <div class="feature-body">
-              <h3 class="card-title">Đối chiếu trùng tên minh bạch</h3>
+              <h3 class="card-title">Đối chiếu trùng tên rõ ràng</h3>
               <p class="card-desc">
-                Khi có nhiều kết quả trùng họ tên hoặc khớp gần đúng, hệ thống hiển thị đầy đủ danh sách kèm tên tệp để người dùng tự kiểm tra, không chọn thay.
+                Khi có nhiều tệp trùng họ tên, hệ thống hiển thị đầy đủ danh sách kèm tên tệp để sinh viên chủ động kiểm tra.
               </p>
             </div>
           </article>
@@ -423,9 +426,9 @@
               </svg>
             </div>
             <div class="feature-body">
-              <h3 class="card-title">Tương thích đa nền tảng</h3>
+              <h3 class="card-title">Thuận tiện trên mọi thiết bị</h3>
               <p class="card-desc">
-                Giao diện tối ưu đồng thời cho máy tính, máy tính bảng và điện thoại; không yêu cầu đăng nhập tài khoản hay cài đặt ứng dụng phụ trợ.
+                Hoạt động ổn định trên máy tính, máy tính bảng và điện thoại; không yêu cầu đăng nhập tài khoản.
               </p>
             </div>
           </article>
@@ -438,9 +441,9 @@
               </svg>
             </div>
             <div class="feature-body">
-              <h3 class="card-title">Chủ động lưu trữ cá nhân</h3>
+              <h3 class="card-title">Chủ động lưu giữ minh chứng</h3>
               <p class="card-desc">
-                Thư mục dùng chung được rà soát định kỳ. Cá nhân cần tải tệp về lưu trữ ngay sau khi tra cứu và liên hệ Hotline nếu phát hiện sai sót thông tin.
+                Thư mục dùng chung được rà soát định kỳ. Sinh viên cần tải tệp về lưu trữ ngay sau khi tra cứu thành công.
               </p>
             </div>
           </article>
@@ -449,57 +452,57 @@
     </section>
 
     <!-- ====================================================================
-         MODULE 6: FAQ SECTION (GIẢI ĐÁP THƯỜNG GẶP)
+         MODULE 6: FAQ SECTION
          ==================================================================== -->
     <section id="faq-section" class="content-section section-white" aria-labelledby="faq-heading">
       <div class="container">
         <div class="section-header" data-reveal>
-          <span class="section-eyebrow">Hỗ trợ nhanh</span>
+          <span class="section-eyebrow">Hỗ trợ sinh viên</span>
           <h2 id="faq-heading" class="section-title">Câu hỏi thường gặp</h2>
           <p class="section-subtitle">
-            Giải đáp nhanh các tình huống phổ biến khi tra cứu và tải giấy chứng nhận trên điện thoại hoặc máy tính.
+            Giải đáp nhanh các tình huống thường gặp trong quá trình tra cứu và tải tệp.
           </p>
         </div>
 
         <div class="faq-list" data-reveal>
           <details class="faq-item">
             <summary class="faq-summary">
-              <span>Vì sao tôi bấm tải xuống nhưng không lưu được tệp trên Zalo hoặc Facebook?</span>
+              <span>Không tải được tệp khi mở đường dẫn từ Zalo hoặc Facebook?</span>
               <svg class="faq-chevron icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M6 9l6 6 6-6" />
               </svg>
             </summary>
             <div class="faq-body">
               <p>
-                Trình duyệt tích hợp bên trong ứng dụng Zalo hoặc Facebook đôi khi hạn chế thao tác tải tệp trực tiếp. Bạn hãy nhấn biểu tượng menu (<code>⋮</code> hoặc <code>⋯</code>) ở góc màn hình, chọn <strong>Mở bằng trình duyệt</strong> (Safari hoặc Chrome), sau đó thực hiện tra cứu và tải xuống bình thường.
+                Trình duyệt tích hợp trong ứng dụng đôi khi hạn chế tải tệp trực tiếp. Vui lòng nhấn biểu tượng menu (<code>⋮</code> hoặc <code>⋯</code>) ở góc màn hình, chọn <strong>Mở bằng trình duyệt</strong> (Safari hoặc Chrome) rồi tải lại.
               </p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary class="faq-summary">
-              <span>Hệ thống báo không tìm thấy giấy chứng nhận dù tôi đã tham gia chương trình?</span>
+              <span>Đã tham gia chương trình nhưng chưa tìm thấy giấy chứng nhận?</span>
               <svg class="faq-chevron icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M6 9l6 6 6-6" />
               </svg>
             </summary>
             <div class="faq-body">
               <p>
-                Hãy kiểm tra lại đúng tên chương trình đã chọn, thử nhập lại đầy đủ họ và tên tiếng Việt có dấu (không thừa ký tự đặc biệt) hoặc thử gõ tên không dấu. Nếu vẫn chưa có kết quả, vui lòng liên hệ Hotline hoặc nhắn tin về Fanpage Đoàn Thanh niên – Hội Sinh viên Trường kèm họ tên, lớp và tên chương trình để Ban Tổ chức rà soát.
+                Kiểm tra lại tên chương trình đã chọn và thử nhập họ tên có dấu hoặc không dấu. Nếu vẫn chưa có kết quả, vui lòng liên hệ Hotline hoặc Fanpage kèm họ tên, lớp và tên chương trình để Ban Tổ chức rà soát.
               </p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary class="faq-summary">
-              <span>Có nhiều kết quả trùng họ tên hoặc sai chính tả trên giấy chứng nhận thì xử lý thế nào?</span>
+              <span>Xử lý thế nào khi có nhiều kết quả trùng tên hoặc sai thông tin?</span>
               <svg class="faq-chevron icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M6 9l6 6 6-6" />
               </svg>
             </summary>
             <div class="faq-body">
               <p>
-                Với trường hợp trùng họ tên, hãy nhấn <strong>XEM GIẤY CHỨNG NHẬN</strong> từng tệp để đối chiếu thông tin lớp/đơn vị trước khi tải. Nếu giấy chứng nhận bị sai chính tả họ tên hoặc thông tin, vui lòng liên hệ trực tiếp Hotline bên dưới để được hỗ trợ điều chỉnh và cấp lại.
+                Với kết quả trùng họ tên, hãy nhấn <strong>Xem chứng nhận</strong> từng tệp để đối chiếu lớp hoặc đơn vị trước khi tải. Nếu thông tin trên giấy chứng nhận có sai sót, vui lòng liên hệ trực tiếp Hotline bên dưới để được hỗ trợ điều chỉnh.
               </p>
             </div>
           </details>
@@ -509,13 +512,13 @@
   </main>
 
   <!-- ======================================================================
-       MODULE 7: FOOTER (THÔNG TIN LIÊN HỆ)
+       MODULE 7: FOOTER
        ====================================================================== -->
   <footer id="contact-section" class="site-footer" role="contentinfo">
     <div class="container footer-inner">
       <div class="footer-brand">
         <h2 class="footer-org">ĐOÀN THANH NIÊN – HỘI SINH VIÊN TRƯỜNG ĐẠI HỌC TÂY NGUYÊN</h2>
-        <p class="footer-subtitle">THÔNG TIN LIÊN HỆ &amp; HỖ TRỢ XÁC MINH</p>
+        <p class="footer-subtitle">Thông tin liên hệ &amp; hỗ trợ xác minh</p>
       </div>
 
       <div class="footer-grid">
@@ -525,7 +528,7 @@
               <circle cx="12" cy="12" r="9" />
               <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 010 18M12 3a14 14 0 000 18" />
             </svg>
-            FANPAGE CHÍNH THỨC
+            Fanpage chính thức
           </h3>
           <ul class="contact-list">
             <li>
@@ -562,7 +565,7 @@
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M22 16.92v3a2 2 0 01-2.18 2 19.86 19.86 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.86 19.86 0 012.12 4.18 2 2 0 014.11 2h3a2 2 0 012 1.72c.12.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0122 16.92z" />
             </svg>
-            HOTLINE HỖ TRỢ
+            Hotline hỗ trợ
           </h3>
           <div class="hotline-row">
             <a href="tel:0775108005" class="contact-link hotline-link">0775.108.005</a>
@@ -591,6 +594,19 @@
       </div>
     </div>
   </footer>
+
+  <!-- Nút quay nhanh về đầu trang -->
+  <button
+    type="button"
+    id="back-to-top-btn"
+    class="btn-back-to-top"
+    aria-label="Quay về khu vực tra cứu"
+    hidden
+  >
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M18 15l-6-6-6 6" />
+    </svg>
+  </button>
 
   <script src="./config.js" defer></script>
   <script src="./app.js" defer></script>
