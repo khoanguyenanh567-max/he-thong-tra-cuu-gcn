@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#14283D" />
   <meta
     name="description"
-    content="Hệ thống tra cứu, đối chiếu và tải xuống bản gốc giấy chứng nhận điện tử tham gia các chương trình, hoạt động của Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên."
+    content="Tra cứu và tải giấy chứng nhận tham gia các chương trình, hoạt động do Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên tổ chức."
   />
   <title>Hệ thống Tra cứu Giấy chứng nhận Điện tử | Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên</title>
 
@@ -21,7 +21,7 @@
 <body>
   <a class="skip-link" href="#lookup">Chuyển nhanh đến khu vực tra cứu</a>
 
-  <!-- Thanh cảnh báo trình duyệt tích hợp (Zalo, Facebook, Messenger, TikTok...) -->
+  <!-- Thanh lưu ý khi mở trên trình duyệt tích hợp (Zalo, Facebook, Messenger, TikTok...) -->
   <div id="inapp-banner" class="inapp-banner" role="region" aria-label="Lưu ý khi sử dụng trình duyệt tích hợp" hidden>
     <div class="container inapp-banner__inner">
       <div class="inapp-banner__text">
@@ -33,13 +33,13 @@
           </svg>
         </span>
         <span>
-          Bạn đang mở trang trong trình duyệt tích hợp của ứng dụng. Nếu không thể tải xuống tệp, hãy sao chép liên kết và mở bằng trình duyệt <strong>Chrome</strong> hoặc <strong>Safari</strong>.
+          Bạn đang mở trang bằng trình duyệt tích hợp của ứng dụng. Nếu gặp khó khăn khi tải tệp, hãy sao chép đường dẫn và mở lại trên <strong>Chrome</strong> hoặc <strong>Safari</strong>.
         </span>
       </div>
       <div class="inapp-banner__actions">
         <button type="button" id="inapp-copy-btn" class="btn-banner-copy">Sao chép liên kết</button>
         <button type="button" id="inapp-dismiss-btn" class="btn-banner-close" aria-label="Đóng thông báo">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
@@ -103,119 +103,48 @@
   <div id="nav-backdrop" class="nav-backdrop" hidden></div>
 
   <main>
-    <!-- Hero & Biểu mẫu tra cứu chính -->
+    <!-- Hero giới thiệu hệ thống & Khối biểu mẫu tra cứu trung tâm -->
     <section id="lookup" class="hero-stage">
-      <!-- Lớp đồ họa kiến trúc, lưới tọa độ & con dấu xác thực tạo chiều sâu đa tầng -->
+      <!-- Lớp nền kiến trúc nhẹ tạo chiều sâu tinh tế -->
       <div class="hero-bg" aria-hidden="true">
         <div class="hero-orb hero-orb--1" data-parallax="0.14"></div>
         <div class="hero-orb hero-orb--2" data-parallax="-0.1"></div>
         <div class="hero-beam"></div>
 
-        <!-- Họa tiết SVG con dấu xác thực đồng tâm & trục định vị văn bằng -->
-        <svg class="hero-seal-svg hero-seal-svg--right" viewBox="0 0 600 600" fill="none">
-          <circle cx="300" cy="300" r="286" stroke="currentColor" stroke-width="1" stroke-dasharray="6 10" opacity="0.22" />
-          <circle cx="300" cy="300" r="246" stroke="currentColor" stroke-width="1" opacity="0.14" />
-          <circle cx="300" cy="300" r="204" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 8" opacity="0.24" />
-          <circle cx="300" cy="300" r="158" stroke="currentColor" stroke-width="1" opacity="0.16" />
-          <circle cx="300" cy="300" r="108" stroke="currentColor" stroke-width="1.2" stroke-dasharray="10 6" opacity="0.18" />
-          <polygon points="300,130 318,282 470,300 318,318 300,470 282,318 130,300 282,282" stroke="currentColor" stroke-width="0.9" opacity="0.11" />
-          <line x1="300" y1="8" x2="300" y2="592" stroke="currentColor" stroke-width="0.8" opacity="0.1" />
-          <line x1="8" y1="300" x2="592" y2="300" stroke="currentColor" stroke-width="0.8" opacity="0.1" />
-          <line x1="94" y1="94" x2="506" y2="506" stroke="currentColor" stroke-width="0.7" stroke-dasharray="4 8" opacity="0.09" />
-          <line x1="506" y1="94" x2="94" y2="506" stroke="currentColor" stroke-width="0.7" stroke-dasharray="4 8" opacity="0.09" />
+        <svg class="hero-seal-svg hero-seal-svg--right" viewBox="0 0 600 600" fill="none" data-parallax="0.08">
+          <circle cx="300" cy="300" r="286" stroke="currentColor" stroke-width="1" stroke-dasharray="6 10" opacity="0.2" />
+          <circle cx="300" cy="300" r="246" stroke="currentColor" stroke-width="1" opacity="0.12" />
+          <circle cx="300" cy="300" r="204" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 8" opacity="0.2" />
+          <circle cx="300" cy="300" r="158" stroke="currentColor" stroke-width="1" opacity="0.14" />
+          <circle cx="300" cy="300" r="108" stroke="currentColor" stroke-width="1.2" stroke-dasharray="10 6" opacity="0.16" />
         </svg>
 
-        <!-- Họa tiết SVG đường cong hình học & khung định vị góc trái -->
-        <svg class="hero-seal-svg hero-seal-svg--left" viewBox="0 0 420 420" fill="none" data-parallax="-0.06">
-          <circle cx="210" cy="210" r="196" stroke="currentColor" stroke-width="1" opacity="0.14" />
-          <circle cx="210" cy="210" r="148" stroke="currentColor" stroke-width="1" stroke-dasharray="4 8" opacity="0.18" />
-          <rect x="128" y="128" width="164" height="164" rx="28" transform="rotate(24 210 210)" stroke="currentColor" stroke-width="1" opacity="0.14" />
-          <rect x="150" y="150" width="120" height="120" rx="20" transform="rotate(-18 210 210)" stroke="currentColor" stroke-width="0.9" stroke-dasharray="5 6" opacity="0.14" />
-        </svg>
-
-        <!-- Đường sóng địa hình thanh mảnh tạo lớp không gian phía dưới Hero -->
         <svg class="hero-contour-svg" viewBox="0 0 1440 220" fill="none" preserveAspectRatio="none">
-          <path d="M0 156C220 96 420 198 720 132C1020 66 1210 154 1440 102" stroke="currentColor" stroke-width="1.2" opacity="0.16" />
-          <path d="M0 184C260 124 460 214 750 156C1040 98 1240 176 1440 132" stroke="currentColor" stroke-width="1" stroke-dasharray="6 8" opacity="0.14" />
+          <path d="M0 156C220 96 420 198 720 132C1020 66 1210 154 1440 102" stroke="currentColor" stroke-width="1.2" opacity="0.15" />
+          <path d="M0 184C260 124 460 214 750 156C1040 98 1240 176 1440 132" stroke="currentColor" stroke-width="1" stroke-dasharray="6 8" opacity="0.13" />
         </svg>
       </div>
 
-      <div class="container hero-grid">
+      <div class="container hero-stack">
+        <!-- HERO SECTION – GIỚI THIỆU HỆ THỐNG -->
         <div class="hero-content reveal">
-          <div class="hero-badge">
-            <span class="hero-badge-dot" aria-hidden="true"></span>
-            <span>CỔNG TRA CỨU CHÍNH THỨC</span>
-            <span class="hero-badge-sep" aria-hidden="true"></span>
-            <span class="hero-badge-tag">BẢN ĐIỆN TỬ</span>
-          </div>
-
           <h1 class="hero-title">
-            Tra cứu &amp; Tải xuống
-            <span class="hero-title__accent">
-              Giấy chứng nhận điện tử
-              <svg class="hero-title__underline" viewBox="0 0 360 14" fill="none" aria-hidden="true" preserveAspectRatio="none">
-                <path d="M3 10.5C92 3.2 238 2.4 357 9.5" stroke="url(#heroUnderlineGrad)" stroke-width="3.5" stroke-linecap="round" />
-                <defs>
-                  <linearGradient id="heroUnderlineGrad" x1="3" y1="8" x2="357" y2="8" gradientUnits="userSpaceOnUse">
-                    <stop stop-color="#14283D" />
-                    <stop offset="0.52" stop-color="#168A9B" />
-                    <stop offset="1" stop-color="#7FC9D6" />
-                  </linearGradient>
-                </defs>
-              </svg>
-            </span>
+            <span class="hero-title__prefix">HỆ THỐNG TRA CỨU</span>
+            <span class="hero-title__accent">GIẤY CHỨNG NHẬN ĐIỆN TỬ</span>
           </h1>
 
-          <p class="hero-lead">
-            Tra cứu, đối chiếu và tải xuống bản gốc giấy chứng nhận tham gia các chương trình, hoạt động do Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên tổ chức.
-          </p>
-
-          <div class="hero-operator">
-            <span class="hero-operator__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                <polyline points="9 12 11 14 15 10"></polyline>
-              </svg>
-            </span>
-            <span class="hero-operator__text">
-              <strong>Đơn vị vận hành chính thức</strong>
-              <span>Trang web được vận hành bởi Ban Tuyên giáo – Truyền thông Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên</span>
-            </span>
+          <div class="hero-description">
+            <p class="hero-lead">
+              Tra cứu và tải giấy chứng nhận tham gia các chương trình, hoạt động do Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên tổ chức.
+            </p>
+            <p class="hero-sublead">
+              Hệ thống được quản lý và vận hành bởi Ban Tuyên giáo – Truyền thông, Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên.
+            </p>
           </div>
-
-          <ul class="hero-highlights" aria-label="Đặc điểm nổi bật của hệ thống">
-            <li class="hero-chip">
-              <span class="hero-chip__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-              </span>
-              <span>Bản gốc chất lượng cao</span>
-            </li>
-            <li class="hero-chip">
-              <span class="hero-chip__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                  <circle cx="12" cy="12" r="9"></circle>
-                  <polyline points="12 7 12 12 15 14"></polyline>
-                </svg>
-              </span>
-              <span>Tra cứu trực tuyến 24/7</span>
-            </li>
-            <li class="hero-chip">
-              <span class="hero-chip__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                  <polyline points="7 10 12 15 17 10"></polyline>
-                  <line x1="12" y1="15" x2="12" y2="3"></line>
-                </svg>
-              </span>
-              <span>Tải xuống tức thì</span>
-            </li>
-          </ul>
         </div>
 
-        <!-- Khung tra cứu đa lớp (Layered Official Credential Folio) -->
-        <div class="lookup-frame reveal" style="--reveal-delay: 90ms;">
+        <!-- SEARCH SECTION – KHU VỰC TRA CỨU TRUNG TÂM -->
+        <div class="lookup-frame reveal" style="--reveal-delay: 80ms;">
           <div class="lookup-frame__backdrop" aria-hidden="true"></div>
           <div class="lookup-frame__aura" aria-hidden="true"></div>
 
@@ -229,9 +158,9 @@
               <div class="lookup-card__title-wrap">
                 <span class="lookup-card__kicker">
                   <span class="lookup-card__kicker-dot" aria-hidden="true"></span>
-                  BIỂU MẪU TRA CỨU NHANH
+                  KHU VỰC TRA CỨU NHANH
                 </span>
-                <h2 class="lookup-card__title">Nhập thông tin sinh viên</h2>
+                <h2 class="lookup-card__title">Nhập thông tin để tra cứu giấy chứng nhận</h2>
               </div>
               <button
                 type="button"
@@ -249,68 +178,68 @@
             </div>
 
             <form id="lookup-form" class="lookup-form" novalidate>
-              <div class="form-group">
-                <div class="form-label-row">
-                  <label for="program-select" class="form-label">
-                    <span class="step-pill">1</span>
-                    <span>Chọn chương trình / hoạt động</span>
+              <div class="lookup-form__fields">
+                <div class="form-group">
+                  <div class="form-label-row">
+                    <label for="program-select" class="form-label">
+                      <span class="step-pill">1</span>
+                      <span>Chọn chương trình cần tra cứu</span>
+                    </label>
+                    <a href="#programs" class="form-label-link">Xem danh sách</a>
+                  </div>
+
+                  <div class="select-wrapper">
+                    <select id="program-select" name="programId" class="form-control form-select" required disabled>
+                      <option value="">Đang tải danh sách chương trình...</option>
+                    </select>
+                    <span class="select-caret" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="fullname-input" class="form-label">
+                    <span class="step-pill">2</span>
+                    <span>Nhập họ và tên</span>
                   </label>
-                  <a href="#programs" class="form-label-link">Xem danh mục thẻ</a>
+
+                  <div class="input-wrapper">
+                    <span class="input-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                      </svg>
+                    </span>
+                    <input
+                      type="text"
+                      id="fullname-input"
+                      name="fullName"
+                      class="form-control form-input"
+                      placeholder="Ví dụ: Nguyễn Văn An"
+                      autocomplete="name"
+                      maxlength="100"
+                      aria-describedby="fullname-error"
+                      required
+                    />
+                    <button
+                      type="button"
+                      id="fullname-clear-btn"
+                      class="input-clear-btn"
+                      aria-label="Xóa họ và tên đã nhập"
+                      hidden
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                      </svg>
+                    </button>
+                  </div>
+
+                  <p id="fullname-error" class="form-error" role="alert" hidden></p>
                 </div>
-
-                <div class="select-wrapper">
-                  <select id="program-select" name="programId" class="form-control form-select" required disabled>
-                    <option value="">Đang tải danh sách chương trình...</option>
-                  </select>
-                  <span class="select-caret" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                      <polyline points="6 9 12 15 18 9"></polyline>
-                    </svg>
-                  </span>
-                </div>
-                <p id="program-hint" class="form-hint">Hệ thống đang đồng bộ danh mục từ kho lưu trữ...</p>
-              </div>
-
-              <div class="form-group">
-                <label for="fullname-input" class="form-label">
-                  <span class="step-pill">2</span>
-                  <span>Họ và tên sinh viên</span>
-                </label>
-
-                <div class="input-wrapper">
-                  <span class="input-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                      <circle cx="12" cy="7" r="4"></circle>
-                    </svg>
-                  </span>
-                  <input
-                    type="text"
-                    id="fullname-input"
-                    name="fullName"
-                    class="form-control form-input"
-                    placeholder="Ví dụ: Nguyễn Văn An"
-                    autocomplete="name"
-                    maxlength="100"
-                    aria-describedby="fullname-hint fullname-error"
-                    required
-                  />
-                  <button
-                    type="button"
-                    id="fullname-clear-btn"
-                    class="input-clear-btn"
-                    aria-label="Xóa họ và tên đã nhập"
-                    hidden
-                  >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                      <line x1="18" y1="6" x2="6" y2="18"></line>
-                      <line x1="6" y1="6" x2="18" y2="18"></line>
-                    </svg>
-                  </button>
-                </div>
-
-                <p id="fullname-error" class="form-error" role="alert" hidden></p>
-                <p id="fullname-hint" class="form-hint">Hỗ trợ nhập có dấu hoặc không dấu; nên nhập đầy đủ họ và tên để đối chiếu chính xác nhất.</p>
               </div>
 
               <div id="form-alert" class="form-alert" role="alert" hidden></div>
@@ -323,23 +252,15 @@
                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                   </svg>
                 </span>
-                <span class="btn-submit__label">Tra cứu giấy chứng nhận</span>
+                <span class="btn-submit__label">TRA CỨU</span>
               </button>
-
-              <div class="lookup-card__footnote">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                </svg>
-                <span>Kết nối trực tiếp kho lưu trữ bản gốc • Không yêu cầu đăng nhập tài khoản</span>
-              </div>
             </form>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Dải chỉ số hệ thống tương phản đậm (Architectural Navy Command Bar) -->
+    <!-- Dải thông tin trạng thái hệ thống -->
     <section id="overview" class="section-stats-band" aria-label="Tổng quan trạng thái hệ thống">
       <div class="container">
         <div class="stats-panel reveal">
@@ -357,7 +278,7 @@
               <div class="stat-card__body">
                 <span class="stat-card__label">Chương trình đang mở</span>
                 <strong id="stat-programs" class="stat-card__value">--</strong>
-                <span id="stat-synced" class="stat-card__meta">Đồng bộ trực tiếp từ kho lưu trữ</span>
+                <span id="stat-synced" class="stat-card__meta">Cập nhật trực tiếp từ kho lưu trữ</span>
               </div>
             </article>
 
@@ -368,12 +289,12 @@
                 </svg>
               </div>
               <div class="stat-card__body">
-                <span class="stat-card__label">Trạng thái kết nối</span>
+                <span class="stat-card__label">Trạng thái hệ thống</span>
                 <strong class="stat-card__value stat-card__value--status">
                   <span id="stat-status-dot" class="status-dot status-dot--loading" aria-hidden="true"></span>
                   <span id="stat-status-text">Đang kết nối...</span>
                 </strong>
-                <span class="stat-card__meta">Phản hồi tự động, không cần đăng nhập</span>
+                <span class="stat-card__meta">Tra cứu nhanh chóng, không cần đăng nhập</span>
               </div>
             </article>
 
@@ -387,9 +308,9 @@
                 </svg>
               </div>
               <div class="stat-card__body">
-                <span class="stat-card__label">Định dạng bản gốc</span>
+                <span class="stat-card__label">Định dạng tệp</span>
                 <strong id="stat-scope" class="stat-card__value">PDF &amp; Ảnh gốc</strong>
-                <span class="stat-card__meta">Đạt chuẩn lưu trữ và nộp minh chứng</span>
+                <span class="stat-card__meta">Đầy đủ giá trị lưu trữ và nộp minh chứng</span>
               </div>
             </article>
           </div>
@@ -403,14 +324,14 @@
       <div class="container">
         <div class="section-header section-header--split reveal">
           <div class="section-header__copy">
-            <span class="section-eyebrow">DANH MỤC TRỰC TUYẾN</span>
-            <h2 class="section-title">Chương trình đang mở tra cứu</h2>
+            <span class="section-eyebrow">DANH MỤC CHƯƠNG TRÌNH</span>
+            <h2 class="section-title">Các chương trình đang mở tra cứu</h2>
             <p class="section-subtitle">
-              Chọn trực tiếp một chương trình bên dưới để hệ thống tự động điền vào khung tra cứu và đưa bạn lên đầu trang.
+              Nhấn trực tiếp vào chương trình bạn đã tham gia để hệ thống tự động chọn sẵn trong khung tra cứu.
             </p>
           </div>
 
-          <div class="directory-toolbar" role="search" aria-label="Lọc danh mục chương trình">
+          <div class="directory-toolbar" role="search" aria-label="Tìm kiếm trong danh mục chương trình">
             <div class="directory-search">
               <span class="directory-search__icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -429,10 +350,10 @@
                 type="button"
                 id="program-filter-clear"
                 class="directory-search__clear"
-                aria-label="Xóa từ khóa lọc chương trình"
+                aria-label="Xóa từ khóa tìm kiếm"
                 hidden
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                   <line x1="18" y1="6" x2="6" y2="18"></line>
                   <line x1="6" y1="6" x2="18" y2="18"></line>
                 </svg>
@@ -443,7 +364,7 @@
               type="button"
               id="programs-directory-refresh"
               class="btn-outline-sm"
-              aria-label="Cập nhật lại danh mục chương trình"
+              aria-label="Làm mới danh mục chương trình"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <polyline points="23 4 23 10 17 10"></polyline>
@@ -453,14 +374,6 @@
               <span>Làm mới</span>
             </button>
           </div>
-        </div>
-
-        <div class="directory-meta-bar reveal">
-          <span class="directory-meta-bar__left">
-            <span class="directory-meta-dot" aria-hidden="true"></span>
-            <span id="programs-directory-count" class="directory-count">Đang tải danh mục chương trình...</span>
-          </span>
-          <span class="directory-tip">Nhấn vào bất kỳ thẻ nào để chọn nhanh</span>
         </div>
 
         <div id="programs-directory-grid" class="programs-grid" aria-live="polite">
@@ -475,14 +388,14 @@
       </div>
     </section>
 
-    <!-- Hướng dẫn tra cứu (Nhịp điệu Editorial Process Track với số watermark) -->
+    <!-- Hướng dẫn tra cứu -->
     <section id="guide" class="section section-white section-guide">
       <div class="container">
         <div class="section-header section-header--center reveal">
           <span class="section-eyebrow">QUY TRÌNH 3 BƯỚC</span>
           <h2 class="section-title">Hướng dẫn tra cứu nhanh</h2>
           <p class="section-subtitle">
-            Thao tác đơn giản, trực quan và đồng nhất trên cả máy tính lẫn điện thoại di động.
+            Chỉ với vài thao tác đơn giản, bạn có thể kiểm tra và tải giấy chứng nhận về thiết bị ngay lập tức.
           </p>
         </div>
 
@@ -501,9 +414,9 @@
             </div>
             <h3 class="guide-card__title">Chọn chương trình</h3>
             <p class="guide-card__desc">
-              Chọn đúng tên chương trình trong danh sách thả xuống hoặc nhấn trực tiếp vào thẻ chương trình ở mục <strong>Chương trình đang mở tra cứu</strong>.
+              Chọn đúng chương trình bạn đã tham gia trong danh sách thả xuống hoặc nhấn trực tiếp vào thẻ tương ứng ở mục <strong>Các chương trình đang mở tra cứu</strong>.
             </p>
-            <div class="guide-card__tag">Danh mục đồng bộ tự động</div>
+            <div class="guide-card__tag">Cập nhật tự động</div>
           </li>
 
           <li class="guide-card">
@@ -519,9 +432,9 @@
             </div>
             <h3 class="guide-card__title">Nhập họ và tên</h3>
             <p class="guide-card__desc">
-              Điền đầy đủ họ và tên đã đăng ký khi tham gia hoạt động. Hệ thống tự động chuẩn hóa chữ hoa, chữ thường, dấu tiếng Việt và hỗ trợ tìm kiếm gần đúng.
+              Điền đầy đủ họ và tên như khi đăng ký tham gia chương trình. Hệ thống hỗ trợ nhận diện cả chữ có dấu, không dấu và đối chiếu gần đúng.
             </p>
-            <div class="guide-card__tag">Chuẩn hóa tiếng Việt thông minh</div>
+            <div class="guide-card__tag">Hỗ trợ tiếng Việt linh hoạt</div>
           </li>
 
           <li class="guide-card">
@@ -536,17 +449,17 @@
                 </svg>
               </span>
             </div>
-            <h3 class="guide-card__title">Đối chiếu &amp; tải bản gốc</h3>
+            <h3 class="guide-card__title">Kiểm tra &amp; tải bản gốc</h3>
             <p class="guide-card__desc">
-              Kiểm tra chính xác tên tệp giấy chứng nhận của bạn, sau đó chọn <strong>Xem bản gốc</strong> hoặc <strong>Tải xuống ngay</strong> để lưu về thiết bị.
+              Xem lại thông tin trên tệp giấy chứng nhận của bạn, sau đó chọn <strong>Xem bản gốc</strong> hoặc <strong>Tải xuống ngay</strong> để lưu về máy.
             </p>
-            <div class="guide-card__tag">Tệp PDF &amp; hình ảnh độ phân giải cao</div>
+            <div class="guide-card__tag">Tệp PDF &amp; ảnh chất lượng cao</div>
           </li>
         </ol>
       </div>
     </section>
 
-    <!-- Giải đáp thắc mắc (Bố cục 2 cột bất đối xứng khai thác không gian desktop) -->
+    <!-- Giải đáp thắc mắc -->
     <section id="faq" class="section section-soft section-faq">
       <div class="section-ambient-glow section-ambient-glow--bl" aria-hidden="true"></div>
       <svg class="section-deco-arcs" viewBox="0 0 360 360" fill="none" aria-hidden="true">
@@ -558,10 +471,10 @@
       <div class="container">
         <div class="faq-layout">
           <aside class="faq-sidebar reveal">
-            <span class="section-eyebrow">HỖ TRỢ THƯỜNG GẶP</span>
+            <span class="section-eyebrow">CÂU HỎI THƯỜNG GẶP</span>
             <h2 class="section-title">Giải đáp thắc mắc</h2>
             <p class="section-subtitle">
-              Tổng hợp các tình huống sinh viên thường gặp trong quá trình tra cứu, đối chiếu và tải xuống bản gốc giấy chứng nhận điện tử.
+              Một số lưu ý phổ biến giúp bạn tra cứu và tải xuống giấy chứng nhận thuận tiện hơn.
             </p>
 
             <div class="faq-note-card">
@@ -573,10 +486,10 @@
                 </svg>
               </div>
               <div class="faq-note-card__body">
-                <h3>Chưa tìm thấy câu trả lời?</h3>
-                <p>Liên hệ trực tiếp Ban Tuyên giáo – Truyền thông để được kiểm tra danh sách và hỗ trợ điều chỉnh thông tin.</p>
+                <h3>Cần hỗ trợ thêm?</h3>
+                <p>Liên hệ Ban Tuyên giáo – Truyền thông để được kiểm tra danh sách và hỗ trợ điều chỉnh thông tin khi cần.</p>
                 <a href="#contact" class="faq-note-card__link">
-                  <span>Đi tới kênh hỗ trợ</span>
+                  <span>Xem thông tin liên hệ</span>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                     <line x1="5" y1="12" x2="19" y2="12"></line>
                     <polyline points="12 5 19 12 12 19"></polyline>
@@ -589,7 +502,7 @@
           <div class="faq-list reveal" style="--reveal-delay: 80ms;">
             <details class="faq-item" open>
               <summary class="faq-question">
-                <span class="faq-question__text">Vì sao tôi nhập đúng họ và tên nhưng hệ thống báo không tìm thấy?</span>
+                <span class="faq-question__text">Vì sao tôi nhập đúng họ và tên nhưng chưa thấy kết quả?</span>
                 <span class="faq-chevron" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <polyline points="6 9 12 15 18 9"></polyline>
@@ -598,14 +511,14 @@
               </summary>
               <div class="faq-answer">
                 <p>
-                  Bạn hãy kiểm tra lại 3 khả năng: (1) Đã chọn đúng tên chương trình hay chưa; (2) Có gõ nhầm chính tả hoặc sai thứ tự tên đệm không; (3) Danh sách đợt cấp bổ sung của chương trình có thể đang trong quá trình cập nhật. Nếu vẫn không tìm thấy, vui lòng liên hệ Ban Tuyên giáo – Truyền thông tại mục Liên hệ bên dưới.
+                  Bạn có thể kiểm tra lại 3 điểm sau: (1) Đã chọn đúng tên chương trình đã tham gia hay chưa; (2) Kiểm tra lại chính tả họ và tên đệm; (3) Danh sách đợt cấp bổ sung có thể đang được cập nhật lên hệ thống. Nếu vẫn chưa tìm thấy, bạn vui lòng liên hệ qua mục Thông tin liên hệ bên dưới để được hỗ trợ.
                 </p>
               </div>
             </details>
 
             <details class="faq-item">
               <summary class="faq-question">
-                <span class="faq-question__text">Hệ thống hiển thị nhiều kết quả trùng tên thì tôi nên chọn bản nào?</span>
+                <span class="faq-question__text">Nếu có nhiều kết quả trùng họ và tên thì tôi nên chọn bản nào?</span>
                 <span class="faq-chevron" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <polyline points="6 9 12 15 18 9"></polyline>
@@ -614,14 +527,14 @@
               </summary>
               <div class="faq-answer">
                 <p>
-                  Khi có nhiều sinh viên trùng họ và tên trong cùng một hoạt động, hệ thống sẽ liệt kê đầy đủ các tệp phù hợp. Bạn hãy nhấn <strong>Xem bản gốc</strong> trên từng mục để đối chiếu thông tin khoa, lớp hoặc mã số sinh viên ghi trên giấy chứng nhận trước khi tải xuống.
+                  Khi có nhiều sinh viên trùng họ và tên trong cùng chương trình, hệ thống sẽ hiển thị đầy đủ các tệp phù hợp. Bạn chỉ cần nhấn <strong>Xem bản gốc</strong> ở từng mục để đối chiếu thông tin khoa, lớp hoặc mã số sinh viên trước khi tải về.
                 </p>
               </div>
             </details>
 
             <details class="faq-item">
               <summary class="faq-question">
-                <span class="faq-question__text">Tôi nhấn tải xuống trên Zalo hoặc Facebook nhưng không lưu được tệp?</span>
+                <span class="faq-question__text">Vì sao tôi nhấn tải xuống trên Zalo hoặc Facebook nhưng tệp không lưu được?</span>
                 <span class="faq-chevron" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <polyline points="6 9 12 15 18 9"></polyline>
@@ -630,14 +543,14 @@
               </summary>
               <div class="faq-answer">
                 <p>
-                  Trình duyệt tích hợp bên trong ứng dụng Facebook, Messenger hoặc Zalo thường hạn chế quyền tải xuống trực tiếp tệp PDF hoặc hình ảnh. Bạn chỉ cần nhấn biểu tượng dấu ba chấm ở góc màn hình và chọn <strong>Mở bằng trình duyệt ngoài (Chrome hoặc Safari)</strong> để tải xuống bình thường.
+                  Trình duyệt tích hợp trong Facebook, Messenger hoặc Zalo thường hạn chế tải tệp trực tiếp. Bạn hãy nhấn biểu tượng dấu ba chấm ở góc màn hình và chọn <strong>Mở bằng trình duyệt ngoài (Chrome hoặc Safari)</strong> để tải xuống thuận lợi nhất.
                 </p>
               </div>
             </details>
 
             <details class="faq-item">
               <summary class="faq-question">
-                <span class="faq-question__text">Giấy chứng nhận điện tử tải từ hệ thống này có dùng để nộp minh chứng được không?</span>
+                <span class="faq-question__text">Giấy chứng nhận tải từ hệ thống có thể dùng để nộp minh chứng không?</span>
                 <span class="faq-chevron" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <polyline points="6 9 12 15 18 9"></polyline>
@@ -646,7 +559,7 @@
               </summary>
               <div class="faq-answer">
                 <p>
-                  Có. Toàn bộ tệp trên hệ thống là bản gốc điện tử do Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên phát hành, dùng để lưu trữ cá nhân và nộp minh chứng xét điểm rèn luyện, danh hiệu Sinh viên 5 tốt hoặc các hồ sơ liên quan.
+                  Có. Toàn bộ tệp trên hệ thống đều là bản gốc điện tử do Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên phát hành, sử dụng hợp lệ cho việc lưu trữ cá nhân, xét điểm rèn luyện, danh hiệu Sinh viên 5 tốt và các hồ sơ liên quan.
                 </p>
               </div>
             </details>
@@ -655,75 +568,71 @@
       </div>
     </section>
 
-    <!-- Liên hệ & Hỗ trợ (Bento Spotlight Asymmetric Grid) -->
+    <!-- Thông tin liên hệ (2 khối: Fanpage & Hotline) -->
     <section id="contact" class="section section-white section-contact">
       <div class="container">
         <div class="section-header section-header--center reveal">
-          <span class="section-eyebrow">KÊNH TIẾP NHẬN CHÍNH THỨC</span>
-          <h2 class="section-title">Liên hệ &amp; Hỗ trợ sinh viên</h2>
+          <span class="section-eyebrow">ĐOÀN THANH NIÊN – HỘI SINH VIÊN TRƯỜNG ĐẠI HỌC TÂY NGUYÊN</span>
+          <h2 class="section-title">THÔNG TIN LIÊN HỆ</h2>
           <p class="section-subtitle">
-            Khi cần điều chỉnh thông tin sai lệch hoặc hỗ trợ tra cứu, vui lòng liên hệ trực tiếp qua các kênh chính thức bên dưới.
+            Khi cần hỗ trợ tra cứu hoặc điều chỉnh thông tin giấy chứng nhận, bạn vui lòng liên hệ qua các kênh chính thức dưới đây.
           </p>
         </div>
 
         <div class="contact-grid reveal">
-          <article class="contact-card">
+          <!-- Khối 1: Fanpage -->
+          <article class="contact-card contact-card--fanpage">
             <div class="contact-card__top">
               <div class="contact-card__icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-                  <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="2" y1="12" x2="22" y2="12"></line>
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
                 </svg>
               </div>
-              <span class="contact-card__tag">Kênh thông báo</span>
+              <span class="contact-card__tag">Kênh chính thức</span>
             </div>
-            <h3 class="contact-card__title">Đoàn Thanh niên Trường Đại học Tây Nguyên</h3>
+            <h3 class="contact-card__title">🌐 FANPAGE</h3>
             <p class="contact-card__desc">
-              Cập nhật thông báo phát hành giấy chứng nhận các hoạt động Đoàn và phong trào thanh niên.
+              Theo dõi thông báo phát hành giấy chứng nhận và các chương trình, hoạt động mới nhất của Đoàn – Hội Trường.
             </p>
-            <a
-              href="https://www.facebook.com/doanthanhniendhtn/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="contact-card__action"
-            >
-              <span>Truy cập Fanpage Đoàn Trường</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                <line x1="7" y1="17" x2="17" y2="7"></line>
-                <polyline points="7 7 17 7 17 17"></polyline>
-              </svg>
-            </a>
+
+            <ul class="fanpage-list">
+              <li class="fanpage-item">
+                <span class="fanpage-item__name">Đoàn Thanh niên Trường ĐHTN:</span>
+                <a
+                  href="https://www.facebook.com/doanthanhniendhtn/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="fanpage-item__link"
+                >
+                  <span>https://www.facebook.com/doanthanhniendhtn/</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <line x1="7" y1="17" x2="17" y2="7"></line>
+                    <polyline points="7 7 17 7 17 17"></polyline>
+                  </svg>
+                </a>
+              </li>
+
+              <li class="fanpage-item">
+                <span class="fanpage-item__name">Hội Sinh viên Trường ĐHTN:</span>
+                <a
+                  href="https://www.facebook.com/hoisvvn.ttn/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="fanpage-item__link"
+                >
+                  <span>https://www.facebook.com/hoisvvn.ttn/</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <line x1="7" y1="17" x2="17" y2="7"></line>
+                    <polyline points="7 7 17 7 17 17"></polyline>
+                  </svg>
+                </a>
+              </li>
+            </ul>
           </article>
 
-          <article class="contact-card">
-            <div class="contact-card__top">
-              <div class="contact-card__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="9" cy="7" r="4"></circle>
-                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                </svg>
-              </div>
-              <span class="contact-card__tag">Hoạt động Hội</span>
-            </div>
-            <h3 class="contact-card__title">Hội Sinh viên Trường Đại học Tây Nguyên</h3>
-            <p class="contact-card__desc">
-              Hỗ trợ thông tin các chương trình Hội Sinh viên, hoạt động tình nguyện và danh hiệu Sinh viên 5 tốt.
-            </p>
-            <a
-              href="https://www.facebook.com/hoisvvn.ttn/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="contact-card__action"
-            >
-              <span>Truy cập Fanpage Hội Sinh viên</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                <line x1="7" y1="17" x2="17" y2="7"></line>
-                <polyline points="7 7 17 7 17 17"></polyline>
-              </svg>
-            </a>
-          </article>
-
+          <!-- Khối 2: Hotline (giữ định dạng khối Đường dây nóng hỗ trợ trực tiếp) -->
           <article class="contact-card contact-card--highlight">
             <svg class="contact-card__deco" viewBox="0 0 260 260" fill="none" aria-hidden="true">
               <circle cx="210" cy="50" r="130" stroke="rgba(127, 201, 214, 0.24)" stroke-width="1" stroke-dasharray="5 7" />
@@ -735,11 +644,11 @@
                   <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
                 </svg>
               </div>
-              <span class="contact-card__tag">Hỗ trợ nhanh</span>
+              <span class="contact-card__tag">Số điện thoại/Zalo</span>
             </div>
-            <h3 class="contact-card__title">Đường dây nóng hỗ trợ trực tiếp</h3>
+            <h3 class="contact-card__title">☎️ HOTLINE</h3>
             <p class="contact-card__desc">
-              <strong>Anh Khoa</strong> – Trưởng Ban Tuyên giáo – Truyền thông Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên.
+              <strong>Anh Khoa</strong>, Trưởng Ban Tuyên giáo – Truyền thông Đoàn Thanh niên – Hội Sinh viên Trường.
             </p>
             <div class="contact-hotline-actions">
               <a href="tel:0775108005" class="btn-hotline-call">
@@ -752,9 +661,9 @@
                 type="button"
                 class="btn-hotline-copy"
                 data-copy="0775108005"
-                aria-label="Sao chép số điện thoại 0775.108.005"
+                aria-label="Sao chép số điện thoại/Zalo 0775.108.005"
               >
-                Sao chép số điện thoại
+                Sao chép số điện thoại/Zalo
               </button>
             </div>
           </article>
@@ -778,7 +687,7 @@
         />
         <p class="footer-org">Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên</p>
         <p class="footer-desc">
-          Hệ thống tra cứu và lưu trữ giấy chứng nhận điện tử được vận hành bởi Ban Tuyên giáo – Truyền thông Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên.
+          Hệ thống được quản lý và vận hành bởi Ban Tuyên giáo – Truyền thông, Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên.
         </p>
       </div>
 
@@ -789,7 +698,7 @@
           <li><a href="#programs">Chương trình đang mở</a></li>
           <li><a href="#guide">Hướng dẫn tra cứu</a></li>
           <li><a href="#faq">Giải đáp thắc mắc</a></li>
-          <li><a href="#contact">Liên hệ hỗ trợ</a></li>
+          <li><a href="#contact">Thông tin liên hệ</a></li>
         </ul>
       </div>
 
@@ -798,16 +707,16 @@
         <ul>
           <li>
             <a href="https://www.facebook.com/doanthanhniendhtn/" target="_blank" rel="noopener noreferrer">
-              Fanpage Đoàn Thanh niên
+              Fanpage Đoàn Thanh niên Trường ĐHTN
             </a>
           </li>
           <li>
             <a href="https://www.facebook.com/hoisvvn.ttn/" target="_blank" rel="noopener noreferrer">
-              Fanpage Hội Sinh viên
+              Fanpage Hội Sinh viên Trường ĐHTN
             </a>
           </li>
           <li>
-            <a href="tel:0775108005">Đường dây nóng: 0775.108.005</a>
+            <a href="tel:0775108005">Số điện thoại/Zalo: 0775.108.005</a>
           </li>
         </ul>
       </div>
@@ -815,7 +724,7 @@
 
     <div class="container footer-bottom">
       <p>&copy; Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên.</p>
-      <p>Vận hành bởi Ban Tuyên giáo – Truyền thông.</p>
+      <p>Quản lý và vận hành bởi Ban Tuyên giáo – Truyền thông.</p>
     </div>
   </footer>
 
@@ -836,7 +745,7 @@
           <h2 id="result-modal-title" class="modal-title">Thông tin giấy chứng nhận</h2>
         </div>
         <button type="button" id="result-modal-close" class="modal-close" aria-label="Đóng hộp thoại">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
@@ -853,7 +762,7 @@
 
   <!-- Nút cuộn về đầu trang -->
   <button type="button" id="back-to-top" class="back-to-top" aria-label="Cuộn lên đầu trang" hidden>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
       <polyline points="18 15 12 9 6 15"></polyline>
     </svg>
   </button>
