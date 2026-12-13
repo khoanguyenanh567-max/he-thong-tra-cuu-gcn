@@ -71,7 +71,7 @@
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --transition-fast: 180ms var(--ease-out);
-  --transition-base: 300ms var(--ease-out);
+  --transition-base: 240ms var(--ease-out);
 }
 
 /* ==========================================================================
@@ -2230,14 +2230,15 @@ button {
 }
 
 /* ==========================================================================
-   Liên hệ & Hỗ trợ (2 khối: Fanpage & Navy Spotlight Hotline Card)
+   Liên hệ & Hỗ trợ (Bố cục 2 khối tỷ lệ 2:1 + Navy Spotlight Card)
    ========================================================================== */
 
 .contact-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: stretch;
   gap: 28px;
-  max-width: 1080px;
+  max-width: 1120px;
   margin: 0 auto;
 }
 
@@ -2339,62 +2340,75 @@ button {
   position: relative;
   z-index: 1;
   list-style: none;
-  margin: 0;
+  margin: auto 0 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .fanpage-item {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 14px 16px;
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-tint);
-  border: 1px solid var(--color-border);
-  transition: border-color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.fanpage-item:hover {
-  border-color: var(--color-primary-light);
-  background: var(--color-white);
-  box-shadow: var(--shadow-xs);
-}
-
-.fanpage-item__name {
-  font-size: 0.86rem;
-  font-weight: 700;
-  color: var(--color-navy);
+  display: block;
 }
 
 .fanpage-item__link {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 0.83rem;
-  font-weight: 600;
-  color: var(--color-primary-dark);
-  word-break: break-all;
-  transition: color var(--transition-fast);
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 58px;
+  padding: 15px 18px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-tint);
+  border: 1px solid var(--color-border);
+  color: var(--color-navy);
+  transition: border-color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast), color var(--transition-fast);
 }
 
-.fanpage-item__link svg {
-  width: 14px;
-  height: 14px;
+.fanpage-item__name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: inherit;
+}
+
+.fanpage-item__arrow {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  color: var(--color-primary-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
-  transition: transform var(--transition-fast);
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+}
+
+.fanpage-item__arrow svg {
+  width: 15px;
+  height: 15px;
 }
 
 .fanpage-item__link:hover {
-  color: var(--color-primary);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  border-color: var(--color-primary);
+  background: var(--color-white);
+  color: var(--color-primary-dark);
+  box-shadow: var(--shadow-xs);
+  transform: translateY(-1px);
 }
 
-.fanpage-item__link:hover svg {
-  transform: translate(2px, -2px);
+.fanpage-item__link:hover .fanpage-item__arrow {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-white);
+  transform: translateX(3px);
+}
+
+.fanpage-item__link:active {
+  transform: translateY(0);
 }
 
 /* Navy Spotlight Hotline Card */
@@ -2450,7 +2464,7 @@ button {
   position: relative;
   z-index: 1;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 10px;
 }
 
@@ -2458,21 +2472,25 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 8px 20px;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 20px;
   border-radius: var(--radius-pill);
   background: var(--color-primary-light);
   color: var(--color-navy-deep);
-  font-size: 0.9rem;
+  font-size: 1.15rem;
   font-weight: 800;
+  letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
   transition: transform var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .btn-hotline-call svg {
-  width: 15px;
-  height: 15px;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
 }
 
 .btn-hotline-call:hover {
@@ -2489,6 +2507,7 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
   min-height: 44px;
   padding: 8px 18px;
   border-radius: var(--radius-pill);
@@ -2685,6 +2704,22 @@ button {
   z-index: 2;
 }
 
+.modal--success .modal-dialog::before {
+  background: linear-gradient(90deg, #0d8259 0%, #168a9b 60%, #7fc9d6 100%);
+}
+
+.modal--warning .modal-dialog::before {
+  background: linear-gradient(90deg, #ad6800 0%, #e09a2b 100%);
+}
+
+.modal--error .modal-dialog::before {
+  background: linear-gradient(90deg, #c03939 0%, #e06b6b 100%);
+}
+
+.modal--info .modal-dialog::before {
+  background: var(--gradient-accent);
+}
+
 .modal.is-open .modal-dialog {
   transform: translateY(0) scale(1);
 }
@@ -2699,11 +2734,79 @@ button {
   background: linear-gradient(180deg, #f5fafc 0%, #ffffff 100%);
 }
 
+.modal--success .modal-header {
+  background: linear-gradient(180deg, #eefaf5 0%, #ffffff 100%);
+}
+
+.modal--warning .modal-header {
+  background: linear-gradient(180deg, #fff9ee 0%, #ffffff 100%);
+}
+
+.modal--error .modal-header {
+  background: linear-gradient(180deg, #fef3f3 0%, #ffffff 100%);
+}
+
+.modal-header__main {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+  flex: 1;
+}
+
+.modal-status-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--color-surface-soft);
+  border: 1px solid rgba(22, 138, 155, 0.2);
+  color: var(--color-primary-dark);
+}
+
+.modal-status-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.modal-status-icon--success {
+  background: var(--color-success-bg);
+  border-color: rgba(13, 130, 89, 0.26);
+  color: var(--color-success);
+}
+
+.modal-status-icon--warning {
+  background: var(--color-warning-bg);
+  border-color: rgba(173, 104, 0, 0.26);
+  color: var(--color-warning);
+}
+
+.modal-status-icon--error {
+  background: var(--color-danger-bg);
+  border-color: rgba(192, 57, 57, 0.24);
+  color: var(--color-danger);
+}
+
+.modal-status-icon--info {
+  background: var(--color-surface-soft);
+  border-color: rgba(22, 138, 155, 0.22);
+  color: var(--color-primary-dark);
+}
+
+.modal-header__meta {
+  min-width: 0;
+  flex: 1;
+}
+
 .modal-badge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   padding: 4px 12px;
   border-radius: var(--radius-pill);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   background: var(--color-surface-soft);
@@ -2713,17 +2816,26 @@ button {
 
 .modal-badge--success {
   background: var(--color-success-bg);
+  border: 1px solid rgba(13, 130, 89, 0.22);
   color: var(--color-success);
 }
 
 .modal-badge--warning {
   background: var(--color-warning-bg);
+  border: 1px solid rgba(173, 104, 0, 0.22);
   color: var(--color-warning);
 }
 
 .modal-badge--error {
   background: var(--color-danger-bg);
+  border: 1px solid rgba(192, 57, 57, 0.22);
   color: var(--color-danger);
+}
+
+.modal-badge--info {
+  background: var(--color-surface-soft);
+  border: 1px solid rgba(22, 138, 155, 0.2);
+  color: var(--color-primary-dark);
 }
 
 .modal-title {
@@ -2781,15 +2893,36 @@ button {
 }
 
 .result-summary {
-  padding: 13px 16px;
+  padding: 14px 16px;
   border-radius: var(--radius-sm);
   background: var(--color-surface-tint);
   border: 1px solid var(--color-border);
   margin-bottom: 16px;
-  font-size: 0.87rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.result-summary__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.85rem;
+  line-height: 1.48;
+}
+
+.result-summary__label {
+  color: var(--color-text-muted);
   font-weight: 600;
-  color: var(--color-navy-soft);
-  line-height: 1.5;
+  flex-shrink: 0;
+}
+
+.result-summary__value {
+  color: var(--color-navy);
+  font-weight: 700;
+  text-align: right;
+  word-break: break-word;
 }
 
 .result-list {
@@ -2894,6 +3027,8 @@ button {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-surface-soft);
 }
 
 .btn-result-primary,
@@ -2965,6 +3100,21 @@ button {
   font-size: 0.84rem;
   color: var(--color-navy);
   line-height: 1.6;
+}
+
+.modal-hint--success {
+  background: #f1fbf7;
+  border-left-color: var(--color-success);
+}
+
+.modal-hint--warning {
+  background: #fff9ee;
+  border-left-color: var(--color-warning);
+}
+
+.modal-hint--error {
+  background: #fef4f4;
+  border-left-color: var(--color-danger);
 }
 
 .result-note {
@@ -3212,9 +3362,13 @@ button {
   }
 
   .programs-grid,
-  .guide-grid,
-  .contact-grid {
+  .guide-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .contact-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
   }
 
   .guide-grid::before {
@@ -3412,6 +3566,29 @@ button {
   .form-label-row {
     flex-wrap: wrap;
     gap: 6px;
+  }
+
+  .modal-header__main {
+    gap: 10px;
+  }
+
+  .modal-status-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .modal-status-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .result-summary__row {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .result-summary__value {
+    text-align: left;
   }
 
   .result-item__actions,
