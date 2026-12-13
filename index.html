@@ -568,7 +568,7 @@
       </div>
     </section>
 
-    <!-- Thông tin liên hệ (2 khối: Fanpage & Hotline) -->
+    <!-- Thông tin liên hệ (2 khối tỷ lệ 2:1 trên desktop: Fanpage & Hotline) -->
     <section id="contact" class="section section-white section-contact">
       <div class="container">
         <div class="section-header section-header--center reveal">
@@ -580,7 +580,7 @@
         </div>
 
         <div class="contact-grid reveal">
-          <!-- Khối 1: Fanpage -->
+          <!-- Khối 1: Fanpage (2/3 chiều ngang trên desktop) -->
           <article class="contact-card contact-card--fanpage">
             <div class="contact-card__top">
               <div class="contact-card__icon" aria-hidden="true">
@@ -590,49 +590,51 @@
                   <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
                 </svg>
               </div>
-              <span class="contact-card__tag">Kênh chính thức</span>
+              <span class="contact-card__tag">Kênh thông tin chính thức</span>
             </div>
-            <h3 class="contact-card__title">🌐 FANPAGE</h3>
+            <h3 class="contact-card__title">FANPAGE</h3>
             <p class="contact-card__desc">
-              Theo dõi thông báo phát hành giấy chứng nhận và các chương trình, hoạt động mới nhất của Đoàn – Hội Trường.
+              Theo dõi thông báo phát hành giấy chứng nhận và các chương trình, hoạt động mới nhất của Đoàn Thanh niên – Hội Sinh viên Trường.
             </p>
 
             <ul class="fanpage-list">
               <li class="fanpage-item">
-                <span class="fanpage-item__name">Đoàn Thanh niên Trường ĐHTN:</span>
                 <a
                   href="https://www.facebook.com/doanthanhniendhtn/"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="fanpage-item__link"
                 >
-                  <span>https://www.facebook.com/doanthanhniendhtn/</span>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                    <line x1="7" y1="17" x2="17" y2="7"></line>
-                    <polyline points="7 7 17 7 17 17"></polyline>
-                  </svg>
+                  <span class="fanpage-item__name">Đoàn Thanh niên Trường ĐHTN</span>
+                  <span class="fanpage-item__arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                      <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                  </span>
                 </a>
               </li>
 
               <li class="fanpage-item">
-                <span class="fanpage-item__name">Hội Sinh viên Trường ĐHTN:</span>
                 <a
                   href="https://www.facebook.com/hoisvvn.ttn/"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="fanpage-item__link"
                 >
-                  <span>https://www.facebook.com/hoisvvn.ttn/</span>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                    <line x1="7" y1="17" x2="17" y2="7"></line>
-                    <polyline points="7 7 17 7 17 17"></polyline>
-                  </svg>
+                  <span class="fanpage-item__name">Hội Sinh viên Trường ĐHTN</span>
+                  <span class="fanpage-item__arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                      <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                  </span>
                 </a>
               </li>
             </ul>
           </article>
 
-          <!-- Khối 2: Hotline (giữ định dạng khối Đường dây nóng hỗ trợ trực tiếp) -->
+          <!-- Khối 2: Hotline (1/3 chiều ngang trên desktop, giữ nền xanh navy nổi bật) -->
           <article class="contact-card contact-card--highlight">
             <svg class="contact-card__deco" viewBox="0 0 260 260" fill="none" aria-hidden="true">
               <circle cx="210" cy="50" r="130" stroke="rgba(127, 201, 214, 0.24)" stroke-width="1" stroke-dasharray="5 7" />
@@ -646,12 +648,12 @@
               </div>
               <span class="contact-card__tag">Số điện thoại/Zalo</span>
             </div>
-            <h3 class="contact-card__title">☎️ HOTLINE</h3>
+            <h3 class="contact-card__title">HOTLINE</h3>
             <p class="contact-card__desc">
-              <strong>Anh Khoa</strong>, Trưởng Ban Tuyên giáo – Truyền thông Đoàn Thanh niên – Hội Sinh viên Trường.
+              <strong>Anh Khoa</strong> – Trưởng Ban Tuyên giáo – Truyền thông, Đoàn Thanh niên – Hội Sinh viên Trường.
             </p>
             <div class="contact-hotline-actions">
-              <a href="tel:0775108005" class="btn-hotline-call">
+              <a href="tel:0775108005" class="btn-hotline-call" aria-label="Gọi số điện thoại/Zalo 0775.108.005">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                   <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
                 </svg>
@@ -740,9 +742,12 @@
     <div id="result-modal-backdrop" class="modal-backdrop"></div>
     <div class="modal-dialog" role="document">
       <div class="modal-header">
-        <div class="modal-header__meta">
-          <span id="result-modal-badge" class="modal-badge">KẾT QUẢ TRA CỨU</span>
-          <h2 id="result-modal-title" class="modal-title">Thông tin giấy chứng nhận</h2>
+        <div class="modal-header__main">
+          <span id="result-modal-icon" class="modal-status-icon" aria-hidden="true"></span>
+          <div class="modal-header__meta">
+            <span id="result-modal-badge" class="modal-badge">KẾT QUẢ TRA CỨU</span>
+            <h2 id="result-modal-title" class="modal-title">Thông tin giấy chứng nhận</h2>
+          </div>
         </div>
         <button type="button" id="result-modal-close" class="modal-close" aria-label="Đóng hộp thoại">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
