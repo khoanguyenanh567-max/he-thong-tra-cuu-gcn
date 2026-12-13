@@ -50,6 +50,7 @@
 
   <!-- Thanh điều hướng chính -->
   <header id="site-header" class="site-header">
+    <div class="header-ribbon" aria-hidden="true"></div>
     <div class="container header-inner">
       <a class="brand" href="#lookup" aria-label="Trang chủ Hệ thống Tra cứu Giấy chứng nhận Điện tử">
         <img
@@ -97,59 +98,71 @@
         <span class="nav-toggle__bar"></span>
       </button>
     </div>
-    <div class="header-progress" aria-hidden="true">
-      <span id="header-progress-bar" class="header-progress__bar"></span>
-    </div>
+    <div id="scroll-progress" class="header-progress" aria-hidden="true"></div>
   </header>
   <div id="nav-backdrop" class="nav-backdrop" hidden></div>
 
   <main>
     <!-- Hero & Biểu mẫu tra cứu chính -->
     <section id="lookup" class="hero-stage">
-      <!-- Lớp đồ họa kiến trúc, lưới tọa độ & con dấu xác thực tạo chiều sâu không gian -->
+      <!-- Lớp đồ họa kiến trúc, lưới tọa độ & con dấu xác thực tạo chiều sâu đa tầng -->
       <div class="hero-bg" aria-hidden="true">
-        <div class="hero-mesh"></div>
         <div class="hero-orb hero-orb--1" data-parallax="0.14"></div>
         <div class="hero-orb hero-orb--2" data-parallax="-0.1"></div>
+        <div class="hero-orb hero-orb--3" data-parallax="0.06"></div>
         <div class="hero-beam"></div>
 
-        <!-- Vỏ bọc parallax tách rời khỏi SVG xoay để tránh xung đột transform -->
-        <div class="hero-seal-wrap hero-seal-wrap--right" data-parallax="0.08">
-          <svg class="hero-seal-svg hero-seal-svg--spin" viewBox="0 0 560 560" fill="none">
-            <circle cx="280" cy="280" r="266" stroke="currentColor" stroke-width="1" stroke-dasharray="4 10" opacity="0.26" />
-            <circle cx="280" cy="280" r="228" stroke="currentColor" stroke-width="1" opacity="0.18" />
-            <circle cx="280" cy="280" r="186" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 7" opacity="0.22" />
-            <circle cx="280" cy="280" r="136" stroke="currentColor" stroke-width="1" opacity="0.16" />
-            <circle cx="280" cy="280" r="88" stroke="currentColor" stroke-width="1" stroke-dasharray="6 6" opacity="0.2" />
-            <polygon points="280,58 308,118 374,104 366,170 428,196 386,248 424,304 362,324 366,390 302,374 280,436 258,374 194,390 198,324 136,304 174,248 132,196 194,170 186,104 252,118" stroke="currentColor" stroke-width="0.9" opacity="0.12" />
-            <line x1="280" y1="8" x2="280" y2="552" stroke="currentColor" stroke-width="0.8" opacity="0.1" />
-            <line x1="8" y1="280" x2="552" y2="280" stroke="currentColor" stroke-width="0.8" opacity="0.1" />
-          </svg>
-        </div>
+        <!-- Họa tiết SVG con dấu xác thực đồng tâm & tia định vị văn bằng -->
+        <svg class="hero-seal-svg hero-seal-svg--right" viewBox="0 0 600 600" fill="none" data-parallax="0.08">
+          <circle cx="300" cy="300" r="286" stroke="currentColor" stroke-width="1" stroke-dasharray="6 10" opacity="0.22" />
+          <circle cx="300" cy="300" r="246" stroke="currentColor" stroke-width="1" opacity="0.14" />
+          <circle cx="300" cy="300" r="204" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 8" opacity="0.24" />
+          <circle cx="300" cy="300" r="158" stroke="currentColor" stroke-width="1" opacity="0.16" />
+          <circle cx="300" cy="300" r="108" stroke="currentColor" stroke-width="1.2" stroke-dasharray="10 6" opacity="0.18" />
+          <polygon points="300,96 318,248 470,266 318,284 300,436 282,284 130,266 282,248" stroke="currentColor" stroke-width="0.9" opacity="0.12" transform="translate(0, 34)" />
+          <line x1="300" y1="8" x2="300" y2="592" stroke="currentColor" stroke-width="0.8" opacity="0.1" />
+          <line x1="8" y1="300" x2="592" y2="300" stroke="currentColor" stroke-width="0.8" opacity="0.1" />
+          <line x1="94" y1="94" x2="506" y2="506" stroke="currentColor" stroke-width="0.7" stroke-dasharray="4 8" opacity="0.09" />
+          <line x1="506" y1="94" x2="94" y2="506" stroke="currentColor" stroke-width="0.7" stroke-dasharray="4 8" opacity="0.09" />
+        </svg>
 
-        <div class="hero-seal-wrap hero-seal-wrap--left" data-parallax="-0.06">
-          <svg class="hero-seal-svg" viewBox="0 0 380 380" fill="none">
-            <circle cx="190" cy="190" r="176" stroke="currentColor" stroke-width="1" opacity="0.15" />
-            <circle cx="190" cy="190" r="132" stroke="currentColor" stroke-width="1" stroke-dasharray="4 7" opacity="0.19" />
-            <rect x="118" y="118" width="144" height="144" rx="26" transform="rotate(24 190 190)" stroke="currentColor" stroke-width="1" opacity="0.14" />
-            <rect x="134" y="134" width="112" height="112" rx="18" transform="rotate(-14 190 190)" stroke="currentColor" stroke-width="0.9" opacity="0.12" />
-          </svg>
-        </div>
+        <!-- Họa tiết SVG đường cong hình học & khung định vị góc trái -->
+        <svg class="hero-seal-svg hero-seal-svg--left" viewBox="0 0 420 420" fill="none" data-parallax="-0.06">
+          <circle cx="210" cy="210" r="196" stroke="currentColor" stroke-width="1" opacity="0.14" />
+          <circle cx="210" cy="210" r="148" stroke="currentColor" stroke-width="1" stroke-dasharray="4 8" opacity="0.18" />
+          <rect x="128" y="128" width="164" height="164" rx="28" transform="rotate(24 210 210)" stroke="currentColor" stroke-width="1" opacity="0.14" />
+          <rect x="150" y="150" width="120" height="120" rx="20" transform="rotate(-18 210 210)" stroke="currentColor" stroke-width="0.9" stroke-dasharray="5 6" opacity="0.14" />
+        </svg>
+
+        <!-- Đường sóng địa hình thanh mảnh tạo lớp không gian phía dưới Hero -->
+        <svg class="hero-contour-svg" viewBox="0 0 1440 220" fill="none" preserveAspectRatio="none">
+          <path d="M0 156C220 96 420 198 720 132C1020 66 1210 154 1440 102" stroke="currentColor" stroke-width="1.2" opacity="0.16" />
+          <path d="M0 184C260 124 460 214 750 156C1040 98 1240 176 1440 132" stroke="currentColor" stroke-width="1" stroke-dasharray="6 8" opacity="0.14" />
+        </svg>
       </div>
 
       <div class="container hero-grid">
         <div class="hero-content reveal">
           <div class="hero-badge">
             <span class="hero-badge-dot" aria-hidden="true"></span>
-            <span>CỔNG TRA CỨU CHÍNH THỨC • BẢN ĐIỆN TỬ</span>
+            <span>CỔNG TRA CỨU CHÍNH THỨC</span>
+            <span class="hero-badge-sep" aria-hidden="true"></span>
+            <span class="hero-badge-tag">BẢN ĐIỆN TỬ</span>
           </div>
 
           <h1 class="hero-title">
             Tra cứu &amp; Tải xuống
             <span class="hero-title__accent">
               Giấy chứng nhận điện tử
-              <svg class="hero-title__underline" viewBox="0 0 340 14" fill="none" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M2 10.5C86 3.5 232 2 338 8.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+              <svg class="hero-title__underline" viewBox="0 0 360 14" fill="none" aria-hidden="true" preserveAspectRatio="none">
+                <path d="M3 10.5C92 3.2 238 2.4 357 9.5" stroke="url(#heroUnderlineGrad)" stroke-width="3.5" stroke-linecap="round" />
+                <defs>
+                  <linearGradient id="heroUnderlineGrad" x1="3" y1="8" x2="357" y2="8" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#168A9B" />
+                    <stop offset="0.65" stop-color="#7FC9D6" />
+                    <stop offset="1" stop-color="#C89B3C" stop-opacity="0.75" />
+                  </linearGradient>
+                </defs>
               </svg>
             </span>
           </h1>
@@ -165,10 +178,10 @@
                 <polyline points="9 12 11 14 15 10"></polyline>
               </svg>
             </span>
-            <div class="hero-operator__content">
-              <span class="hero-operator__kicker">ĐƠN VỊ VẬN HÀNH &amp; XÁC THỰC</span>
-              <span class="hero-operator__text">Trang web được vận hành bởi Ban Tuyên giáo – Truyền thông Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên</span>
-            </div>
+            <span class="hero-operator__text">
+              <strong>Đơn vị vận hành chính thức</strong>
+              <span>Trang web được vận hành bởi Ban Tuyên giáo – Truyền thông Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên</span>
+            </span>
           </div>
 
           <ul class="hero-highlights" aria-label="Đặc điểm nổi bật của hệ thống">
@@ -202,10 +215,10 @@
           </ul>
         </div>
 
-        <!-- Khung tra cứu đa lớp (Layered Credential Lookup Console) -->
-        <div class="lookup-frame reveal" style="--reveal-delay: 100ms;">
-          <div class="lookup-frame__glow" aria-hidden="true"></div>
+        <!-- Khung tra cứu đa lớp (Layered Official Credential Folio) -->
+        <div class="lookup-frame reveal" style="--reveal-delay: 90ms;">
           <div class="lookup-frame__backdrop" aria-hidden="true"></div>
+          <div class="lookup-frame__aura" aria-hidden="true"></div>
 
           <div id="lookup-card" class="lookup-card">
             <span class="lookup-card__corner lookup-card__corner--tl" aria-hidden="true"></span>
@@ -214,17 +227,12 @@
             <span class="lookup-card__corner lookup-card__corner--br" aria-hidden="true"></span>
 
             <div class="lookup-card__header">
-              <div class="lookup-card__heading">
-                <span class="lookup-card__emblem" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-                    <circle cx="12" cy="9" r="5"></circle>
-                    <path d="M8.5 13.5L7 22l5-2.8L17 22l-1.5-8.5"></path>
-                  </svg>
+              <div class="lookup-card__title-wrap">
+                <span class="lookup-card__kicker">
+                  <span class="lookup-card__kicker-dot" aria-hidden="true"></span>
+                  BIỂU MẪU TRA CỨU NHANH
                 </span>
-                <div class="lookup-card__title-wrap">
-                  <span class="lookup-card__kicker">BIỂU MẪU TRA CỨU NHANH</span>
-                  <h2 class="lookup-card__title">Nhập thông tin sinh viên</h2>
-                </div>
+                <h2 class="lookup-card__title">Nhập thông tin sinh viên</h2>
               </div>
               <button
                 type="button"
@@ -318,22 +326,28 @@
                 </span>
                 <span class="btn-submit__label">Tra cứu giấy chứng nhận</span>
               </button>
+
+              <div class="lookup-card__footnote">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <span>Kết nối trực tiếp kho lưu trữ bản gốc • Không yêu cầu đăng nhập tài khoản</span>
+              </div>
             </form>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Dải chỉ số hệ thống tương phản đậm (Architectural Navy Metrics Strip) -->
+    <!-- Dải chỉ số hệ thống tương phản đậm (Architectural Navy Command Bar) -->
     <section id="overview" class="section-stats-band" aria-label="Tổng quan trạng thái hệ thống">
       <div class="container">
         <div class="stats-panel reveal">
-          <svg class="stats-panel__arc" viewBox="0 0 420 220" fill="none" aria-hidden="true">
-            <circle cx="340" cy="110" r="180" stroke="currentColor" stroke-width="1" stroke-dasharray="5 8" opacity="0.22" />
-            <circle cx="340" cy="110" r="126" stroke="currentColor" stroke-width="1" opacity="0.16" />
-            <circle cx="340" cy="110" r="76" stroke="currentColor" stroke-width="1" stroke-dasharray="3 6" opacity="0.2" />
+          <svg class="stats-panel__pattern" viewBox="0 0 1200 180" fill="none" aria-hidden="true" preserveAspectRatio="none">
+            <path d="M0 140C240 60 480 175 760 88C980 20 1110 92 1200 62" stroke="rgba(127, 201, 214, 0.22)" stroke-width="1.2" />
+            <circle cx="1120" cy="40" r="110" stroke="rgba(200, 155, 60, 0.14)" stroke-width="1" stroke-dasharray="4 7" />
           </svg>
-
           <div class="stats-grid">
             <article class="stat-card">
               <div class="stat-card__icon" aria-hidden="true">
@@ -384,11 +398,9 @@
       </div>
     </section>
 
-    <!-- Danh mục chương trình đang mở tra cứu (Digital Folio Directory) -->
+    <!-- Danh mục chương trình đang mở tra cứu -->
     <section id="programs" class="section section-soft section-programs">
       <div class="section-ambient-glow section-ambient-glow--tr" aria-hidden="true"></div>
-      <div class="section-ambient-glow section-ambient-glow--ml" aria-hidden="true"></div>
-
       <div class="container">
         <div class="section-header section-header--split reveal">
           <div class="section-header__copy">
@@ -445,11 +457,11 @@
         </div>
 
         <div class="directory-meta-bar reveal">
-          <div class="directory-count-wrap">
-            <span class="directory-count-dot" aria-hidden="true"></span>
+          <span class="directory-meta-bar__left">
+            <span class="directory-meta-dot" aria-hidden="true"></span>
             <span id="programs-directory-count" class="directory-count">Đang tải danh mục chương trình...</span>
-          </div>
-          <span class="directory-tip">Nhấn vào bất kỳ thẻ nào để chọn nhanh vào biểu mẫu</span>
+          </span>
+          <span class="directory-tip">Nhấn vào bất kỳ thẻ nào để chọn nhanh</span>
         </div>
 
         <div id="programs-directory-grid" class="programs-grid" aria-live="polite">
@@ -464,10 +476,8 @@
       </div>
     </section>
 
-    <!-- Hướng dẫn tra cứu (Editorial Blueprint Process Track) -->
+    <!-- Hướng dẫn tra cứu (Nhịp điệu Editorial Process Track với số watermark & điểm nối kiến trúc) -->
     <section id="guide" class="section section-white section-guide">
-      <div class="section-geo-corner section-geo-corner--tr" aria-hidden="true"></div>
-
       <div class="container">
         <div class="section-header section-header--center reveal">
           <span class="section-eyebrow">QUY TRÌNH 3 BƯỚC</span>
@@ -494,6 +504,7 @@
             <p class="guide-card__desc">
               Chọn đúng tên chương trình trong danh sách thả xuống hoặc nhấn trực tiếp vào thẻ chương trình ở mục <strong>Chương trình đang mở tra cứu</strong>.
             </p>
+            <div class="guide-card__tag">Danh mục đồng bộ tự động</div>
           </li>
 
           <li class="guide-card">
@@ -511,6 +522,7 @@
             <p class="guide-card__desc">
               Điền đầy đủ họ và tên đã đăng ký khi tham gia hoạt động. Hệ thống tự động chuẩn hóa chữ hoa, chữ thường, dấu tiếng Việt và hỗ trợ tìm kiếm gần đúng.
             </p>
+            <div class="guide-card__tag">Chuẩn hóa tiếng Việt thông minh</div>
           </li>
 
           <li class="guide-card">
@@ -529,26 +541,21 @@
             <p class="guide-card__desc">
               Kiểm tra chính xác tên tệp giấy chứng nhận của bạn, sau đó chọn <strong>Xem bản gốc</strong> hoặc <strong>Tải xuống ngay</strong> để lưu về thiết bị.
             </p>
+            <div class="guide-card__tag">Tệp PDF &amp; hình ảnh độ phân giải cao</div>
           </li>
         </ol>
-
-        <div class="guide-callout reveal" style="--reveal-delay: 90ms;">
-          <div class="guide-callout__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"></path>
-            </svg>
-          </div>
-          <p class="guide-callout__text">
-            <strong>Lưu ý lưu trữ:</strong> Sau khi tải về, bạn nên lưu tệp bản gốc trên thiết bị cá nhân hoặc Google Drive riêng để thuận tiện nộp minh chứng điểm rèn luyện và xét danh hiệu Sinh viên 5 tốt.
-          </p>
-          <a href="#lookup" class="guide-callout__cta">Bắt đầu tra cứu</a>
-        </div>
       </div>
     </section>
 
-    <!-- Giải đáp thắc mắc (Bố cục 2 cột bất đối xứng rộng rãi) -->
+    <!-- Giải đáp thắc mắc (Bố cục 2 cột bất đối xứng khai thác không gian desktop) -->
     <section id="faq" class="section section-soft section-faq">
       <div class="section-ambient-glow section-ambient-glow--bl" aria-hidden="true"></div>
+      <svg class="section-deco-arcs" viewBox="0 0 360 360" fill="none" aria-hidden="true">
+        <circle cx="0" cy="360" r="320" stroke="currentColor" stroke-width="1" stroke-dasharray="6 8" opacity="0.16" />
+        <circle cx="0" cy="360" r="240" stroke="currentColor" stroke-width="1" opacity="0.12" />
+        <circle cx="0" cy="360" r="160" stroke="currentColor" stroke-width="1" stroke-dasharray="3 6" opacity="0.18" />
+      </svg>
+
       <div class="container">
         <div class="faq-layout">
           <aside class="faq-sidebar reveal">
@@ -583,10 +590,7 @@
           <div class="faq-list reveal" style="--reveal-delay: 80ms;">
             <details class="faq-item" open>
               <summary class="faq-question">
-                <span class="faq-question__lead">
-                  <span class="faq-num" aria-hidden="true">01</span>
-                  <span>Vì sao tôi nhập đúng họ và tên nhưng hệ thống báo không tìm thấy?</span>
-                </span>
+                <span class="faq-question__text">Vì sao tôi nhập đúng họ và tên nhưng hệ thống báo không tìm thấy?</span>
                 <span class="faq-chevron" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <polyline points="6 9 12 15 18 9"></polyline>
@@ -602,10 +606,7 @@
 
             <details class="faq-item">
               <summary class="faq-question">
-                <span class="faq-question__lead">
-                  <span class="faq-num" aria-hidden="true">02</span>
-                  <span>Hệ thống hiển thị nhiều kết quả trùng tên thì tôi nên chọn bản nào?</span>
-                </span>
+                <span class="faq-question__text">Hệ thống hiển thị nhiều kết quả trùng tên thì tôi nên chọn bản nào?</span>
                 <span class="faq-chevron" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <polyline points="6 9 12 15 18 9"></polyline>
@@ -621,10 +622,7 @@
 
             <details class="faq-item">
               <summary class="faq-question">
-                <span class="faq-question__lead">
-                  <span class="faq-num" aria-hidden="true">03</span>
-                  <span>Tôi nhấn tải xuống trên Zalo hoặc Facebook nhưng không lưu được tệp?</span>
-                </span>
+                <span class="faq-question__text">Tôi nhấn tải xuống trên Zalo hoặc Facebook nhưng không lưu được tệp?</span>
                 <span class="faq-chevron" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <polyline points="6 9 12 15 18 9"></polyline>
@@ -640,10 +638,7 @@
 
             <details class="faq-item">
               <summary class="faq-question">
-                <span class="faq-question__lead">
-                  <span class="faq-num" aria-hidden="true">04</span>
-                  <span>Giấy chứng nhận điện tử tải từ hệ thống này có dùng để nộp minh chứng được không?</span>
-                </span>
+                <span class="faq-question__text">Giấy chứng nhận điện tử tải từ hệ thống này có dùng để nộp minh chứng được không?</span>
                 <span class="faq-chevron" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <polyline points="6 9 12 15 18 9"></polyline>
@@ -731,12 +726,10 @@
           </article>
 
           <article class="contact-card contact-card--highlight">
-            <svg class="contact-card__waves" viewBox="0 0 280 280" fill="none" aria-hidden="true">
-              <circle cx="240" cy="40" r="145" stroke="currentColor" stroke-width="1" opacity="0.16" />
-              <circle cx="240" cy="40" r="102" stroke="currentColor" stroke-width="1" stroke-dasharray="4 6" opacity="0.22" />
-              <circle cx="240" cy="40" r="62" stroke="currentColor" stroke-width="1" opacity="0.18" />
+            <svg class="contact-card__deco" viewBox="0 0 260 260" fill="none" aria-hidden="true">
+              <circle cx="210" cy="50" r="130" stroke="rgba(127, 201, 214, 0.22)" stroke-width="1" stroke-dasharray="5 7" />
+              <circle cx="210" cy="50" r="88" stroke="rgba(200, 155, 60, 0.22)" stroke-width="1" />
             </svg>
-
             <div class="contact-card__top">
               <div class="contact-card__icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
@@ -773,12 +766,7 @@
 
   <!-- Chân trang -->
   <footer class="site-footer">
-    <svg class="footer-seal-bg" viewBox="0 0 360 360" fill="none" aria-hidden="true">
-      <circle cx="300" cy="60" r="210" stroke="currentColor" stroke-width="1" stroke-dasharray="5 9" opacity="0.16" />
-      <circle cx="300" cy="60" r="154" stroke="currentColor" stroke-width="1" opacity="0.12" />
-      <circle cx="300" cy="60" r="98" stroke="currentColor" stroke-width="1" stroke-dasharray="3 6" opacity="0.15" />
-    </svg>
-
+    <div class="footer-accent-line" aria-hidden="true"></div>
     <div class="container footer-inner">
       <div class="footer-brand">
         <img
