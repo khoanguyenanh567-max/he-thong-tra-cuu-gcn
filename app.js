@@ -1,1440 +1,854 @@
-(function () {
-  'use strict';
+/**
+ * ============================================================================
+ * HỆ THỐNG TRA CỨU GIẤY CHỨNG NHẬN ĐIỆN TỬ — GOOGLE APPS SCRIPT BACKEND
+ * Đơn vị: Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên
+ * Quyền tối thiểu: https://www.googleapis.com/auth/drive.readonly
+ * ============================================================================
+ */
 
-  /**
-   * Cấu hình kết nối runtime (không lưu khóa truy cập hay thông tin bảo mật).
-   */
-  const CFG = window.APP_CONFIG || {};
-  const BACKEND_MODE = CFG.mode === 'gas' || (CFG.gasUrl && !CFG.apiBaseUrl) ? 'gas' : 'node';
-  const API_BASE = CFG.apiBaseUrl || '';
-  const GAS_URL = (CFG.gasUrl || '').trim();
-  const MIN_NAME_LEN = 2;
-  const MAX_NAME_LEN = 100;
-  const FETCH_TIMEOUT_MS = 25000;
-  const LAST_PROGRAM_KEY = 'gcn_last_program_id';
+const GAS_CONFIG = Object.freeze({
+  ROOT_FOLDER_ID:
+    PropertiesService.getScriptProperties().getProperty('GOOGLE_DRIVE_ROOT_FOLDER_ID') ||
+    '13CkvoWWoMWMQMwdvZre3cf16klwHdUpl',
+  FUZZY_THRESHOLD: 0.85,
+  MAX_RESULTS: 20,
+  MIN_NAME_LENGTH: 2,
+  MAX_NAME_LENGTH: 100,
+  PROGRAMS_CACHE_TTL_SEC: 600,
+  FILES_CACHE_TTL_SEC: 420,
+  CACHE_VERSION_TTL_SEC: 21600, // 6 giờ (mức tối đa của CacheService)
+  REFRESH_COOLDOWN_SEC: 15, // Hạn chế xóa cache liên tục khi nhiều người cùng làm mới
+  CACHE_CHUNK_SIZE: 40000, // An toàn dưới ngưỡng 100KB UTF-8 cho tiếng Việt có dấu
+  CACHE_MAX_CHUNKS: 40,
+  RATE_LIMIT_WINDOW_SEC: 60,
+  RATE_LIMIT_MAX_REQ: 25,
+  MAX_FOLDER_DEPTH: 5,
+  SCAN_TIME_BUDGET_MS: 20000, // Ngưỡng an toàn tránh treo vượt timeout phía trình duyệt
+  MAX_INDEXED_FILES: 5000,
+  LOCK_TIMEOUT_MS: 8000,
+  ALLOWED_MIMES: ['application/pdf', 'image/png', 'image/jpeg'],
+});
 
-  // Mã phiên tạm thời phục vụ giới hạn tần suất
-  const SESSION_ID = (function getSessionId() {
-    try {
-      let id = sessionStorage.getItem('gcn_session_id');
-      if (!id) {
-        id = 's_' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
-        sessionStorage.setItem('gcn_session_id', id);
-      }
-      return id;
-    } catch {
-      return 's_' + Math.random().toString(36).slice(2, 12);
-    }
-  })();
+const ALLOWED_FILES_QUERY_ =
+  'trashed = false and (mimeType = "application/pdf" or mimeType = "image/png" or mimeType = "image/jpeg")';
 
-  // DOM references
-  const siteHeader = document.getElementById('site-header');
-  const form = document.getElementById('lookup-form');
-  const programSelect = document.getElementById('program-select');
-  const fullNameInput = document.getElementById('fullname-input');
-  const clearNameBtn = document.getElementById('clear-name-btn');
-  const searchBtn = document.getElementById('search-btn');
-  const searchBtnLabel = document.getElementById('search-btn-label');
-  const refreshBtn = document.getElementById('refresh-programs-btn');
-  const programError = document.getElementById('program-error');
-  const fullNameError = document.getElementById('fullname-error');
-  const resultSection = document.getElementById('result-section');
-  const resultContainer = document.getElementById('result-container');
-  const noticeSection = document.getElementById('notice-section');
+function jsonResponse(payload) {
+  return ContentService.createTextOutput(JSON.stringify(payload)).setMimeType(
+    ContentService.MimeType.JSON
+  );
+}
 
-  // In-app browser banner
-  const inAppBanner = document.getElementById('inapp-browser-banner');
-  const dismissInAppBanner = document.getElementById('dismiss-inapp-banner');
-
-  // Statistics references
-  const statPrograms = document.getElementById('stat-programs');
-  const statSynced = document.getElementById('stat-synced');
-  const statStatus = document.getElementById('stat-status');
-  const statStatusDot = document.getElementById('stat-status-dot');
-
-  // Navigation & utility references
-  const navToggle = document.getElementById('nav-toggle');
-  const primaryNav = document.getElementById('primary-nav');
-  const navLinks = Array.from(document.querySelectorAll('.nav-link'));
-  const focusSearchLinks = Array.from(document.querySelectorAll('.js-focus-search'));
-  const copyHotlineBtn = document.getElementById('copy-hotline-btn');
-  const backToTopBtn = document.getElementById('back-to-top-btn');
-
-  // Pop-up Modal & Toast references
-  const resultModal = document.getElementById('result-modal');
-  const resultModalIcon = document.getElementById('result-modal-icon');
-  const resultModalTitle = document.getElementById('result-modal-title');
-  const resultModalDesc = document.getElementById('result-modal-desc');
-  const resultModalExtra = document.getElementById('result-modal-extra');
-  const resultModalActions = document.getElementById('result-modal-actions');
-
-  const guideModal = document.getElementById('guide-modal');
-  const guideModalConfirm = document.getElementById('guide-modal-confirm');
-  const mobileGuideTriggers = Array.from(document.querySelectorAll('.js-open-mobile-guide'));
-
-  const toastNotice = document.getElementById('toast-notice');
-  const toastText = document.getElementById('toast-text');
-
-  // Biểu tượng SVG cho Pop-up kết quả
-  const MODAL_ICONS = {
-    success: `
-      <svg class="icon" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9" />
-        <path d="M8.5 12.5l2.5 2.5 4.5-5" />
-      </svg>
-    `,
-    multi: `
-      <svg class="icon" viewBox="0 0 24 24">
-        <path d="M16 3H5a2 2 0 00-2 2v11" />
-        <rect x="7" y="7" width="14" height="14" rx="2" />
-        <path d="M11 12h6M11 16h4" />
-      </svg>
-    `,
-    empty: `
-      <svg class="icon" viewBox="0 0 24 24">
-        <circle cx="11" cy="11" r="7" />
-        <path d="M21 21l-4.35-4.35" />
-        <path d="M8.5 8.5l5 5M13.5 8.5l-5 5" />
-      </svg>
-    `,
-    error: `
-      <svg class="icon" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9" />
-        <line x1="12" y1="8" x2="12" y2="12" />
-        <line x1="12" y1="16" x2="12.01" y2="16" />
-      </svg>
-    `,
+function makeError(code, title, message, retryable, actionHint, retryAfterSec) {
+  const errObj = {
+    code: code,
+    title: title,
+    message: message,
+    actionHint: actionHint || '',
+    retryable: Boolean(retryable),
   };
-
-  // Trạng thái ứng dụng
-  const state = {
-    uiState: 'idle',
-    lastSearchedProgramId: '',
-    programsLoaded: false,
-    programs: [],
-    activeSearchController: null,
-    activeProgramsController: null,
-    retryTimerId: null,
-    retryLockedUntil: 0,
-    activeModal: null,
-    previousFocusEl: null,
-    onResultModalClose: null,
-    modalCloseTimers: new WeakMap(),
-    toastTimerId: null,
-    toastHideTimerId: null,
+  if (retryAfterSec && Number(retryAfterSec) > 0) {
+    errObj.retryAfterSec = Math.ceil(Number(retryAfterSec));
+  }
+  return {
+    status: 'error',
+    error: errObj,
   };
+}
 
-  function escapeHtml(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
+function doGet(e) {
+  try {
+    const params = (e && e.parameter) || {};
+    const action = String(params.action || 'programs').toLowerCase();
 
-  function isSafeHttpUrl(url) {
-    if (!url || typeof url !== 'string') return false;
-    try {
-      const parsed = new URL(url.trim());
-      return parsed.protocol === 'https:' || parsed.protocol === 'http:';
-    } catch {
-      return false;
+    if (action === 'health') {
+      return jsonResponse(handleHealth_());
     }
-  }
-
-  function cleanInputName(raw) {
-    return String(raw || '').normalize('NFC').trim().replace(/\s+/g, ' ');
-  }
-
-  function hasLetters(str) {
-    try {
-      return /\p{L}/u.test(str);
-    } catch {
-      return /[a-zA-Z\u00C0-\u1EF9]/.test(str);
+    if (action === 'programs') {
+      const refresh = params.refresh === '1';
+      return jsonResponse(handlePrograms_(refresh));
     }
+    return jsonResponse(
+      makeError('E_VALIDATION', 'Yêu cầu không hợp lệ', 'Tham số truy vấn không hợp lệ.', false)
+    );
+  } catch (err) {
+    return jsonResponse(
+      makeError(
+        'E_INTERNAL',
+        'Hệ thống tạm thời gián đoạn',
+        'Không thể xử lý yêu cầu vào lúc này. Vui lòng thử lại sau.',
+        true
+      )
+    );
   }
+}
 
-  function stripVietnamese(str) {
-    return String(str || '')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/đ/g, 'd')
-      .replace(/Đ/g, 'D')
-      .toLowerCase();
-  }
-
-  function formatSyncedTime(isoString) {
-    if (!isoString) return 'Vừa cập nhật';
-    const date = new Date(isoString);
-    if (Number.isNaN(date.getTime())) return 'Vừa cập nhật';
-    try {
-      return new Intl.DateTimeFormat('vi-VN', {
-        hour: '2-digit',
-        minute: '2-digit',
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-      }).format(date);
-    } catch {
-      return date.toLocaleString('vi-VN');
+function doPost(e) {
+  let body;
+  try {
+    const raw = (e && e.postData && e.postData.contents) || '{}';
+    body = JSON.parse(raw);
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return jsonResponse(
+        makeError(
+          'E_VALIDATION',
+          'Dữ liệu không hợp lệ',
+          'Nội dung yêu cầu không đúng định dạng.',
+          false
+        )
+      );
     }
-  }
-
-  function updateSystemStats({ programCount, syncedAt, statusType, statusText }) {
-    if (statPrograms && programCount !== undefined) {
-      statPrograms.textContent = programCount;
-    }
-    if (statSynced && syncedAt !== undefined) {
-      statSynced.textContent = syncedAt;
-    }
-    if (statStatus && statusText) {
-      statStatus.textContent = statusText;
-    }
-    if (statStatusDot && statusType) {
-      statStatusDot.className = `status-dot status-dot--${statusType}`;
-    }
-  }
-
-  function showToast(message) {
-    if (!toastNotice || !toastText) return;
-    clearTimeout(state.toastTimerId);
-    clearTimeout(state.toastHideTimerId);
-    toastText.textContent = message;
-    toastNotice.hidden = false;
-    requestAnimationFrame(() => {
-      toastNotice.classList.add('is-visible');
-    });
-    state.toastTimerId = setTimeout(() => {
-      toastNotice.classList.remove('is-visible');
-      state.toastHideTimerId = setTimeout(() => {
-        if (!toastNotice.classList.contains('is-visible')) {
-          toastNotice.hidden = true;
-        }
-      }, 240);
-    }, 2800);
-  }
-
-  function updateClearNameButton() {
-    if (clearNameBtn) {
-      clearNameBtn.hidden = fullNameInput.value.length === 0;
-    }
-  }
-
-  function setFieldError(el, errorEl, message) {
-    if (message) {
-      el.classList.add('is-invalid');
-      el.classList.remove('is-valid');
-      el.setAttribute('aria-invalid', 'true');
-      errorEl.textContent = message;
-      errorEl.hidden = false;
-    } else {
-      el.classList.remove('is-invalid');
-      el.removeAttribute('aria-invalid');
-      errorEl.textContent = '';
-      errorEl.hidden = true;
-    }
-  }
-
-  function updateFieldValidHighlight(el, isValid) {
-    if (!el.classList.contains('is-invalid')) {
-      el.classList.toggle('is-valid', Boolean(isValid));
-    }
-  }
-
-  function updateSearchButtonState() {
-    const leftSec = Math.ceil((state.retryLockedUntil - Date.now()) / 1000);
-    const isRateLocked = leftSec > 0;
-    const isLoading = state.uiState === 'loading';
-
-    searchBtn.disabled = !state.programsLoaded || isLoading || isRateLocked;
-    searchBtn.classList.toggle('is-loading', isLoading);
-    form.setAttribute('aria-busy', String(isLoading));
-
-    if (isLoading) {
-      searchBtnLabel.textContent = 'Đang tra cứu...';
-    } else if (isRateLocked) {
-      searchBtnLabel.textContent = `Chờ ${leftSec} giây...`;
-    } else {
-      searchBtnLabel.textContent = 'Tra cứu';
-    }
-  }
-
-  function validateInputs(showMessages) {
-    let firstInvalidEl = null;
-
-    if (!programSelect.value) {
-      firstInvalidEl = firstInvalidEl || programSelect;
-      if (showMessages) {
-        setFieldError(programSelect, programError, 'Vui lòng chọn chương trình cần tra cứu.');
-      }
-    } else {
-      setFieldError(programSelect, programError, '');
-      updateFieldValidHighlight(programSelect, true);
-    }
-
-    const cleaned = cleanInputName(fullNameInput.value);
-    if (!cleaned) {
-      firstInvalidEl = firstInvalidEl || fullNameInput;
-      if (showMessages) {
-        setFieldError(fullNameInput, fullNameError, 'Vui lòng nhập đầy đủ họ và tên.');
-      }
-    } else if (cleaned.length < MIN_NAME_LEN || cleaned.length > MAX_NAME_LEN || !hasLetters(cleaned)) {
-      firstInvalidEl = firstInvalidEl || fullNameInput;
-      if (showMessages) {
-        setFieldError(
-          fullNameInput,
-          fullNameError,
-          `Họ và tên cần có chữ cái và độ dài từ ${MIN_NAME_LEN} đến ${MAX_NAME_LEN} ký tự.`
-        );
-      }
-    } else {
-      setFieldError(fullNameInput, fullNameError, '');
-      updateFieldValidHighlight(fullNameInput, true);
-    }
-
-    if (firstInvalidEl && showMessages) {
-      firstInvalidEl.focus();
-    }
-
-    return !firstInvalidEl;
-  }
-
-  function showNotice(visible) {
-    noticeSection.hidden = !visible;
-  }
-
-  function clearResults() {
-    resultContainer.innerHTML = '';
-    resultSection.hidden = true;
-    showNotice(false);
-    state.lastSearchedProgramId = '';
-  }
-
-  function scrollToResults() {
-    if (resultSection.hidden) return;
-    const prefersReduced =
-      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    resultSection.scrollIntoView({
-      behavior: prefersReduced ? 'auto' : 'smooth',
-      block: 'start',
-    });
-    resultSection.focus({ preventScroll: true });
-  }
-
-  async function fetchJsonWithTimeout(url, options, externalController) {
-    let timedOut = false;
-    const timer = setTimeout(() => {
-      timedOut = true;
-      externalController.abort();
-    }, FETCH_TIMEOUT_MS);
-
-    try {
-      const res = await fetch(url, options);
-      const rawText = await res.text();
-      let payload = null;
-      if (rawText) {
-        try {
-          payload = JSON.parse(rawText);
-        } catch {
-          payload = null;
-        }
-      }
-      return { res, payload };
-    } catch (err) {
-      if (timedOut) {
-        throw Object.assign(new Error('Request timeout'), { isTimeout: true });
-      }
-      throw err;
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
-  // ========================================================================
-  // QUẢN LÝ POP-UP MODAL & FOCUS TRAP
-  // ========================================================================
-
-  function getFocusableElements(container) {
-    return Array.from(
-      container.querySelectorAll(
-        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  } catch (parseErr) {
+    return jsonResponse(
+      makeError(
+        'E_VALIDATION',
+        'Dữ liệu không hợp lệ',
+        'Không thể đọc dữ liệu yêu cầu.',
+        false
       )
     );
   }
 
-  function cancelPendingModalClose(modalEl) {
-    const existingTimer = state.modalCloseTimers.get(modalEl);
-    if (existingTimer) {
-      clearTimeout(existingTimer);
-      state.modalCloseTimers.delete(modalEl);
-    }
-  }
-
-  function forceHideModalImmediate(modalEl) {
-    if (!modalEl) return;
-    cancelPendingModalClose(modalEl);
-    modalEl.classList.remove('is-open');
-    modalEl.hidden = true;
-    if (modalEl === resultModal) {
-      state.onResultModalClose = null;
-    }
-    if (state.activeModal === modalEl) {
-      state.activeModal = null;
-    }
-  }
-
-  function openModalElement(modalEl, focusTarget) {
-    if (!modalEl) return;
-
-    if (state.activeModal && state.activeModal !== modalEl) {
-      forceHideModalImmediate(state.activeModal);
-    }
-    cancelPendingModalClose(modalEl);
-
-    if (!state.previousFocusEl || !document.contains(state.previousFocusEl)) {
-      state.previousFocusEl = document.activeElement;
-    }
-    state.activeModal = modalEl;
-    modalEl.hidden = false;
-    document.body.classList.add('modal-open');
-
-    requestAnimationFrame(() => {
-      if (state.activeModal !== modalEl || modalEl.hidden) return;
-      modalEl.classList.add('is-open');
-      if (focusTarget && typeof focusTarget.focus === 'function') {
-        focusTarget.focus();
-      }
-    });
-  }
-
-  function closeModalElement(modalEl, runCallback, overrideCallback) {
-    if (!modalEl || modalEl.hidden) return;
-    if (state.modalCloseTimers.has(modalEl)) return;
-
-    modalEl.classList.remove('is-open');
-    const cb =
-      typeof overrideCallback === 'function'
-        ? overrideCallback
-        : modalEl === resultModal && runCallback
-          ? state.onResultModalClose
-          : null;
-    const prevFocus = state.previousFocusEl;
-
-    if (modalEl === resultModal) {
-      state.onResultModalClose = null;
-    }
-    if (state.activeModal === modalEl) {
-      state.activeModal = null;
-      state.previousFocusEl = null;
-      document.body.classList.remove('modal-open');
+  try {
+    const rateLimited = checkRateLimit_(body.sessionId);
+    if (rateLimited) {
+      return jsonResponse(rateLimited);
     }
 
-    const timerId = setTimeout(() => {
-      state.modalCloseTimers.delete(modalEl);
-      if (state.activeModal === modalEl) return;
-      modalEl.hidden = true;
-      if (typeof cb === 'function') {
-        cb();
-      } else if (
-        !state.activeModal &&
-        prevFocus &&
-        document.contains(prevFocus) &&
-        typeof prevFocus.focus === 'function'
-      ) {
-        prevFocus.focus({ preventScroll: true });
-      }
-    }, 210);
-
-    state.modalCloseTimers.set(modalEl, timerId);
-  }
-
-  function showResultPopup({
-    variant = 'success',
-    iconType = 'success',
-    title = '',
-    description = '',
-    extraHtml = '',
-    secondaryAction = null,
-    onConfirm = null,
-  }) {
-    if (!resultModal) return;
-
-    resultModalIcon.className = `modal-icon-halo modal-icon-halo--${variant}`;
-    resultModalIcon.innerHTML = MODAL_ICONS[iconType] || MODAL_ICONS.success;
-    resultModalTitle.textContent = title;
-    resultModalDesc.textContent = description;
-
-    if (extraHtml) {
-      resultModalExtra.innerHTML = extraHtml;
-      resultModalExtra.hidden = false;
-    } else {
-      resultModalExtra.innerHTML = '';
-      resultModalExtra.hidden = true;
-    }
-
-    resultModalActions.innerHTML = '';
-
-    if (secondaryAction && typeof secondaryAction.onClick === 'function') {
-      const secBtn = document.createElement('button');
-      secBtn.type = 'button';
-      secBtn.className = 'btn-modal-secondary';
-      if (secondaryAction.id) secBtn.id = secondaryAction.id;
-      secBtn.textContent = secondaryAction.label;
-      secBtn.addEventListener('click', () => {
-        closeModalElement(resultModal, false, secondaryAction.onClick);
-      });
-      resultModalActions.appendChild(secBtn);
-    }
-
-    const confirmBtn = document.createElement('button');
-    confirmBtn.type = 'button';
-    confirmBtn.id = 'result-modal-confirm';
-    confirmBtn.className = 'btn-modal-confirm';
-    confirmBtn.textContent = 'Xác nhận';
-    confirmBtn.addEventListener('click', () => {
-      closeModalElement(resultModal, true);
-    });
-    resultModalActions.appendChild(confirmBtn);
-
-    state.onResultModalClose = onConfirm;
-    openModalElement(resultModal, confirmBtn);
-  }
-
-  // ========================================================================
-  // HIỂN THỊ KẾT QUẢ TRA CỨU
-  // ========================================================================
-
-  function renderLoadingSkeleton() {
-    showNotice(false);
-    resultSection.hidden = false;
-    resultContainer.innerHTML = `
-      <div class="skeleton-card" aria-label="Đang tải kết quả tra cứu">
-        <div class="skeleton-line skeleton-line--title"></div>
-        <div class="skeleton-line"></div>
-        <div class="skeleton-line skeleton-line--short"></div>
-      </div>
-    `;
-  }
-
-  function buildResultCardHtml(item, programName, displayName) {
-    const safeFileName = escapeHtml(item.name);
-    const safeProgram = escapeHtml(programName);
-    const safeRecipient = escapeHtml(displayName || item.name);
-    const safeFormat = escapeHtml(item.format || 'PDF');
-    const hasViewUrl = isSafeHttpUrl(item.webViewLink);
-    const hasDownloadUrl = isSafeHttpUrl(item.downloadUrl);
-    const safeViewUrl = hasViewUrl ? escapeHtml(item.webViewLink) : '#';
-    const safeDownloadUrl = hasDownloadUrl ? escapeHtml(item.downloadUrl) : '';
-    const searchableText = escapeHtml(
-      stripVietnamese(`${displayName || ''} ${item.name || ''} ${item.subfolderPath || ''}`)
-    );
-
-    const subfolderHtml = item.subfolderPath
-      ? `<span class="meta-pill meta-pill--subtle">${escapeHtml(item.subfolderPath)}</span>`
-      : '';
-
-    const recipientHeadingHtml = hasViewUrl
-      ? `<a href="${safeViewUrl}" target="_blank" rel="noopener noreferrer" class="cert-stretched-link">${safeRecipient}</a>`
-      : safeRecipient;
-
-    const viewBtnHtml = hasViewUrl
-      ? `<a href="${safeViewUrl}" target="_blank" rel="noopener noreferrer" class="btn-card-view">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
-            <circle cx="12" cy="12" r="3" />
-          </svg>
-          <span>Xem giấy chứng nhận</span>
-        </a>`
-      : '';
-
-    const downloadBtnHtml = hasDownloadUrl
-      ? `<a href="${safeDownloadUrl}" target="_blank" rel="noopener noreferrer" class="btn-card-download">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
-            <polyline points="7 10 12 15 17 10" />
-            <line x1="12" y1="15" x2="12" y2="3" />
-          </svg>
-          <span>Tải xuống</span>
-        </a>`
-      : '';
-
-    return `
-      <article class="result-card" data-search-key="${searchableText}">
-        <div class="result-card-main">
-          <div class="cert-icon-box" aria-hidden="true">
-            <svg class="icon" viewBox="0 0 24 24">
-              <circle cx="12" cy="8" r="6" />
-              <path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11" />
-            </svg>
-          </div>
-          <div class="cert-info">
-            <h3 class="cert-recipient">${recipientHeadingHtml}</h3>
-            <p class="cert-program">${safeProgram}</p>
-            <div class="cert-meta">
-              <span class="meta-pill">Định dạng ${safeFormat}</span>
-              ${subfolderHtml}
-              <span class="cert-filename">Tên tệp: ${safeFileName}</span>
-            </div>
-          </div>
-        </div>
-        <div class="cert-actions">
-          ${viewBtnHtml}
-          ${downloadBtnHtml}
-        </div>
-      </article>
-    `;
-  }
-
-  function bindResultToolbarEvents() {
-    const clearBtn = document.getElementById('result-clear-btn');
-    if (clearBtn) {
-      clearBtn.addEventListener('click', () => {
-        clearResults();
-        state.uiState = 'idle';
-        fullNameInput.focus();
-        fullNameInput.select();
-      });
-    }
-
-    const filterInput = document.getElementById('result-filter-input');
-    const listGrid = document.getElementById('result-list-grid');
-    const emptyFilterEl = document.getElementById('result-filter-empty');
-    if (filterInput && listGrid) {
-      filterInput.addEventListener('input', () => {
-        const keyword = stripVietnamese(filterInput.value.trim());
-        const cards = Array.from(listGrid.querySelectorAll('.result-card'));
-        let visibleCount = 0;
-        cards.forEach((card) => {
-          const hay = card.getAttribute('data-search-key') || '';
-          const matched = !keyword || hay.includes(keyword);
-          card.hidden = !matched;
-          if (matched) visibleCount++;
-        });
-        if (emptyFilterEl) {
-          emptyFilterEl.hidden = visibleCount > 0;
-        }
-      });
-    }
-  }
-
-  function buildResultToolbarHtml({ countLabel, showFilter }) {
-    const filterHtml = showFilter
-      ? `<div class="result-filter-wrap">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="11" cy="11" r="7" />
-            <path d="M21 21l-4.35-4.35" />
-          </svg>
-          <input
-            type="search"
-            id="result-filter-input"
-            class="result-filter-input"
-            placeholder="Lọc nhanh theo tên tệp hoặc thư mục..."
-            aria-label="Lọc nhanh trong danh sách kết quả"
-          />
-        </div>`
-      : '';
-
-    return `
-      <div class="result-toolbar">
-        <div class="result-toolbar-meta">
-          <span class="result-count-badge">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M8.5 12.5l2.5 2.5 4.5-5" />
-            </svg>
-            <span>${escapeHtml(countLabel)}</span>
-          </span>
-        </div>
-        <div class="result-toolbar-actions">
-          ${filterHtml}
-          <button type="button" id="result-clear-btn" class="btn-result-reset">
-            <span>Tra cứu mới</span>
-          </button>
-        </div>
-      </div>
-    `;
-  }
-
-  function buildVerifyNoticeHtml(data) {
-    if (!data.nearExactNotice && !data.isFuzzyOnly) return '';
-    const message = data.isFuzzyOnly
-      ? 'Kết quả bên dưới được đối chiếu gần đúng theo họ và tên đã nhập. Vui lòng mở xem trực tiếp để kiểm tra chính xác thông tin trước khi tải xuống.'
-      : 'Hệ thống tìm thấy tệp khớp gần đúng với từ khóa của bạn. Vui lòng kiểm tra kỹ họ và tên trên giấy chứng nhận trước khi tải xuống.';
-
-    return `
-      <div class="result-verify-banner" role="note">
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" />
-          <line x1="12" y1="8" x2="12" y2="12" />
-          <line x1="12" y1="16" x2="12.01" y2="16" />
-        </svg>
-        <span>${escapeHtml(message)}</span>
-      </div>
-    `;
-  }
-
-  function renderSuccess(data, enteredName) {
-    if (!data || !Array.isArray(data.matches) || data.matches.length === 0) {
-      renderEmpty();
-      return;
-    }
-
-    state.uiState = 'success';
-    const item = data.matches[0];
-    const programName = data.program ? data.program.name : '';
-
-    resultContainer.innerHTML = `
-      ${buildResultToolbarHtml({ countLabel: 'Tìm thấy 1 giấy chứng nhận', showFilter: false })}
-      ${buildVerifyNoticeHtml(data)}
-      <div id="result-list-grid" class="result-list">
-        ${buildResultCardHtml(item, programName, enteredName)}
-      </div>
-    `;
-    bindResultToolbarEvents();
-    resultSection.hidden = false;
-    showNotice(true);
-
-    showResultPopup({
-      variant: 'success',
-      iconType: 'success',
-      title: 'Tra cứu thành công',
-      description: 'Đã tìm thấy giấy chứng nhận của bạn. Nhấn Xác nhận để xem và tải xuống.',
-      onConfirm: scrollToResults,
-    });
-  }
-
-  function renderMulti(data) {
-    if (!data || !Array.isArray(data.matches) || data.matches.length === 0) {
-      renderEmpty();
-      return;
-    }
-
-    state.uiState = 'multi';
-    const programName = data.program ? data.program.name : '';
-    const cardsHtml = data.matches
-      .map((item) =>
-        buildResultCardHtml(item, programName, item.name.replace(/\.(pdf|png|jpe?g)$/i, ''))
+    return jsonResponse(handleSearch_(body.programId, body.fullName));
+  } catch (err) {
+    return jsonResponse(
+      makeError(
+        'E_INTERNAL',
+        'Tra cứu không thành công',
+        'Hệ thống gặp lỗi tạm thời khi truy xuất dữ liệu. Vui lòng thử lại sau.',
+        true
       )
-      .join('');
-
-    const totalMatches = Number(data.totalMatches) || data.matches.length;
-    const countLabel = data.truncated
-      ? `Hiển thị ${data.matches.length}/${totalMatches} giấy chứng nhận`
-      : `Tìm thấy ${totalMatches} giấy chứng nhận`;
-
-    resultContainer.innerHTML = `
-      ${buildResultToolbarHtml({ countLabel, showFilter: data.matches.length >= 3 })}
-      ${buildVerifyNoticeHtml(data)}
-      <div id="result-list-grid" class="result-list">
-        ${cardsHtml}
-      </div>
-      <div id="result-filter-empty" class="result-filter-empty" hidden>
-        Không có mục nào khớp với từ khóa lọc hiện tại.
-      </div>
-    `;
-    bindResultToolbarEvents();
-    resultSection.hidden = false;
-    showNotice(true);
-
-    const extraText = data.truncated
-      ? `Đang hiển thị ${data.maxResults || data.matches.length} kết quả tiêu biểu nhất. Bạn có thể nhập đầy đủ họ và tên để thu hẹp danh sách.`
-      : '';
-
-    showResultPopup({
-      variant: 'info',
-      iconType: 'multi',
-      title: `Tìm thấy ${totalMatches} giấy chứng nhận`,
-      description:
-        'Có nhiều giấy chứng nhận trùng khớp với thông tin đã nhập. Vui lòng đối chiếu đúng họ và tên trước khi tải xuống.',
-      extraHtml: extraText ? escapeHtml(extraText) : '',
-      onConfirm: scrollToResults,
-    });
-  }
-
-  function renderEmpty() {
-    state.uiState = 'empty';
-    clearResults();
-
-    showResultPopup({
-      variant: 'warn',
-      iconType: 'empty',
-      title: 'Không tìm thấy giấy chứng nhận',
-      description:
-        'Chưa tìm thấy giấy chứng nhận phù hợp trong chương trình đã chọn. Vui lòng kiểm tra lại họ và tên hoặc chọn đúng chương trình.',
-      onConfirm: () => {
-        fullNameInput.focus();
-        fullNameInput.select();
-      },
-    });
-  }
-
-  function startRateLimitCountdown(seconds) {
-    clearInterval(state.retryTimerId);
-    const secs = Math.max(1, Number(seconds) || 15);
-    state.retryLockedUntil = Date.now() + secs * 1000;
-    updateSearchButtonState();
-
-    const tick = () => {
-      const left = Math.ceil((state.retryLockedUntil - Date.now()) / 1000);
-      const retryBtn = document.getElementById('modal-retry-btn');
-      const countdownEl = document.getElementById('retry-countdown');
-
-      if (left <= 0) {
-        clearInterval(state.retryTimerId);
-        state.retryTimerId = null;
-        state.retryLockedUntil = 0;
-        if (retryBtn) retryBtn.disabled = false;
-        if (countdownEl) countdownEl.textContent = 'Bạn có thể thực hiện tra cứu lại ngay bây giờ.';
-        updateSearchButtonState();
-      } else {
-        if (retryBtn) retryBtn.disabled = true;
-        if (countdownEl) countdownEl.textContent = `Vui lòng thử lại sau ${left} giây.`;
-        updateSearchButtonState();
-      }
-    };
-
-    tick();
-    state.retryTimerId = setInterval(tick, 1000);
-  }
-
-  function renderError(errObj, { onRetry, showRefreshPrograms = false } = {}) {
-    state.uiState = 'error';
-    clearResults();
-
-    const title = errObj.title || 'Tra cứu không thành công';
-    const message =
-      errObj.message || 'Không thể kết nối đến kho dữ liệu lúc này. Vui lòng thử lại sau.';
-
-    const extraParts = [];
-    if (errObj.actionHint) extraParts.push(escapeHtml(errObj.actionHint));
-    if (errObj.retryAfterSec) {
-      extraParts.push('<span id="retry-countdown" style="font-weight:600;"></span>');
-    }
-
-    let secondaryAction = null;
-    if (showRefreshPrograms) {
-      secondaryAction = {
-        label: 'Làm mới danh sách',
-        onClick: () => loadPrograms({ forceRefresh: true, notifyUser: true }),
-      };
-    } else if (errObj.retryable !== false && typeof onRetry === 'function') {
-      secondaryAction = {
-        id: 'modal-retry-btn',
-        label: 'Thử lại',
-        onClick: onRetry,
-      };
-    }
-
-    showResultPopup({
-      variant: 'error',
-      iconType: 'error',
-      title,
-      description: message,
-      extraHtml: extraParts.join('<br />'),
-      secondaryAction,
-      onConfirm: () => {
-        if (!programSelect.disabled) {
-          fullNameInput.focus();
-        }
-      },
-    });
-
-    if (errObj.retryAfterSec) {
-      startRateLimitCountdown(errObj.retryAfterSec);
-    }
-  }
-
-  // ========================================================================
-  // TẢI DANH SÁCH CHƯƠNG TRÌNH & THỰC HIỆN TRA CỨU
-  // ========================================================================
-
-  function getSavedProgramId() {
-    try {
-      return sessionStorage.getItem(LAST_PROGRAM_KEY) || '';
-    } catch {
-      return '';
-    }
-  }
-
-  function saveProgramId(id) {
-    try {
-      if (id) {
-        sessionStorage.setItem(LAST_PROGRAM_KEY, id);
-      } else {
-        sessionStorage.removeItem(LAST_PROGRAM_KEY);
-      }
-    } catch {
-      // Bỏ qua khi trình duyệt hạn chế lưu trữ phiên
-    }
-  }
-
-  async function loadPrograms({ forceRefresh = false, notifyUser = false } = {}) {
-    if (state.activeProgramsController) {
-      state.activeProgramsController.abort();
-    }
-    const controller = new AbortController();
-    state.activeProgramsController = controller;
-
-    const prevSelected = programSelect.value || getSavedProgramId();
-    state.programsLoaded = false;
-    programSelect.disabled = true;
-    refreshBtn.disabled = true;
-    refreshBtn.classList.add('is-spinning');
-    programSelect.innerHTML = '<option value="">Đang tải danh sách chương trình...</option>';
-    updateSystemStats({
-      statusType: 'loading',
-      statusText: 'Đang đồng bộ',
-    });
-    updateSearchButtonState();
-
-    try {
-      let url;
-      let fetchOpts;
-      if (BACKEND_MODE === 'gas') {
-        if (!GAS_URL) {
-          throw Object.assign(new Error('Missing GAS_URL'), { isMissingGasConfig: true });
-        }
-        const sep = GAS_URL.includes('?') ? '&' : '?';
-        url = `${GAS_URL}${sep}action=programs${forceRefresh ? '&refresh=1' : ''}`;
-        fetchOpts = { method: 'GET', redirect: 'follow', signal: controller.signal };
-      } else {
-        const qs = forceRefresh ? '?refresh=1' : '';
-        url = `${API_BASE}/api/programs${qs}`;
-        fetchOpts = {
-          method: 'GET',
-          headers: { Accept: 'application/json' },
-          signal: controller.signal,
-        };
-      }
-
-      const { res, payload } = await fetchJsonWithTimeout(url, fetchOpts, controller);
-      if (state.activeProgramsController !== controller) return;
-
-      if (!res.ok || !payload || payload.status === 'error') {
-        const err = (payload && payload.error) || {
-          code: 'E_PROGRAM_LIST_FAILED',
-          title: 'Không thể tải danh sách chương trình',
-          message: 'Không thể đọc danh sách chương trình vào lúc này. Vui lòng thử lại sau.',
-          retryable: true,
-        };
-        programSelect.innerHTML = '<option value="">Không thể tải danh sách chương trình</option>';
-        updateSystemStats({
-          programCount: '—',
-          syncedAt: 'Chưa đồng bộ',
-          statusType: 'error',
-          statusText: 'Tạm gián đoạn',
-        });
-        renderError(err, { onRetry: () => loadPrograms({ forceRefresh: true, notifyUser: true }) });
-        return;
-      }
-
-      const list = Array.isArray(payload.programs) ? payload.programs : [];
-      state.programs = list;
-
-      if (list.length === 0) {
-        programSelect.innerHTML = '<option value="">Chưa có chương trình khả dụng</option>';
-        programSelect.disabled = true;
-        state.programsLoaded = false;
-        updateSystemStats({
-          programCount: '0',
-          syncedAt: formatSyncedTime(payload.syncedAt),
-          statusType: 'warn',
-          statusText: 'Chưa mở chương trình',
-        });
-        if (notifyUser) showToast('Hiện chưa có chương trình mở tra cứu.');
-        return;
-      }
-
-      const options = ['<option value="">Chọn chương trình cần tra cứu</option>'];
-      for (const p of list) {
-        options.push(`<option value="${escapeHtml(p.programId)}">${escapeHtml(p.name)}</option>`);
-      }
-      programSelect.innerHTML = options.join('');
-
-      if (prevSelected && list.some((p) => p.programId === prevSelected)) {
-        programSelect.value = prevSelected;
-        updateFieldValidHighlight(programSelect, true);
-      } else if (list.length === 1) {
-        programSelect.value = list[0].programId;
-        saveProgramId(list[0].programId);
-        updateFieldValidHighlight(programSelect, true);
-      }
-
-      programSelect.disabled = false;
-      state.programsLoaded = true;
-      updateSystemStats({
-        programCount: String(payload.totalPrograms || list.length),
-        syncedAt: formatSyncedTime(payload.syncedAt),
-        statusType: 'ready',
-        statusText: 'Sẵn sàng tra cứu',
-      });
-
-      if (notifyUser) {
-        if (payload.cacheStatus === 'COOLDOWN_HIT') {
-          showToast('Danh sách vừa được cập nhật cách đây ít giây.');
-        } else {
-          showToast('Đã cập nhật danh sách chương trình mới nhất.');
-        }
-      }
-    } catch (err) {
-      if (state.activeProgramsController !== controller) return;
-      if (err && err.name === 'AbortError' && !err.isTimeout) return;
-
-      updateSystemStats({
-        programCount: '—',
-        syncedAt: 'Chưa đồng bộ',
-        statusType: 'error',
-        statusText: 'Tạm gián đoạn',
-      });
-
-      if (err && err.isMissingGasConfig) {
-        programSelect.innerHTML = '<option value="">Chưa cấu hình kết nối dữ liệu</option>';
-        renderError({
-          code: 'E_CONFIG',
-          title: 'Chưa hoàn tất cấu hình',
-          message: 'Chưa thiết lập đường dẫn kết nối dữ liệu cho trang tra cứu.',
-          retryable: false,
-        });
-        return;
-      }
-
-      const timeoutErr = err && err.isTimeout;
-      programSelect.innerHTML = '<option value="">Không thể tải danh sách chương trình</option>';
-      renderError(
-        {
-          code: timeoutErr ? 'E_TIMEOUT' : 'E_NETWORK',
-          title: timeoutErr ? 'Kết nối quá thời gian chờ' : 'Không thể kết nối dữ liệu',
-          message: timeoutErr
-            ? 'Thời gian phản hồi lâu hơn bình thường. Vui lòng kiểm tra kết nối mạng và thử lại.'
-            : 'Không thể kết nối đến kho dữ liệu lúc này. Vui lòng thử lại sau.',
-          retryable: true,
-        },
-        { onRetry: () => loadPrograms({ forceRefresh: true, notifyUser: true }) }
-      );
-    } finally {
-      if (state.activeProgramsController === controller) {
-        state.activeProgramsController = null;
-        refreshBtn.disabled = false;
-        refreshBtn.classList.remove('is-spinning');
-        updateSearchButtonState();
-      }
-    }
-  }
-
-  async function performSearch() {
-    if (!state.programsLoaded || state.uiState === 'loading' || Date.now() < state.retryLockedUntil) {
-      return;
-    }
-
-    if (BACKEND_MODE === 'gas' && !GAS_URL) {
-      renderError({
-        code: 'E_CONFIG',
-        title: 'Chưa hoàn tất cấu hình',
-        message: 'Chưa thiết lập đường dẫn kết nối dữ liệu cho trang tra cứu.',
-        retryable: false,
-      });
-      return;
-    }
-
-    state.uiState = 'validating';
-    if (!validateInputs(true)) {
-      state.uiState = 'idle';
-      updateSearchButtonState();
-      return;
-    }
-
-    if (state.activeSearchController) {
-      state.activeSearchController.abort();
-    }
-    const controller = new AbortController();
-    state.activeSearchController = controller;
-
-    const programId = programSelect.value;
-    const fullName = cleanInputName(fullNameInput.value);
-    fullNameInput.value = fullName;
-    updateClearNameButton();
-    saveProgramId(programId);
-
-    state.uiState = 'loading';
-    state.lastSearchedProgramId = programId;
-    updateSearchButtonState();
-    renderLoadingSkeleton();
-
-    try {
-      let responseBundle;
-      if (BACKEND_MODE === 'gas') {
-        responseBundle = await fetchJsonWithTimeout(
-          GAS_URL,
-          {
-            method: 'POST',
-            redirect: 'follow',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ programId, fullName, sessionId: SESSION_ID }),
-            signal: controller.signal,
-          },
-          controller
-        );
-      } else {
-        responseBundle = await fetchJsonWithTimeout(
-          `${API_BASE}/api/search`,
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Accept: 'application/json',
-              'X-Session-Id': SESSION_ID,
-            },
-            body: JSON.stringify({ programId, fullName }),
-            signal: controller.signal,
-          },
-          controller
-        );
-      }
-
-      if (state.activeSearchController !== controller) return;
-
-      const { res, payload } = responseBundle;
-      const retryAfterHeader = res.headers.get('Retry-After');
-
-      if (!res.ok || !payload || payload.status === 'error') {
-        const err = (payload && payload.error) || {
-          code: 'E_NETWORK',
-          title: 'Tra cứu không thành công',
-          message: 'Không thể truy xuất dữ liệu lúc này. Vui lòng thử lại sau.',
-          retryable: true,
-        };
-        if (retryAfterHeader && !err.retryAfterSec) {
-          err.retryAfterSec = Number(retryAfterHeader);
-        }
-        const needRefresh =
-          err.code === 'E_PROGRAM_NOT_FOUND' || err.code === 'E_PROGRAM_ACCESS_DENIED';
-        renderError(err, {
-          onRetry: () => performSearch(),
-          showRefreshPrograms: needRefresh,
-        });
-        return;
-      }
-
-      if (payload.status === 'success') {
-        renderSuccess(payload, fullName);
-      } else if (payload.status === 'multi') {
-        renderMulti(payload);
-      } else {
-        renderEmpty();
-      }
-    } catch (err) {
-      if (state.activeSearchController !== controller) return;
-      if (err && err.name === 'AbortError' && !err.isTimeout) return;
-      const timeoutErr = err && err.isTimeout;
-      renderError(
-        {
-          code: timeoutErr ? 'E_TIMEOUT' : 'E_NETWORK',
-          title: timeoutErr ? 'Tra cứu quá thời gian chờ' : 'Tra cứu không thành công',
-          message: timeoutErr
-            ? 'Yêu cầu tra cứu mất nhiều thời gian hơn bình thường. Vui lòng thử lại.'
-            : 'Không thể kết nối đến kho dữ liệu lúc này. Vui lòng thử lại sau.',
-          retryable: true,
-        },
-        { onRetry: () => performSearch() }
-      );
-    } finally {
-      if (state.activeSearchController === controller) {
-        state.activeSearchController = null;
-        if (state.uiState === 'loading') {
-          state.uiState = 'idle';
-        }
-        updateSearchButtonState();
-      }
-    }
-  }
-
-  // ========================================================================
-  // ĐIỀU HƯỚNG, POP-UP HƯỚNG DẪN & TIỆN ÍCH
-  // ========================================================================
-
-  function initInAppBrowserNotice() {
-    if (!inAppBanner) return;
-    const ua = navigator.userAgent || '';
-    const isInApp = /Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line|BytedanceWebview|TikTok/i.test(ua);
-    if (isInApp) {
-      inAppBanner.hidden = false;
-    }
-    if (dismissInAppBanner) {
-      dismissInAppBanner.addEventListener('click', () => {
-        inAppBanner.hidden = true;
-      });
-    }
-  }
-
-  function initModals() {
-    [resultModal, guideModal].forEach((modalEl) => {
-      if (!modalEl) return;
-      modalEl.addEventListener('click', (e) => {
-        if (e.target === modalEl) {
-          closeModalElement(modalEl, true);
-        }
-      });
-    });
-
-    if (guideModal && guideModalConfirm) {
-      guideModalConfirm.addEventListener('click', () => {
-        closeModalElement(guideModal, false);
-      });
-    }
-
-    mobileGuideTriggers.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        openModalElement(guideModal, guideModalConfirm);
-      });
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (!state.activeModal) return;
-
-      if (e.key === 'Escape') {
-        closeModalElement(state.activeModal, true);
-        return;
-      }
-
-      if (e.key === 'Tab') {
-        const focusables = getFocusableElements(state.activeModal);
-        if (!focusables.length) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    });
-  }
-
-  function initNavigation() {
-    const setActiveLink = (hash) => {
-      navLinks.forEach((link) => {
-        link.classList.toggle('is-active', link.getAttribute('href') === hash);
-      });
-    };
-
-    if (navToggle && primaryNav) {
-      const closeMenu = () => {
-        primaryNav.classList.remove('is-open');
-        navToggle.setAttribute('aria-expanded', 'false');
-        navToggle.setAttribute('aria-label', 'Mở menu điều hướng');
-      };
-
-      navToggle.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const willOpen = !primaryNav.classList.contains('is-open');
-        primaryNav.classList.toggle('is-open', willOpen);
-        navToggle.setAttribute('aria-expanded', String(willOpen));
-        navToggle.setAttribute(
-          'aria-label',
-          willOpen ? 'Đóng menu điều hướng' : 'Mở menu điều hướng'
-        );
-      });
-
-      primaryNav.addEventListener('click', (e) => {
-        if (e.target.closest('a')) closeMenu();
-      });
-
-      document.addEventListener('click', (e) => {
-        if (
-          primaryNav.classList.contains('is-open') &&
-          !primaryNav.contains(e.target) &&
-          !navToggle.contains(e.target)
-        ) {
-          closeMenu();
-        }
-      });
-
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !state.activeModal && primaryNav.classList.contains('is-open')) {
-          closeMenu();
-          navToggle.focus();
-        }
-      });
-    }
-
-    focusSearchLinks.forEach((cta) => {
-      cta.addEventListener('click', () => {
-        setActiveLink('#search-section');
-        setTimeout(() => {
-          if (!programSelect.disabled && !programSelect.value) {
-            programSelect.focus({ preventScroll: true });
-          } else {
-            fullNameInput.focus({ preventScroll: true });
-          }
-        }, 260);
-      });
-    });
-
-    if (navLinks.length > 0 && 'IntersectionObserver' in window) {
-      const sectionIds = navLinks
-        .map((link) => link.getAttribute('href'))
-        .filter((href) => href && href.startsWith('#'));
-
-      navLinks.forEach((link) => {
-        link.addEventListener('click', () => setActiveLink(link.getAttribute('href')));
-      });
-
-      const sectionObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              setActiveLink(`#${entry.target.id}`);
-            }
-          });
-        },
-        { rootMargin: '-22% 0px -58% 0px', threshold: 0 }
-      );
-
-      sectionIds.forEach((hash) => {
-        const target = document.querySelector(hash);
-        if (target) sectionObserver.observe(target);
-      });
-    }
-
-    const handleScroll = () => {
-      const y = window.scrollY || window.pageYOffset || 0;
-      if (siteHeader) {
-        siteHeader.classList.toggle('is-scrolled', y > 16);
-      }
-      if (backToTopBtn) {
-        backToTopBtn.hidden = y < 480;
-      }
-      if (y < 120) {
-        setActiveLink('#search-section');
-      } else if (window.innerHeight + y >= document.documentElement.scrollHeight - 28) {
-        setActiveLink('#contact-section');
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-
-    if (backToTopBtn) {
-      backToTopBtn.addEventListener('click', () => {
-        const prefersReduced =
-          window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
-      });
-    }
-  }
-
-  function initScrollReveal() {
-    const prefersReduced =
-      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const elements = document.querySelectorAll('[data-reveal]');
-    if (!elements.length || prefersReduced || !('IntersectionObserver' in window)) {
-      return;
-    }
-
-    document.documentElement.classList.add('js-reveal-ready');
-
-    const observer = new IntersectionObserver(
-      (entries, obs) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            obs.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.01, rootMargin: '0px 0px -10px 0px' }
     );
+  }
+}
 
-    elements.forEach((el) => observer.observe(el));
+// ============================================================================
+// CACHE & RATE LIMIT HELPERS
+// ============================================================================
+
+function getCacheVersion_(cache) {
+  const verKey = 'ver:' + GAS_CONFIG.ROOT_FOLDER_ID;
+  try {
+    const existing = cache.get(verKey);
+    if (existing) return existing;
+    const initVer = '1';
+    cache.put(verKey, initVer, GAS_CONFIG.CACHE_VERSION_TTL_SEC);
+    return initVer;
+  } catch (ignore) {
+    return '1';
+  }
+}
+
+function bumpCacheVersionWithCooldown_(cache) {
+  const verKey = 'ver:' + GAS_CONFIG.ROOT_FOLDER_ID;
+  const cooldownKey = 'ver_cd:' + GAS_CONFIG.ROOT_FOLDER_ID;
+  try {
+    const inCooldown = cache.get(cooldownKey);
+    if (inCooldown) {
+      return { ver: getCacheVersion_(cache), refreshed: false };
+    }
+    const nextVer = String(Date.now());
+    cache.put(verKey, nextVer, GAS_CONFIG.CACHE_VERSION_TTL_SEC);
+    cache.put(cooldownKey, '1', GAS_CONFIG.REFRESH_COOLDOWN_SEC);
+    return { ver: nextVer, refreshed: true };
+  } catch (ignore) {
+    return { ver: String(Date.now()), refreshed: true };
+  }
+}
+
+function putChunkedCache_(cache, baseKey, valueStr, ttlSec) {
+  try {
+    const chunkSize = GAS_CONFIG.CACHE_CHUNK_SIZE;
+    const totalChunks = Math.ceil(valueStr.length / chunkSize) || 1;
+    if (totalChunks > GAS_CONFIG.CACHE_MAX_CHUNKS) return;
+
+    const entries = {};
+    entries[baseKey + ':meta'] = JSON.stringify({ chunks: totalChunks });
+    for (let i = 0; i < totalChunks; i++) {
+      entries[baseKey + ':c' + i] = valueStr.slice(i * chunkSize, (i + 1) * chunkSize);
+    }
+    cache.putAll(entries, ttlSec);
+  } catch (ignore) {}
+}
+
+function getChunkedJson_(cache, baseKey) {
+  try {
+    const metaRaw = cache.get(baseKey + ':meta');
+    if (!metaRaw) return null;
+    const meta = JSON.parse(metaRaw);
+    const totalChunks = Number(meta && meta.chunks) || 0;
+    if (totalChunks <= 0 || totalChunks > GAS_CONFIG.CACHE_MAX_CHUNKS) return null;
+
+    const keys = [];
+    for (let i = 0; i < totalChunks; i++) {
+      keys.push(baseKey + ':c' + i);
+    }
+    const map = cache.getAll(keys);
+    let combined = '';
+    for (let i = 0; i < totalChunks; i++) {
+      const part = map[keys[i]];
+      if (typeof part !== 'string') return null;
+      combined += part;
+    }
+    return JSON.parse(combined);
+  } catch (ignore) {
+    return null;
+  }
+}
+
+function checkRateLimit_(sessionId) {
+  const cleanSession = String(sessionId || '')
+    .trim()
+    .replace(/[^a-zA-Z0-9_-]/g, '')
+    .slice(0, 64);
+  const isAnon = !cleanSession;
+  const bucketId = isAnon ? 'anon' : cleanSession;
+
+  const cache = CacheService.getScriptCache();
+  const windowSec = GAS_CONFIG.RATE_LIMIT_WINDOW_SEC;
+  const maxReq = isAnon ? GAS_CONFIG.RATE_LIMIT_MAX_REQ * 3 : GAS_CONFIG.RATE_LIMIT_MAX_REQ;
+  const nowSec = Math.floor(Date.now() / 1000);
+  const bucket = Math.floor(nowSec / windowSec);
+  const key = 'rl:' + bucketId + ':' + bucket;
+
+  try {
+    const count = Number(cache.get(key) || '0') + 1;
+    const retryAfterSec = Math.max(1, (bucket + 1) * windowSec - nowSec);
+    cache.put(key, String(count), windowSec + 5);
+    if (count > maxReq) {
+      return makeError(
+        'E_RATE_LIMITED',
+        'Thao tác quá nhanh',
+        'Bạn đã gửi nhiều yêu cầu tra cứu liên tiếp. Vui lòng chờ một lát trước khi thử lại.',
+        true,
+        '',
+        retryAfterSec
+      );
+    }
+  } catch (ignore) {}
+  return null;
+}
+
+// ============================================================================
+// HANDLERS: HEALTH, PROGRAMS, SEARCH
+// ============================================================================
+
+function handleHealth_() {
+  const nowIso = new Date().toISOString();
+  try {
+    const root = DriveApp.getFolderById(GAS_CONFIG.ROOT_FOLDER_ID);
+    const accessible = Boolean(root && !root.isTrashed());
+    return {
+      status: accessible ? 'ready' : 'degraded',
+      configured: true,
+      authMode: 'gas_oauth_drive_readonly',
+      drive: {
+        rootAccessible: accessible,
+        lastCheckedAt: nowIso,
+        errorCode: accessible ? null : 'E_DRIVE_ROOT_NOT_FOUND',
+      },
+      timestamp: nowIso,
+    };
+  } catch (err) {
+    return {
+      status: 'degraded',
+      configured: true,
+      authMode: 'gas_oauth_drive_readonly',
+      drive: {
+        rootAccessible: false,
+        lastCheckedAt: nowIso,
+        errorCode: 'E_DRIVE_ROOT_NO_ACCESS',
+      },
+      timestamp: nowIso,
+    };
+  }
+}
+
+function handlePrograms_(forceRefresh) {
+  const cache = CacheService.getScriptCache();
+  let ver = getCacheVersion_(cache);
+  let shouldBypassCache = false;
+
+  if (forceRefresh) {
+    const bump = bumpCacheVersionWithCooldown_(cache);
+    ver = bump.ver;
+    shouldBypassCache = bump.refreshed;
   }
 
-  function initCopyHotline() {
-    if (!copyHotlineBtn) return;
+  let cacheKey = 'programs:' + ver + ':' + GAS_CONFIG.ROOT_FOLDER_ID;
 
-    copyHotlineBtn.addEventListener('click', async () => {
-      const text = copyHotlineBtn.getAttribute('data-copy') || '0775108005';
+  if (!shouldBypassCache) {
+    const cachedObj = getChunkedJson_(cache, cacheKey);
+    if (cachedObj && Array.isArray(cachedObj.programs)) {
+      return {
+        status: cachedObj.programs.length > 0 ? 'ok' : 'empty',
+        errorCode: cachedObj.programs.length > 0 ? null : 'E_PROGRAM_LIST_EMPTY',
+        programs: cachedObj.programs,
+        totalPrograms: cachedObj.programs.length,
+        cacheStatus: forceRefresh ? 'COOLDOWN_HIT' : 'HIT',
+        syncedAt: cachedObj.syncedAt || null,
+      };
+    }
+  }
+
+  const lock = LockService.getScriptLock();
+  let hasLock = false;
+  try {
+    hasLock = lock.tryLock(GAS_CONFIG.LOCK_TIMEOUT_MS);
+  } catch (ignore) {
+    hasLock = false;
+  }
+
+  try {
+    if (!shouldBypassCache) {
+      ver = getCacheVersion_(cache);
+      cacheKey = 'programs:' + ver + ':' + GAS_CONFIG.ROOT_FOLDER_ID;
+      const rechecked = getChunkedJson_(cache, cacheKey);
+      if (rechecked && Array.isArray(rechecked.programs)) {
+        return {
+          status: rechecked.programs.length > 0 ? 'ok' : 'empty',
+          errorCode: rechecked.programs.length > 0 ? null : 'E_PROGRAM_LIST_EMPTY',
+          programs: rechecked.programs,
+          totalPrograms: rechecked.programs.length,
+          cacheStatus: forceRefresh ? 'COOLDOWN_HIT' : 'HIT',
+          syncedAt: rechecked.syncedAt || null,
+        };
+      }
+    }
+
+    let root;
+    try {
+      root = DriveApp.getFolderById(GAS_CONFIG.ROOT_FOLDER_ID);
+      if (root.isTrashed()) {
+        return makeError(
+          'E_DRIVE_ROOT_NOT_FOUND',
+          'Không tìm thấy thư mục dữ liệu gốc',
+          'Thư mục lưu trữ chương trình hiện không còn khả dụng.',
+          false
+        );
+      }
+    } catch (err) {
+      return makeError(
+        'E_DRIVE_ROOT_NO_ACCESS',
+        'Không thể truy cập kho dữ liệu',
+        'Hệ thống hiện không có quyền đọc thư mục chương trình.',
+        true,
+        'Vui lòng thử lại sau hoặc liên hệ Ban Tổ chức để kiểm tra quyền chia sẻ.'
+      );
+    }
+
+    const programs = [];
+    try {
+      let folders;
       try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(text);
-        } else {
-          const temp = document.createElement('textarea');
-          temp.value = text;
-          temp.style.position = 'fixed';
-          temp.style.opacity = '0';
-          document.body.appendChild(temp);
-          temp.select();
-          const copied = document.execCommand('copy');
-          document.body.removeChild(temp);
-          if (!copied) {
-            throw new Error('Copy command rejected');
-          }
+        folders = root.searchFolders('trashed = false');
+      } catch (searchErr) {
+        folders = root.getFolders();
+      }
+      while (folders.hasNext()) {
+        const folder = folders.next();
+        if (!folder.isTrashed()) {
+          programs.push({ programId: folder.getId(), name: folder.getName() });
         }
-        showToast('Đã sao chép số điện thoại 0775.108.005.');
-      } catch {
-        showToast('Số điện thoại hỗ trợ: 0775.108.005.');
+      }
+    } catch (err) {
+      return makeError(
+        'E_PROGRAM_LIST_FAILED',
+        'Không thể tải danh sách chương trình',
+        'Quá trình đọc danh mục chương trình bị gián đoạn. Vui lòng thử lại sau.',
+        true
+      );
+    }
+
+    programs.sort(function (a, b) {
+      return a.name.localeCompare(b.name, 'vi');
+    });
+
+    const syncedAt = new Date().toISOString();
+    putChunkedCache_(
+      cache,
+      cacheKey,
+      JSON.stringify({ programs: programs, syncedAt: syncedAt }),
+      GAS_CONFIG.PROGRAMS_CACHE_TTL_SEC
+    );
+
+    return {
+      status: programs.length > 0 ? 'ok' : 'empty',
+      errorCode: programs.length > 0 ? null : 'E_PROGRAM_LIST_EMPTY',
+      programs: programs,
+      totalPrograms: programs.length,
+      cacheStatus: forceRefresh ? 'REFRESHED' : 'MISS',
+      syncedAt: syncedAt,
+    };
+  } finally {
+    if (hasLock) {
+      try {
+        lock.releaseLock();
+      } catch (ignore) {}
+    }
+  }
+}
+
+function verifyProgramInRoot_(programId) {
+  const folder = DriveApp.getFolderById(programId);
+  if (folder.isTrashed()) return null;
+  const parents = folder.getParents();
+  while (parents.hasNext()) {
+    if (parents.next().getId() === GAS_CONFIG.ROOT_FOLDER_ID) {
+      return { programId: folder.getId(), name: folder.getName(), folder: folder };
+    }
+  }
+  return null;
+}
+
+function collectProgramFiles_(folder, relPath, depth, acc, ctx) {
+  if (depth > GAS_CONFIG.MAX_FOLDER_DEPTH) return;
+  if (ctx.timedOut || acc.length >= GAS_CONFIG.MAX_INDEXED_FILES) {
+    ctx.truncated = true;
+    return;
+  }
+
+  let folderId = '';
+  try {
+    folderId = folder.getId();
+  } catch (ignore) {
+    return;
+  }
+  if (ctx.visited[folderId]) return;
+  ctx.visited[folderId] = true;
+
+  if (Date.now() - ctx.startMs >= GAS_CONFIG.SCAN_TIME_BUDGET_MS) {
+    ctx.timedOut = true;
+    return;
+  }
+
+  let files;
+  let usedSearchQuery = false;
+  try {
+    files = folder.searchFiles(ALLOWED_FILES_QUERY_);
+    usedSearchQuery = true;
+  } catch (searchErr) {
+    try {
+      files = folder.getFiles();
+    } catch (readErr) {
+      return;
+    }
+  }
+
+  let iterCount = 0;
+  while (files.hasNext()) {
+    iterCount++;
+    if (iterCount % 40 === 0 && Date.now() - ctx.startMs >= GAS_CONFIG.SCAN_TIME_BUDGET_MS) {
+      ctx.timedOut = true;
+      return;
+    }
+    if (acc.length >= GAS_CONFIG.MAX_INDEXED_FILES) {
+      ctx.truncated = true;
+      return;
+    }
+
+    const file = files.next();
+    let mime;
+    if (!usedSearchQuery) {
+      if (file.isTrashed()) continue;
+      mime = file.getMimeType();
+      if (GAS_CONFIG.ALLOWED_MIMES.indexOf(mime) === -1) continue;
+    } else {
+      mime = file.getMimeType();
+    }
+
+    acc.push({
+      id: file.getId(),
+      name: file.getName(),
+      mimeType: mime,
+      subfolderPath: relPath || null,
+    });
+  }
+
+  if (depth >= GAS_CONFIG.MAX_FOLDER_DEPTH) return;
+
+  let subs;
+  let usedFolderSearch = false;
+  try {
+    subs = folder.searchFolders('trashed = false');
+    usedFolderSearch = true;
+  } catch (subSearchErr) {
+    try {
+      subs = folder.getFolders();
+    } catch (subReadErr) {
+      return;
+    }
+  }
+
+  while (subs.hasNext()) {
+    if (Date.now() - ctx.startMs >= GAS_CONFIG.SCAN_TIME_BUDGET_MS) {
+      ctx.timedOut = true;
+      return;
+    }
+    if (acc.length >= GAS_CONFIG.MAX_INDEXED_FILES) {
+      ctx.truncated = true;
+      return;
+    }
+    try {
+      const sub = subs.next();
+      if (!usedFolderSearch && sub.isTrashed()) continue;
+      const nextPath = relPath ? relPath + ' / ' + sub.getName() : sub.getName();
+      collectProgramFiles_(sub, nextPath, depth + 1, acc, ctx);
+    } catch (ignore) {}
+  }
+}
+
+function handleSearch_(programId, fullName) {
+  const cleanProgramId = String(programId || '').trim();
+  const cleanName = String(fullName || '').normalize('NFC').trim().replace(/\s+/g, ' ');
+
+  if (!cleanProgramId) {
+    return makeError(
+      'E_VALIDATION',
+      'Chưa chọn chương trình',
+      'Vui lòng chọn chương trình cần tra cứu.',
+      false
+    );
+  }
+  if (!/^[a-zA-Z0-9_-]{10,100}$/.test(cleanProgramId)) {
+    return makeError(
+      'E_PROGRAM_NOT_FOUND',
+      'Chương trình không hợp lệ',
+      'Mã chương trình đã chọn không hợp lệ.',
+      false,
+      'Vui lòng nhấn "Làm mới danh sách" để tải lại chương trình.'
+    );
+  }
+  if (
+    cleanName.length < GAS_CONFIG.MIN_NAME_LENGTH ||
+    cleanName.length > GAS_CONFIG.MAX_NAME_LENGTH ||
+    !/\p{L}/u.test(cleanName)
+  ) {
+    return makeError(
+      'E_VALIDATION',
+      'Họ và tên không hợp lệ',
+      'Họ và tên cần có chữ cái và độ dài từ ' +
+        GAS_CONFIG.MIN_NAME_LENGTH +
+        ' đến ' +
+        GAS_CONFIG.MAX_NAME_LENGTH +
+        ' ký tự.',
+      false
+    );
+  }
+
+  let verified;
+  try {
+    verified = verifyProgramInRoot_(cleanProgramId);
+  } catch (err) {
+    return makeError(
+      'E_PROGRAM_ACCESS_DENIED',
+      'Không thể truy cập dữ liệu chương trình',
+      'Hệ thống tạm thời không đọc được thư mục chương trình đã chọn.',
+      true,
+      'Vui lòng nhấn "Làm mới danh sách" và thử lại.'
+    );
+  }
+
+  if (!verified) {
+    return makeError(
+      'E_PROGRAM_NOT_FOUND',
+      'Chương trình không còn khả dụng',
+      'Chương trình đã chọn không còn tồn tại trong danh mục hiện hành.',
+      false,
+      'Vui lòng nhấn "Làm mới danh sách" để cập nhật danh mục mới nhất.'
+    );
+  }
+
+  const cache = CacheService.getScriptCache();
+  const ver = getCacheVersion_(cache);
+  const filesKey = 'files:' + ver + ':' + GAS_CONFIG.ROOT_FOLDER_ID + ':' + cleanProgramId;
+  let files = getChunkedJson_(cache, filesKey);
+  let scanIncomplete = false;
+
+  if (!Array.isArray(files)) {
+    const lock = LockService.getScriptLock();
+    let hasLock = false;
+    try {
+      hasLock = lock.tryLock(GAS_CONFIG.LOCK_TIMEOUT_MS);
+    } catch (ignore) {
+      hasLock = false;
+    }
+
+    try {
+      files = getChunkedJson_(cache, filesKey);
+      if (!Array.isArray(files)) {
+        files = [];
+        const ctx = {
+          visited: {},
+          startMs: Date.now(),
+          timedOut: false,
+          truncated: false,
+        };
+        collectProgramFiles_(verified.folder, '', 0, files, ctx);
+        scanIncomplete = ctx.timedOut;
+        if (!ctx.timedOut) {
+          putChunkedCache_(cache, filesKey, JSON.stringify(files), GAS_CONFIG.FILES_CACHE_TTL_SEC);
+        }
+      }
+    } finally {
+      if (hasLock) {
+        try {
+          lock.releaseLock();
+        } catch (ignore) {}
+      }
+    }
+  }
+
+  const decision = matchCertificatesGas_(cleanName, files);
+  if (scanIncomplete && decision.outcome === 'empty') {
+    return makeError(
+      'E_TIMEOUT',
+      'Dữ liệu đang được đồng bộ',
+      'Thư mục chương trình có dung lượng lớn nên quá trình đọc dữ liệu chưa hoàn tất. Vui lòng nhấn Thử lại sau vài giây.',
+      true
+    );
+  }
+
+  return {
+    status: decision.outcome,
+    errorCode: decision.errorCode,
+    program: { programId: verified.programId, name: verified.name },
+    matches: decision.matches,
+    totalMatches: decision.totalMatches,
+    truncated: decision.truncated,
+    maxResults: GAS_CONFIG.MAX_RESULTS,
+    needsOrganizerVerification: decision.needsOrganizerVerification,
+    nearExactNotice: decision.nearExactNotice,
+    isFuzzyOnly: Boolean(decision.isFuzzyOnly),
+  };
+}
+
+// ============================================================================
+// NORMALIZATION & 5-TIER MATCHING PIPELINE
+// ============================================================================
+
+function stripDiacriticsGas_(str) {
+  return String(str || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .normalize('NFC');
+}
+
+function detectFormatGas_(mimeType, filename) {
+  if (mimeType === 'application/pdf') return 'PDF';
+  if (mimeType === 'image/png') return 'PNG';
+  if (mimeType === 'image/jpeg') return 'JPG';
+  if (/\.pdf$/i.test(filename)) return 'PDF';
+  if (/\.png$/i.test(filename)) return 'PNG';
+  return 'JPG';
+}
+
+function normalizeGas_(raw, isFilename) {
+  let s = String(raw || '').normalize('NFC').trim();
+  if (isFilename) s = s.replace(/\.(pdf|png|jpe?g)$/i, '');
+  let accented = s.toLowerCase().replace(/[_–—]+/g, ' ').replace(/\s+/g, ' ').trim();
+  let accentless = stripDiacriticsGas_(accented);
+
+  if (isFilename) {
+    const suffixes = [
+      /\s*\(\s*\d{2,6}\s*\)\s*$/,
+      /(?:\s*[-_]\s*|\s+)(?:sv|mssv|msv|id|stt|no|so)?\d{2,10}[a-z]?\s*$/i,
+    ];
+    suffixes.forEach(function (re) {
+      const m = accentless.match(re);
+      if (!m) return;
+      const nextNoAcc = accentless.slice(0, m.index).trim();
+      if (/[a-z]/i.test(nextNoAcc)) {
+        let kept = '';
+        let idx = 0;
+        while (idx < accented.length && kept.trim().length < nextNoAcc.length) {
+          kept += stripDiacriticsGas_(accented[idx]);
+          idx++;
+        }
+        accented = accented.slice(0, idx).replace(/[-_\s]+$/, '').trim();
+        accentless = nextNoAcc;
       }
     });
-  }
 
-  // Gắn sự kiện tương tác
-  programSelect.addEventListener('change', () => {
-    setFieldError(programSelect, programError, '');
-    updateFieldValidHighlight(programSelect, Boolean(programSelect.value));
-    saveProgramId(programSelect.value);
-    if (state.lastSearchedProgramId && state.lastSearchedProgramId !== programSelect.value) {
-      clearResults();
-      state.uiState = 'idle';
+    const prefixRe =
+      /^(?:(?:giay\s+chung\s+nhan|chung\s+nhan|gcn|certificate(?:\s+of\s+(?:participation|completion|achievement))?)\s*(?:[-_:–—|.,]+\s*|\s+)?|(?:stt\s*)?\d{1,5}\s*(?:[-_:–—|.,)]+\s*|\s+))/i;
+
+    for (let i = 0; i < 3; i++) {
+      const m = accentless.match(prefixRe);
+      if (m && m[0].length > 0 && m[0].length < accentless.length) {
+        const remainder = accentless.slice(m[0].length).trim();
+        if (!/[a-z]/i.test(remainder)) break;
+
+        accentless = remainder;
+        const targetPrefixLen = m[0].trim().length;
+        let acc = '';
+        let idx = 0;
+        while (idx < accented.length && acc.trim().length < targetPrefixLen) {
+          acc += stripDiacriticsGas_(accented[idx]);
+          idx++;
+        }
+        accented = accented.slice(idx).replace(/^[-_:–—|.,)\s]+/, '').trim();
+      } else {
+        break;
+      }
     }
-    updateSearchButtonState();
-  });
-
-  fullNameInput.addEventListener('input', () => {
-    setFieldError(fullNameInput, fullNameError, '');
-    const cleaned = cleanInputName(fullNameInput.value);
-    updateFieldValidHighlight(
-      fullNameInput,
-      cleaned.length >= MIN_NAME_LEN && cleaned.length <= MAX_NAME_LEN && hasLetters(cleaned)
-    );
-    updateClearNameButton();
-    updateSearchButtonState();
-  });
-
-  if (clearNameBtn) {
-    clearNameBtn.addEventListener('click', () => {
-      fullNameInput.value = '';
-      setFieldError(fullNameInput, fullNameError, '');
-      updateFieldValidHighlight(fullNameInput, false);
-      updateClearNameButton();
-      fullNameInput.focus();
-    });
   }
 
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    performSearch();
+  const accClean = accented.replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+  const noAccClean = accentless.replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  return {
+    accented: accClean,
+    accentless: noAccClean,
+    tokens: noAccClean ? noAccClean.split(' ') : [],
+  };
+}
+
+function levSimGas_(a, b) {
+  if (a === b) return 1;
+  const maxLen = Math.max(a.length, b.length);
+  if (!maxLen) return 1;
+  const minLen = Math.min(a.length, b.length);
+  if (minLen / maxLen < GAS_CONFIG.FUZZY_THRESHOLD) return 0;
+
+  const prev = Array.from({ length: b.length + 1 }, function (_, j) {
+    return j;
+  });
+  const curr = new Array(b.length + 1);
+  for (let i = 1; i <= a.length; i++) {
+    curr[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+    }
+    for (let j = 0; j <= b.length; j++) prev[j] = curr[j];
+  }
+  return 1 - prev[b.length] / maxLen;
+}
+
+function matchCertificatesGas_(rawQuery, files) {
+  const qn = normalizeGas_(rawQuery, false);
+  const scored = [];
+  const escaped = qn.accentless.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const wordBoundaryRe = qn.tokens.length >= 2 ? new RegExp('(?:^|\\s)' + escaped + '(?:$|\\s)') : null;
+
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    const fn = normalizeGas_(f.name, true);
+    let m = null;
+
+    if (qn.accented && qn.accented === fn.accented) {
+      m = { level: 1, score: 100 };
+    } else if (qn.accentless && qn.accentless === fn.accentless) {
+      m = { level: 2, score: 95 };
+    } else if (qn.tokens.length >= 2) {
+      if (wordBoundaryRe && wordBoundaryRe.test(fn.accentless)) {
+        m = { level: 3, score: 85 };
+      } else if (Math.abs(qn.tokens.length - fn.tokens.length) <= 1) {
+        const sim = levSimGas_(qn.accentless, fn.accentless);
+        if (sim >= GAS_CONFIG.FUZZY_THRESHOLD) {
+          m = { level: 4, score: Math.round(sim * 100) };
+        }
+      }
+    }
+
+    if (m) scored.push({ file: f, level: m.level, score: m.score });
+  }
+
+  if (!scored.length) {
+    return {
+      outcome: 'empty',
+      errorCode: 'E_FILE_NOT_FOUND',
+      matches: [],
+      totalMatches: 0,
+      truncated: false,
+      needsOrganizerVerification: false,
+      nearExactNotice: false,
+      isFuzzyOnly: false,
+    };
+  }
+
+  scored.sort(function (a, b) {
+    return a.level - b.level || b.score - a.score || a.file.name.localeCompare(b.file.name, 'vi');
   });
 
-  refreshBtn.addEventListener('click', () => {
-    loadPrograms({ forceRefresh: true, notifyUser: true });
+  const l12 = scored.filter(function (s) {
+    return s.level <= 2;
+  });
+  const l123 = scored.filter(function (s) {
+    return s.level <= 3;
+  });
+  const l4 = scored.filter(function (s) {
+    return s.level === 4;
   });
 
-  window.addEventListener('beforeunload', () => {
-    if (state.activeSearchController) state.activeSearchController.abort();
-    if (state.activeProgramsController) state.activeProgramsController.abort();
-    clearInterval(state.retryTimerId);
-    clearTimeout(state.toastTimerId);
-    clearTimeout(state.toastHideTimerId);
-  });
+  const fmt = function (s) {
+    const safeId = encodeURIComponent(s.file.id);
+    return {
+      id: s.file.id,
+      name: s.file.name,
+      mimeType: s.file.mimeType,
+      format: detectFormatGas_(s.file.mimeType, s.file.name),
+      webViewLink: 'https://drive.google.com/file/d/' + safeId + '/view',
+      downloadUrl: 'https://drive.google.com/uc?export=download&id=' + safeId,
+      subfolderPath: s.file.subfolderPath || null,
+      matchLevel: s.level,
+      matchScore: s.score,
+    };
+  };
 
-  // Khởi chạy
-  updateClearNameButton();
-  initInAppBrowserNotice();
-  initModals();
-  initNavigation();
-  initScrollReveal();
-  initCopyHotline();
-  loadPrograms({ forceRefresh: false, notifyUser: false });
-})();
+  if (l12.length === 1) {
+    return {
+      outcome: 'success',
+      errorCode: null,
+      matches: [fmt(l12[0])],
+      totalMatches: 1,
+      truncated: false,
+      needsOrganizerVerification: false,
+      nearExactNotice: false,
+      isFuzzyOnly: false,
+    };
+  }
+  if (l12.length === 0 && l123.length === 1) {
+    return {
+      outcome: 'success',
+      errorCode: null,
+      matches: [fmt(l123[0])],
+      totalMatches: 1,
+      truncated: false,
+      needsOrganizerVerification: false,
+      nearExactNotice: true,
+      isFuzzyOnly: false,
+    };
+  }
+  if (l123.length >= 2) {
+    const pool = l12.length >= 2 ? l12 : l123;
+    const sliced = pool.slice(0, GAS_CONFIG.MAX_RESULTS).map(fmt);
+    return {
+      outcome: 'multi',
+      errorCode: 'E_FILE_AMBIGUOUS',
+      matches: sliced,
+      totalMatches: pool.length,
+      truncated: pool.length > GAS_CONFIG.MAX_RESULTS,
+      needsOrganizerVerification: true,
+      nearExactNotice: false,
+      isFuzzyOnly: false,
+    };
+  }
+  return {
+    outcome: 'multi',
+    errorCode: 'E_FILE_AMBIGUOUS',
+    matches: l4.slice(0, GAS_CONFIG.MAX_RESULTS).map(fmt),
+    totalMatches: l4.length,
+    truncated: l4.length > GAS_CONFIG.MAX_RESULTS,
+    needsOrganizerVerification: true,
+    nearExactNotice: true,
+    isFuzzyOnly: true,
+  };
+}
