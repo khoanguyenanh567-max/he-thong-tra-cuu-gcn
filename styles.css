@@ -352,7 +352,7 @@ button {
 }
 
 .brand-system {
-  font-size: clamp(1.14rem, 1.48vw, 1.32rem);
+  font-size: 1.32rem;
   font-weight: 800;
   letter-spacing: 0.012em;
   color: var(--color-navy);
@@ -649,6 +649,7 @@ button {
   background: linear-gradient(115deg, #0b4f6c 0%, #127499 42%, #168a9b 74%, #24a8b8 100%);
   -webkit-background-clip: text;
   background-clip: text;
+  -webkit-text-fill-color: transparent;
   color: transparent;
   filter: drop-shadow(0 6px 18px rgba(22, 138, 155, 0.14));
 }
@@ -3264,6 +3265,20 @@ button {
 /* ==========================================================================
    Responsive Breakpoints — Tối ưu riêng cho Laptop, Tablet & Smartphone
    ========================================================================== */
+
+@media (max-width: 1360px) and (min-width: 1201px) {
+  .header-inner {
+    gap: 16px;
+  }
+
+  .brand-system {
+    font-size: clamp(1.18rem, 1.55vw, 1.3rem);
+  }
+
+  .nav-link {
+    padding: 6px 11px;
+  }
+}
 
 @media (max-width: 1200px) {
   .container {
