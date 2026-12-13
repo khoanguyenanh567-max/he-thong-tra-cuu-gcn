@@ -11,6 +11,8 @@
   const GAS_URL = (CFG.gasUrl || '').trim();
   const MIN_NAME_LEN = 2;
   const MAX_NAME_LEN = 100;
+  const FETCH_TIMEOUT_MS = 25000;
+  const LAST_PROGRAM_KEY = 'gcn_last_program_id';
 
   // Ephemeral client session ID for session-level rate limiting (never sent in URL)
   const SESSION_ID = (function getSessionId() {
@@ -30,10 +32,12 @@
   const form = document.getElementById('lookup-form');
   const programSelect = document.getElementById('program-select');
   const fullNameInput = document.getElementById('fullname-input');
+  const clearNameBtn = document.getElementById('clear-name-btn');
   const searchBtn = document.getElementById('search-btn');
   const searchBtnLabel = document.getElementById('search-btn-label');
   const refreshBtn = document.getElementById('refresh-programs-btn');
   const programStatusText = document.getElementById('program-status-text');
+  const programStatusDot = document.getElementById('program-status-dot');
   const programError = document.getElementById('program-error');
   const fullNameError = document.getElementById('fullname-error');
   const resultSection = document.getElementById('result-section');
@@ -41,14 +45,16 @@
   const noticeSection = document.getElementById('notice-section');
   const statProgramCount = document.getElementById('stat-program-count');
 
-  // Navigation & UI enhancement references
+  // Navigation & utility references
   const navToggle = document.getElementById('nav-toggle');
   const primaryNav = document.getElementById('primary-nav');
   const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+  const copyHotlineBtn = document.getElementById('copy-hotline-btn');
 
   // State Machine: idle -> validating -> loading -> success | empty | multi | error
   const state = {
     uiState: 'idle',
+    lastErrorSource: null, // 'programs' | 'search' | null
     programsLoaded: false,
     programs: [],
     activeSearchController: null,
@@ -66,13 +72,35 @@
       .replace(/'/g, '&#39;');
   }
 
+  function isSafeHttpUrl(url) {
+    if (!url || typeof url !== 'string') return false;
+    try {
+      const parsed = new URL(url.trim());
+      return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    } catch {
+      return false;
+    }
+  }
+
   function cleanInputName(raw) {
     return String(raw || '').normalize('NFC').trim().replace(/\s+/g, ' ');
+  }
+
+  function setStatusDotState(mode) {
+    if (!programStatusDot) return;
+    programStatusDot.classList.remove('is-loading', 'is-ready', 'is-error');
+    if (mode) programStatusDot.classList.add(`is-${mode}`);
   }
 
   function updateStatProgramCount(value) {
     if (statProgramCount) {
       statProgramCount.textContent = value;
+    }
+  }
+
+  function updateClearNameButton() {
+    if (clearNameBtn) {
+      clearNameBtn.hidden = fullNameInput.value.length === 0;
     }
   }
 
@@ -91,21 +119,21 @@
   }
 
   function updateSearchButtonState() {
-    const hasProgram = Boolean(programSelect.value);
-    const cleaned = cleanInputName(fullNameInput.value);
-    const hasValidName = cleaned.length >= MIN_NAME_LEN && cleaned.length <= MAX_NAME_LEN;
     const isRateLocked = Date.now() < state.retryLockedUntil;
     const isLoading = state.uiState === 'loading';
 
-    searchBtn.disabled = !state.programsLoaded || !hasProgram || !hasValidName || isLoading || isRateLocked;
+    // Keep button clickable once programs are loaded so users get clear inline validation feedback
+    searchBtn.disabled = !state.programsLoaded || isLoading || isRateLocked;
     searchBtn.classList.toggle('is-loading', isLoading);
+    form.setAttribute('aria-busy', String(isLoading));
     searchBtnLabel.textContent = isLoading ? 'ĐANG TRA CỨU...' : 'TRA CỨU';
   }
 
   function validateInputs(showMessages) {
-    let valid = true;
+    let firstInvalidEl = null;
+
     if (!programSelect.value) {
-      valid = false;
+      firstInvalidEl = firstInvalidEl || programSelect;
       if (showMessages) {
         setFieldError(programSelect, programError, 'Vui lòng chọn chương trình cần tra cứu.');
       }
@@ -115,12 +143,12 @@
 
     const cleaned = cleanInputName(fullNameInput.value);
     if (!cleaned) {
-      valid = false;
+      firstInvalidEl = firstInvalidEl || fullNameInput;
       if (showMessages) {
-        setFieldError(fullNameInput, fullNameError, 'Vui lòng nhập họ và tên.');
+        setFieldError(fullNameInput, fullNameError, 'Vui lòng nhập đầy đủ họ và tên.');
       }
     } else if (cleaned.length < MIN_NAME_LEN || cleaned.length > MAX_NAME_LEN) {
-      valid = false;
+      firstInvalidEl = firstInvalidEl || fullNameInput;
       if (showMessages) {
         setFieldError(
           fullNameInput,
@@ -132,16 +160,58 @@
       setFieldError(fullNameInput, fullNameError, '');
     }
 
-    return valid;
+    if (firstInvalidEl && showMessages) {
+      firstInvalidEl.focus();
+    }
+
+    return !firstInvalidEl;
   }
 
   function showNotice(visible) {
     noticeSection.hidden = !visible;
   }
 
+  function clearResults() {
+    resultContainer.innerHTML = '';
+    resultSection.hidden = true;
+    showNotice(false);
+    state.lastErrorSource = null;
+  }
+
   function focusResults() {
     resultSection.hidden = false;
-    resultSection.focus({ preventScroll: false });
+    const prefersReduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    resultSection.scrollIntoView({
+      behavior: prefersReduced ? 'auto' : 'smooth',
+      block: 'start',
+    });
+    resultSection.focus({ preventScroll: true });
+  }
+
+  function resetForNewSearch() {
+    clearResults();
+    fullNameInput.value = '';
+    updateClearNameButton();
+    setFieldError(fullNameInput, fullNameError, '');
+    fullNameInput.focus();
+  }
+
+  function fetchWithTimeout(url, options, externalController) {
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      externalController.abort();
+    }, FETCH_TIMEOUT_MS);
+
+    return fetch(url, options)
+      .catch((err) => {
+        if (timedOut) {
+          throw Object.assign(new Error('Request timeout'), { isTimeout: true });
+        }
+        throw err;
+      })
+      .finally(() => clearTimeout(timer));
   }
 
   function renderLoadingSkeleton() {
@@ -161,8 +231,11 @@
     const safeProgram = escapeHtml(programName);
     const safeRecipient = escapeHtml(displayName || item.name);
     const safeFormat = escapeHtml(item.format || 'PDF');
-    const safeViewUrl = escapeHtml(item.webViewLink);
-    const safeDownloadUrl = escapeHtml(item.downloadUrl);
+    const hasViewUrl = isSafeHttpUrl(item.webViewLink);
+    const hasDownloadUrl = isSafeHttpUrl(item.downloadUrl);
+    const safeViewUrl = hasViewUrl ? escapeHtml(item.webViewLink) : '#';
+    const safeDownloadUrl = hasDownloadUrl ? escapeHtml(item.downloadUrl) : '';
+
     const subfolderHtml = item.subfolderPath
       ? `<span class="meta-pill">Thư mục: ${escapeHtml(item.subfolderPath)}</span>`
       : '';
@@ -172,6 +245,30 @@
         : item.matchLevel === 4
           ? '<span class="meta-note">Gợi ý gần đúng — cần kiểm tra kỹ</span>'
           : '';
+
+    const recipientHeadingHtml = hasViewUrl
+      ? `<a href="${safeViewUrl}" target="_blank" rel="noopener noreferrer" class="cert-stretched-link">${safeRecipient}</a>`
+      : safeRecipient;
+
+    const viewBtnHtml = hasViewUrl
+      ? `<a href="${safeViewUrl}" target="_blank" rel="noopener noreferrer" class="btn-card-view">
+           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+             <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3" />
+           </svg>
+           <span>XEM GIẤY CHỨNG NHẬN</span>
+         </a>`
+      : '';
+
+    const downloadBtnHtml = hasDownloadUrl
+      ? `<a href="${safeDownloadUrl}" target="_blank" rel="noopener noreferrer" class="btn-card-download">
+           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+             <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+             <polyline points="7 10 12 15 17 10" />
+             <line x1="12" y1="15" x2="12" y2="3" />
+           </svg>
+           <span>TẢI XUỐNG</span>
+         </a>`
+      : '';
 
     return `
       <article class="result-card">
@@ -184,36 +281,19 @@
             </svg>
           </div>
           <div class="cert-info">
-            <h3 class="cert-recipient">
-              <a
-                href="${safeViewUrl}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="cert-stretched-link"
-              >${safeRecipient}</a>
-            </h3>
+            <h3 class="cert-recipient">${recipientHeadingHtml}</h3>
             <p class="cert-program">${safeProgram}</p>
             <div class="cert-meta">
               <span class="meta-pill">${safeFormat}</span>
-              <span>Tệp: ${safeFileName}</span>
+              <span class="cert-filename">Tệp: ${safeFileName}</span>
               ${subfolderHtml}
               ${nearNoteHtml}
             </div>
           </div>
         </div>
         <div class="cert-actions">
-          <a
-            href="${safeViewUrl}"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn-card-view"
-          >XEM GIẤY CHỨNG NHẬN</a>
-          <a
-            href="${safeDownloadUrl}"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn-card-download"
-          >TẢI GIẤY CHỨNG NHẬN</a>
+          ${viewBtnHtml}
+          ${downloadBtnHtml}
         </div>
       </article>
     `;
@@ -221,18 +301,23 @@
 
   function renderSuccess(data, enteredName) {
     state.uiState = 'success';
+    state.lastErrorSource = null;
     const item = data.matches[0];
     const programName = data.program ? data.program.name : '';
     const nearNotice = data.nearExactNotice
-      ? '<p class="status-desc" style="margin-top:6px;"><strong>Lưu ý:</strong> Kết quả khớp gần đúng theo tên tệp — vui lòng đối chiếu kỹ trước khi tải xuống.</p>'
+      ? '<p class="status-desc status-desc--note"><strong>Lưu ý:</strong> Kết quả khớp gần đúng theo tên tệp — vui lòng đối chiếu kỹ trước khi tải xuống.</p>'
       : '';
 
     resultContainer.innerHTML = `
       <div class="status-banner status-banner--success" role="status">
-        <div>
-          <span class="status-badge">TRA CỨU THÀNH CÔNG!</span>
-          <h2 class="status-title">TRA CỨU THÀNH CÔNG!</h2>
-          <p class="status-desc">Hệ thống đã tìm thấy giấy chứng nhận của bạn.</p>
+        <div class="status-banner-icon" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div class="status-banner-body">
+          <h2 class="status-title">TRA CỨU THÀNH CÔNG</h2>
+          <p class="status-desc">Hệ thống đã tìm thấy giấy chứng nhận phù hợp với thông tin của bạn.</p>
           ${nearNotice}
         </div>
       </div>
@@ -246,27 +331,40 @@
 
   function renderEmpty() {
     state.uiState = 'empty';
+    state.lastErrorSource = null;
     showNotice(false);
     resultContainer.innerHTML = `
       <div class="status-banner status-banner--empty" role="status">
-        <div>
+        <div class="status-banner-icon" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M21 21l-4.35-4.35" />
+          </svg>
+        </div>
+        <div class="status-banner-body">
           <h2 class="status-title">KHÔNG TÌM THẤY GIẤY CHỨNG NHẬN</h2>
           <p class="status-desc">
             Hệ thống hiện chưa tìm thấy giấy chứng nhận phù hợp với thông tin bạn cung cấp trong chương trình đã chọn.
           </p>
           <ul class="status-suggestions">
-            <li>Kiểm tra lại họ và tên (thử nhập đầy đủ có dấu tiếng Việt).</li>
-            <li>Kiểm tra chương trình đã lựa chọn.</li>
-            <li>Thử nhập lại thông tin và thực hiện tra cứu.</li>
+            <li>Kiểm tra lại họ và tên (thử nhập đầy đủ có dấu tiếng Việt hoặc không dấu).</li>
+            <li>Đảm bảo bạn đã chọn đúng tên chương trình tham gia.</li>
+            <li>Liên hệ Hotline hoặc Fanpage bên dưới nếu bạn đã tham gia nhưng chưa có tên.</li>
           </ul>
+          <div class="status-actions">
+            <button type="button" id="reset-search-btn" class="btn-secondary">NHẬP LẠI THÔNG TIN</button>
+          </div>
         </div>
       </div>
     `;
+    const resetBtn = document.getElementById('reset-search-btn');
+    if (resetBtn) resetBtn.addEventListener('click', resetForNewSearch);
     focusResults();
   }
 
   function renderMulti(data) {
     state.uiState = 'multi';
+    state.lastErrorSource = null;
     const programName = data.program ? data.program.name : '';
     const cardsHtml = data.matches
       .map((item) => buildResultCardHtml(item, programName, item.name.replace(/\.(pdf|png|jpe?g)$/i, '')))
@@ -277,16 +375,21 @@
       : `TÌM THẤY ${data.totalMatches} KẾT QUẢ PHÙ HỢP TRONG CHƯƠNG TRÌNH`;
 
     const verifyNote = data.needsOrganizerVerification
-      ? '<p class="status-desc" style="margin-top:6px;"><strong>Khuyến nghị:</strong> Nếu không đủ thông tin phân biệt giữa các tệp trùng tên, vui lòng liên hệ Ban Tổ chức (Hotline bên dưới) để xác minh chính xác.</p>'
+      ? '<p class="status-desc status-desc--note"><strong>Khuyến nghị:</strong> Nếu không đủ thông tin phân biệt giữa các tệp trùng tên, vui lòng liên hệ Ban Tổ chức (Hotline bên dưới) để xác minh chính xác.</p>'
       : '';
 
     const truncateNote = data.truncated
-      ? `<p class="status-desc" style="margin-top:6px;">Hiển thị tối đa ${data.maxResults} kết quả phù hợp nhất. Vui lòng nhập đầy đủ họ và tên chính xác hơn để thu hẹp danh sách.</p>`
+      ? `<p class="status-desc status-desc--note">Hiển thị tối đa ${data.maxResults} kết quả phù hợp nhất. Vui lòng nhập đầy đủ họ và tên chính xác hơn để thu hẹp danh sách.</p>`
       : '';
 
     resultContainer.innerHTML = `
       <div class="status-banner status-banner--warn" role="status">
-        <div>
+        <div class="status-banner-icon" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+          </svg>
+        </div>
+        <div class="status-banner-body">
           <h2 class="status-title">${escapeHtml(title)}</h2>
           <p class="status-desc">
             Hệ thống không tự động chọn tệp khi có nhiều kết quả. Vui lòng kiểm tra kỹ tên tệp và mở đúng giấy chứng nhận của bạn.
@@ -328,14 +431,17 @@
     state.retryTimerId = setInterval(tick, 1000);
   }
 
-  function renderError(errObj, { onRetry, showRefreshPrograms = false } = {}) {
+  function renderError(errObj, { onRetry, showRefreshPrograms = false, source = 'search' } = {}) {
     state.uiState = 'error';
+    state.lastErrorSource = source;
     showNotice(false);
     const title = errObj.title || 'KHÔNG THỂ KẾT NỐI ĐẾN HỆ THỐNG DỮ LIỆU';
     const message = errObj.message || 'Hệ thống đang gặp sự cố khi truy xuất dữ liệu. Vui lòng thử lại sau.';
-    const hint = errObj.actionHint ? `<p class="status-desc" style="margin-top:6px;">${escapeHtml(errObj.actionHint)}</p>` : '';
+    const hint = errObj.actionHint
+      ? `<p class="status-desc status-desc--note">${escapeHtml(errObj.actionHint)}</p>`
+      : '';
     const countdownHtml = errObj.retryAfterSec
-      ? `<p id="retry-countdown" class="status-desc" style="margin-top:6px;font-weight:600;"></p>`
+      ? '<p id="retry-countdown" class="status-desc status-desc--note" style="font-weight:600;"></p>'
       : '';
 
     const retryBtnHtml =
@@ -348,7 +454,14 @@
 
     resultContainer.innerHTML = `
       <div class="status-banner status-banner--error" role="alert">
-        <div>
+        <div class="status-banner-icon" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+        </div>
+        <div class="status-banner-body">
           <h2 class="status-title">${escapeHtml(title)}</h2>
           <p class="status-desc">${escapeHtml(message)}</p>
           ${hint}
@@ -376,6 +489,22 @@
     focusResults();
   }
 
+  function getSavedProgramId() {
+    try {
+      return sessionStorage.getItem(LAST_PROGRAM_KEY) || '';
+    } catch {
+      return '';
+    }
+  }
+
+  function saveProgramId(id) {
+    try {
+      if (id) sessionStorage.setItem(LAST_PROGRAM_KEY, id);
+    } catch {
+      // Ignore storage restrictions in private webviews
+    }
+  }
+
   async function loadPrograms({ forceRefresh = false } = {}) {
     if (state.activeProgramsController) {
       state.activeProgramsController.abort();
@@ -383,11 +512,12 @@
     const controller = new AbortController();
     state.activeProgramsController = controller;
 
-    const prevSelected = programSelect.value;
+    const prevSelected = programSelect.value || getSavedProgramId();
     state.programsLoaded = false;
     programSelect.disabled = true;
     refreshBtn.disabled = true;
     refreshBtn.classList.add('is-spinning');
+    setStatusDotState('loading');
     programStatusText.textContent = 'Đang tải danh sách chương trình từ Google Drive...';
     programSelect.innerHTML = '<option value="">Đang tải danh sách chương trình...</option>';
     updateStatProgramCount('...');
@@ -408,9 +538,10 @@
         url = `${API_BASE}/api/programs${qs}`;
         fetchOpts = { method: 'GET', headers: { Accept: 'application/json' }, signal: controller.signal };
       }
-      const res = await fetch(url, fetchOpts);
 
+      const res = await fetchWithTimeout(url, fetchOpts, controller);
       const payload = await res.json().catch(() => null);
+
       if (!res.ok || !payload || payload.status === 'error') {
         const err = (payload && payload.error) || {
           code: 'E_PROGRAM_LIST_FAILED',
@@ -420,18 +551,29 @@
         };
         programSelect.innerHTML = '<option value="">Không thể tải danh sách chương trình</option>';
         programStatusText.textContent = err.title;
+        setStatusDotState('error');
         updateStatProgramCount('—');
-        renderError(err, { onRetry: () => loadPrograms({ forceRefresh: true }) });
+        renderError(err, {
+          onRetry: () => loadPrograms({ forceRefresh: true }),
+          source: 'programs',
+        });
         return;
       }
 
       const list = Array.isArray(payload.programs) ? payload.programs : [];
       state.programs = list;
 
+      // Clear stale program-load error banner once sync succeeds
+      if (state.lastErrorSource === 'programs') {
+        clearResults();
+        state.uiState = 'idle';
+      }
+
       if (list.length === 0) {
         programSelect.innerHTML = '<option value="">Chưa có chương trình khả dụng</option>';
         programSelect.disabled = true;
         state.programsLoaded = false;
+        setStatusDotState('error');
         programStatusText.textContent = 'Chưa có chương trình khả dụng trong thư mục Google Drive.';
         updateStatProgramCount('0');
         return;
@@ -442,37 +584,58 @@
         options.push(`<option value="${escapeHtml(p.programId)}">${escapeHtml(p.name)}</option>`);
       }
       programSelect.innerHTML = options.join('');
+
       if (prevSelected && list.some((p) => p.programId === prevSelected)) {
         programSelect.value = prevSelected;
+      } else if (list.length === 1) {
+        // Reduce friction when only one program is active
+        programSelect.value = list[0].programId;
+        saveProgramId(list[0].programId);
       }
+
       programSelect.disabled = false;
       state.programsLoaded = true;
+      setStatusDotState('ready');
       programStatusText.textContent = `Đã đồng bộ ${list.length} chương trình từ Google Drive.`;
       updateStatProgramCount(String(list.length));
     } catch (err) {
-      if (err && err.name === 'AbortError') return;
+      if (err && err.name === 'AbortError' && !err.isTimeout) return;
+      setStatusDotState('error');
       updateStatProgramCount('—');
+
       if (err && err.isMissingGasConfig) {
         programSelect.innerHTML = '<option value="">Hệ thống đang cần cấu hình URL Apps Script</option>';
-        programStatusText.textContent = 'Chưa cấu hình gasUrl trong public/config.js.';
-        renderError({
-          code: 'E_CONFIG',
-          title: 'HỆ THỐNG ĐANG CẦN CẤU HÌNH',
-          message: 'Chưa điền URL Web App Google Apps Script (/exec) trong tệp public/config.js.',
-          retryable: false,
-        });
+        programStatusText.textContent = 'Chưa cấu hình gasUrl trong config.js.';
+        renderError(
+          {
+            code: 'E_CONFIG',
+            title: 'HỆ THỐNG ĐANG CẦN CẤU HÌNH',
+            message: 'Chưa điền URL Web App Google Apps Script (/exec) trong tệp config.js.',
+            retryable: false,
+          },
+          { source: 'programs' }
+        );
         return;
       }
+
+      const timeoutErr = err && err.isTimeout;
       programSelect.innerHTML = '<option value="">Không thể kết nối máy chủ</option>';
-      programStatusText.textContent = 'Không thể kết nối đến hệ thống dữ liệu.';
+      programStatusText.textContent = timeoutErr
+        ? 'Quá thời gian kết nối đến Google Drive.'
+        : 'Không thể kết nối đến hệ thống dữ liệu.';
       renderError(
         {
-          code: 'E_NETWORK',
-          title: 'KHÔNG THỂ KẾT NỐI ĐẾN HỆ THỐNG DỮ LIỆU',
-          message: 'Hệ thống đang gặp sự cố khi truy xuất dữ liệu. Vui lòng thử lại sau.',
+          code: timeoutErr ? 'E_TIMEOUT' : 'E_NETWORK',
+          title: timeoutErr ? 'KẾT NỐI QUÁ THỜI GIAN CHỜ' : 'KHÔNG THỂ KẾT NỐI ĐẾN HỆ THỐNG DỮ LIỆU',
+          message: timeoutErr
+            ? 'Máy chủ phản hồi chậm hơn bình thường. Vui lòng kiểm tra kết nối mạng và nhấn Thử lại.'
+            : 'Hệ thống đang gặp sự cố khi truy xuất dữ liệu. Vui lòng thử lại sau.',
           retryable: true,
         },
-        { onRetry: () => loadPrograms({ forceRefresh: true }) }
+        {
+          onRetry: () => loadPrograms({ forceRefresh: true }),
+          source: 'programs',
+        }
       );
     } finally {
       refreshBtn.disabled = false;
@@ -498,6 +661,8 @@
     const programId = programSelect.value;
     const fullName = cleanInputName(fullNameInput.value);
     fullNameInput.value = fullName;
+    updateClearNameButton();
+    saveProgramId(programId);
 
     state.uiState = 'loading';
     updateSearchButtonState();
@@ -506,24 +671,32 @@
     try {
       let res;
       if (BACKEND_MODE === 'gas') {
-        res = await fetch(GAS_URL, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ programId, fullName, sessionId: SESSION_ID }),
-          signal: controller.signal,
-        });
-      } else {
-        res = await fetch(`${API_BASE}/api/search`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-            'X-Session-Id': SESSION_ID,
+        res = await fetchWithTimeout(
+          GAS_URL,
+          {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ programId, fullName, sessionId: SESSION_ID }),
+            signal: controller.signal,
           },
-          body: JSON.stringify({ programId, fullName }),
-          signal: controller.signal,
-        });
+          controller
+        );
+      } else {
+        res = await fetchWithTimeout(
+          `${API_BASE}/api/search`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+              'X-Session-Id': SESSION_ID,
+            },
+            body: JSON.stringify({ programId, fullName }),
+            signal: controller.signal,
+          },
+          controller
+        );
       }
 
       const payload = await res.json().catch(() => null);
@@ -544,6 +717,7 @@
         renderError(err, {
           onRetry: () => performSearch(),
           showRefreshPrograms: needRefresh,
+          source: 'search',
         });
         return;
       }
@@ -556,15 +730,18 @@
         renderEmpty();
       }
     } catch (err) {
-      if (err && err.name === 'AbortError') return;
+      if (err && err.name === 'AbortError' && !err.isTimeout) return;
+      const timeoutErr = err && err.isTimeout;
       renderError(
         {
-          code: 'E_NETWORK',
-          title: 'KHÔNG THỂ KẾT NỐI ĐẾN HỆ THỐNG DỮ LIỆU',
-          message: 'Hệ thống đang gặp sự cố khi truy xuất dữ liệu. Vui lòng thử lại sau.',
+          code: timeoutErr ? 'E_TIMEOUT' : 'E_NETWORK',
+          title: timeoutErr ? 'TRA CỨU QUÁ THỜI GIAN CHỜ' : 'KHÔNG THỂ KẾT NỐI ĐẾN HỆ THỐNG DỮ LIỆU',
+          message: timeoutErr
+            ? 'Yêu cầu tra cứu mất nhiều thời gian hơn dự kiến. Vui lòng nhấn Thử lại.'
+            : 'Hệ thống đang gặp sự cố khi truy xuất dữ liệu. Vui lòng thử lại sau.',
           retryable: true,
         },
-        { onRetry: () => performSearch() }
+        { onRetry: () => performSearch(), source: 'search' }
       );
     } finally {
       if (state.activeSearchController === controller) {
@@ -577,7 +754,7 @@
     }
   }
 
-  // Mobile Navigation Drawer & Active Link Feedback
+  // Mobile Navigation Drawer & Active Section Tracking
   function initNavigation() {
     if (navToggle && primaryNav) {
       const closeMenu = () => {
@@ -586,7 +763,8 @@
         navToggle.setAttribute('aria-label', 'Mở menu điều hướng');
       };
 
-      navToggle.addEventListener('click', () => {
+      navToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
         const willOpen = !primaryNav.classList.contains('is-open');
         primaryNav.classList.toggle('is-open', willOpen);
         navToggle.setAttribute('aria-expanded', String(willOpen));
@@ -594,7 +772,15 @@
       });
 
       primaryNav.addEventListener('click', (e) => {
-        if (e.target.closest('a')) {
+        if (e.target.closest('a')) closeMenu();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (
+          primaryNav.classList.contains('is-open') &&
+          !primaryNav.contains(e.target) &&
+          !navToggle.contains(e.target)
+        ) {
           closeMenu();
         }
       });
@@ -666,16 +852,59 @@
     elements.forEach((el) => observer.observe(el));
   }
 
+  // Copy Hotline Helper
+  function initCopyHotline() {
+    if (!copyHotlineBtn) return;
+    let feedbackTimer = null;
+
+    copyHotlineBtn.addEventListener('click', async () => {
+      const text = copyHotlineBtn.getAttribute('data-copy') || '0775108005';
+      const labelEl = copyHotlineBtn.querySelector('span');
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const temp = document.createElement('textarea');
+          temp.value = text;
+          temp.style.position = 'fixed';
+          temp.style.opacity = '0';
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          document.body.removeChild(temp);
+        }
+        if (labelEl) labelEl.textContent = 'Đã sao chép';
+        clearTimeout(feedbackTimer);
+        feedbackTimer = setTimeout(() => {
+          if (labelEl) labelEl.textContent = 'Sao chép';
+        }, 2000);
+      } catch {
+        if (labelEl) labelEl.textContent = '0775.108.005';
+      }
+    });
+  }
+
   // Event bindings
   programSelect.addEventListener('change', () => {
     setFieldError(programSelect, programError, '');
+    saveProgramId(programSelect.value);
     updateSearchButtonState();
   });
 
   fullNameInput.addEventListener('input', () => {
     setFieldError(fullNameInput, fullNameError, '');
+    updateClearNameButton();
     updateSearchButtonState();
   });
+
+  if (clearNameBtn) {
+    clearNameBtn.addEventListener('click', () => {
+      fullNameInput.value = '';
+      setFieldError(fullNameInput, fullNameError, '');
+      updateClearNameButton();
+      fullNameInput.focus();
+    });
+  }
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -691,8 +920,10 @@
     if (state.activeProgramsController) state.activeProgramsController.abort();
   });
 
-  // Initialize UI enhancements and initial program sync
+  // Initialize UI & Sync
+  updateClearNameButton();
   initNavigation();
   initScrollReveal();
+  initCopyHotline();
   loadPrograms({ forceRefresh: false });
 })();
