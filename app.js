@@ -119,7 +119,9 @@
     activeModal: null,
     previousFocusEl: null,
     onResultModalClose: null,
+    modalCloseTimers: new WeakMap(),
     toastTimerId: null,
+    toastHideTimerId: null,
   };
 
   function escapeHtml(str) {
@@ -143,6 +145,14 @@
 
   function cleanInputName(raw) {
     return String(raw || '').normalize('NFC').trim().replace(/\s+/g, ' ');
+  }
+
+  function hasLetters(str) {
+    try {
+      return /\p{L}/u.test(str);
+    } catch {
+      return /[a-zA-Z\u00C0-\u1EF9]/.test(str);
+    }
   }
 
   function stripVietnamese(str) {
@@ -188,15 +198,16 @@
 
   function showToast(message) {
     if (!toastNotice || !toastText) return;
+    clearTimeout(state.toastTimerId);
+    clearTimeout(state.toastHideTimerId);
     toastText.textContent = message;
     toastNotice.hidden = false;
     requestAnimationFrame(() => {
       toastNotice.classList.add('is-visible');
     });
-    clearTimeout(state.toastTimerId);
     state.toastTimerId = setTimeout(() => {
       toastNotice.classList.remove('is-visible');
-      setTimeout(() => {
+      state.toastHideTimerId = setTimeout(() => {
         if (!toastNotice.classList.contains('is-visible')) {
           toastNotice.hidden = true;
         }
@@ -268,13 +279,13 @@
       if (showMessages) {
         setFieldError(fullNameInput, fullNameError, 'Vui lòng nhập đầy đủ họ và tên.');
       }
-    } else if (cleaned.length < MIN_NAME_LEN || cleaned.length > MAX_NAME_LEN) {
+    } else if (cleaned.length < MIN_NAME_LEN || cleaned.length > MAX_NAME_LEN || !hasLetters(cleaned)) {
       firstInvalidEl = firstInvalidEl || fullNameInput;
       if (showMessages) {
         setFieldError(
           fullNameInput,
           fullNameError,
-          `Họ và tên cần từ ${MIN_NAME_LEN} đến ${MAX_NAME_LEN} ký tự.`
+          `Họ và tên cần có chữ cái và độ dài từ ${MIN_NAME_LEN} đến ${MAX_NAME_LEN} ký tự.`
         );
       }
     } else {
@@ -311,21 +322,33 @@
     resultSection.focus({ preventScroll: true });
   }
 
-  function fetchWithTimeout(url, options, externalController) {
+  async function fetchJsonWithTimeout(url, options, externalController) {
     let timedOut = false;
     const timer = setTimeout(() => {
       timedOut = true;
       externalController.abort();
     }, FETCH_TIMEOUT_MS);
 
-    return fetch(url, options)
-      .catch((err) => {
-        if (timedOut) {
-          throw Object.assign(new Error('Request timeout'), { isTimeout: true });
+    try {
+      const res = await fetch(url, options);
+      const rawText = await res.text();
+      let payload = null;
+      if (rawText) {
+        try {
+          payload = JSON.parse(rawText);
+        } catch {
+          payload = null;
         }
-        throw err;
-      })
-      .finally(() => clearTimeout(timer));
+      }
+      return { res, payload };
+    } catch (err) {
+      if (timedOut) {
+        throw Object.assign(new Error('Request timeout'), { isTimeout: true });
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   // ========================================================================
@@ -340,38 +363,90 @@
     );
   }
 
-  function openModalElement(modalEl, focusTarget) {
-    if (!modalEl) return;
-    state.previousFocusEl = document.activeElement;
-    state.activeModal = modalEl;
-    modalEl.hidden = false;
-    document.body.classList.add('modal-open');
-    requestAnimationFrame(() => {
-      modalEl.classList.add('is-open');
-      if (focusTarget) focusTarget.focus();
-    });
+  function cancelPendingModalClose(modalEl) {
+    const existingTimer = state.modalCloseTimers.get(modalEl);
+    if (existingTimer) {
+      clearTimeout(existingTimer);
+      state.modalCloseTimers.delete(modalEl);
+    }
   }
 
-  function closeModalElement(modalEl, runCallback) {
-    if (!modalEl || modalEl.hidden) return;
+  function forceHideModalImmediate(modalEl) {
+    if (!modalEl) return;
+    cancelPendingModalClose(modalEl);
     modalEl.classList.remove('is-open');
-    document.body.classList.remove('modal-open');
-    const cb = modalEl === resultModal && runCallback ? state.onResultModalClose : null;
-    const prevFocus = state.previousFocusEl;
+    modalEl.hidden = true;
     if (modalEl === resultModal) {
       state.onResultModalClose = null;
     }
-    state.activeModal = null;
-    state.previousFocusEl = null;
+    if (state.activeModal === modalEl) {
+      state.activeModal = null;
+    }
+  }
 
-    setTimeout(() => {
+  function openModalElement(modalEl, focusTarget) {
+    if (!modalEl) return;
+
+    if (state.activeModal && state.activeModal !== modalEl) {
+      forceHideModalImmediate(state.activeModal);
+    }
+    cancelPendingModalClose(modalEl);
+
+    if (!state.previousFocusEl || !document.contains(state.previousFocusEl)) {
+      state.previousFocusEl = document.activeElement;
+    }
+    state.activeModal = modalEl;
+    modalEl.hidden = false;
+    document.body.classList.add('modal-open');
+
+    requestAnimationFrame(() => {
+      if (state.activeModal !== modalEl || modalEl.hidden) return;
+      modalEl.classList.add('is-open');
+      if (focusTarget && typeof focusTarget.focus === 'function') {
+        focusTarget.focus();
+      }
+    });
+  }
+
+  function closeModalElement(modalEl, runCallback, overrideCallback) {
+    if (!modalEl || modalEl.hidden) return;
+    if (state.modalCloseTimers.has(modalEl)) return;
+
+    modalEl.classList.remove('is-open');
+    const cb =
+      typeof overrideCallback === 'function'
+        ? overrideCallback
+        : modalEl === resultModal && runCallback
+          ? state.onResultModalClose
+          : null;
+    const prevFocus = state.previousFocusEl;
+
+    if (modalEl === resultModal) {
+      state.onResultModalClose = null;
+    }
+    if (state.activeModal === modalEl) {
+      state.activeModal = null;
+      state.previousFocusEl = null;
+      document.body.classList.remove('modal-open');
+    }
+
+    const timerId = setTimeout(() => {
+      state.modalCloseTimers.delete(modalEl);
+      if (state.activeModal === modalEl) return;
       modalEl.hidden = true;
       if (typeof cb === 'function') {
         cb();
-      } else if (prevFocus && typeof prevFocus.focus === 'function') {
+      } else if (
+        !state.activeModal &&
+        prevFocus &&
+        document.contains(prevFocus) &&
+        typeof prevFocus.focus === 'function'
+      ) {
         prevFocus.focus({ preventScroll: true });
       }
     }, 210);
+
+    state.modalCloseTimers.set(modalEl, timerId);
   }
 
   function showResultPopup({
@@ -407,8 +482,7 @@
       if (secondaryAction.id) secBtn.id = secondaryAction.id;
       secBtn.textContent = secondaryAction.label;
       secBtn.addEventListener('click', () => {
-        closeModalElement(resultModal, false);
-        setTimeout(() => secondaryAction.onClick(), 220);
+        closeModalElement(resultModal, false, secondaryAction.onClick);
       });
       resultModalActions.appendChild(secBtn);
     }
@@ -601,6 +675,11 @@
   }
 
   function renderSuccess(data, enteredName) {
+    if (!data || !Array.isArray(data.matches) || data.matches.length === 0) {
+      renderEmpty();
+      return;
+    }
+
     state.uiState = 'success';
     const item = data.matches[0];
     const programName = data.program ? data.program.name : '';
@@ -626,6 +705,11 @@
   }
 
   function renderMulti(data) {
+    if (!data || !Array.isArray(data.matches) || data.matches.length === 0) {
+      renderEmpty();
+      return;
+    }
+
     state.uiState = 'multi';
     const programName = data.program ? data.program.name : '';
     const cardsHtml = data.matches
@@ -634,9 +718,10 @@
       )
       .join('');
 
+    const totalMatches = Number(data.totalMatches) || data.matches.length;
     const countLabel = data.truncated
-      ? `Hiển thị ${data.matches.length}/${data.totalMatches} giấy chứng nhận`
-      : `Tìm thấy ${data.totalMatches} giấy chứng nhận`;
+      ? `Hiển thị ${data.matches.length}/${totalMatches} giấy chứng nhận`
+      : `Tìm thấy ${totalMatches} giấy chứng nhận`;
 
     resultContainer.innerHTML = `
       ${buildResultToolbarHtml({ countLabel, showFilter: data.matches.length >= 3 })}
@@ -653,13 +738,13 @@
     showNotice(true);
 
     const extraText = data.truncated
-      ? `Đang hiển thị ${data.maxResults} kết quả tiêu biểu nhất. Bạn có thể nhập đầy đủ họ và tên để thu hẹp danh sách.`
+      ? `Đang hiển thị ${data.maxResults || data.matches.length} kết quả tiêu biểu nhất. Bạn có thể nhập đầy đủ họ và tên để thu hẹp danh sách.`
       : '';
 
     showResultPopup({
       variant: 'info',
       iconType: 'multi',
-      title: `Tìm thấy ${data.totalMatches} giấy chứng nhận`,
+      title: `Tìm thấy ${totalMatches} giấy chứng nhận`,
       description:
         'Có nhiều giấy chứng nhận trùng khớp với thông tin đã nhập. Vui lòng đối chiếu đúng họ và tên trước khi tải xuống.',
       extraHtml: extraText ? escapeHtml(extraText) : '',
@@ -697,6 +782,7 @@
 
       if (left <= 0) {
         clearInterval(state.retryTimerId);
+        state.retryTimerId = null;
         state.retryLockedUntil = 0;
         if (retryBtn) retryBtn.disabled = false;
         if (countdownEl) countdownEl.textContent = 'Bạn có thể thực hiện tra cứu lại ngay bây giờ.';
@@ -773,7 +859,11 @@
 
   function saveProgramId(id) {
     try {
-      if (id) sessionStorage.setItem(LAST_PROGRAM_KEY, id);
+      if (id) {
+        sessionStorage.setItem(LAST_PROGRAM_KEY, id);
+      } else {
+        sessionStorage.removeItem(LAST_PROGRAM_KEY);
+      }
     } catch {
       // Bỏ qua khi trình duyệt hạn chế lưu trữ phiên
     }
@@ -818,8 +908,8 @@
         };
       }
 
-      const res = await fetchWithTimeout(url, fetchOpts, controller);
-      const payload = await res.json().catch(() => null);
+      const { res, payload } = await fetchJsonWithTimeout(url, fetchOpts, controller);
+      if (state.activeProgramsController !== controller) return;
 
       if (!res.ok || !payload || payload.status === 'error') {
         const err = (payload && payload.error) || {
@@ -888,6 +978,7 @@
         }
       }
     } catch (err) {
+      if (state.activeProgramsController !== controller) return;
       if (err && err.name === 'AbortError' && !err.isTimeout) return;
 
       updateSystemStats({
@@ -922,14 +1013,27 @@
         { onRetry: () => loadPrograms({ forceRefresh: true, notifyUser: true }) }
       );
     } finally {
-      refreshBtn.disabled = false;
-      refreshBtn.classList.remove('is-spinning');
-      updateSearchButtonState();
+      if (state.activeProgramsController === controller) {
+        state.activeProgramsController = null;
+        refreshBtn.disabled = false;
+        refreshBtn.classList.remove('is-spinning');
+        updateSearchButtonState();
+      }
     }
   }
 
   async function performSearch() {
-    if (state.uiState === 'loading' || Date.now() < state.retryLockedUntil) {
+    if (!state.programsLoaded || state.uiState === 'loading' || Date.now() < state.retryLockedUntil) {
+      return;
+    }
+
+    if (BACKEND_MODE === 'gas' && !GAS_URL) {
+      renderError({
+        code: 'E_CONFIG',
+        title: 'Chưa hoàn tất cấu hình',
+        message: 'Chưa thiết lập đường dẫn kết nối dữ liệu cho trang tra cứu.',
+        retryable: false,
+      });
       return;
     }
 
@@ -958,9 +1062,9 @@
     renderLoadingSkeleton();
 
     try {
-      let res;
+      let responseBundle;
       if (BACKEND_MODE === 'gas') {
-        res = await fetchWithTimeout(
+        responseBundle = await fetchJsonWithTimeout(
           GAS_URL,
           {
             method: 'POST',
@@ -972,7 +1076,7 @@
           controller
         );
       } else {
-        res = await fetchWithTimeout(
+        responseBundle = await fetchJsonWithTimeout(
           `${API_BASE}/api/search`,
           {
             method: 'POST',
@@ -988,7 +1092,9 @@
         );
       }
 
-      const payload = await res.json().catch(() => null);
+      if (state.activeSearchController !== controller) return;
+
+      const { res, payload } = responseBundle;
       const retryAfterHeader = res.headers.get('Retry-After');
 
       if (!res.ok || !payload || payload.status === 'error') {
@@ -1018,6 +1124,7 @@
         renderEmpty();
       }
     } catch (err) {
+      if (state.activeSearchController !== controller) return;
       if (err && err.name === 'AbortError' && !err.isTimeout) return;
       const timeoutErr = err && err.isTimeout;
       renderError(
@@ -1034,11 +1141,11 @@
     } finally {
       if (state.activeSearchController === controller) {
         state.activeSearchController = null;
+        if (state.uiState === 'loading') {
+          state.uiState = 'idle';
+        }
+        updateSearchButtonState();
       }
-      if (state.uiState === 'loading') {
-        state.uiState = 'idle';
-      }
-      updateSearchButtonState();
     }
   }
 
@@ -1049,7 +1156,7 @@
   function initInAppBrowserNotice() {
     if (!inAppBanner) return;
     const ua = navigator.userAgent || '';
-    const isInApp = /Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram/i.test(ua);
+    const isInApp = /Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line|BytedanceWebview|TikTok/i.test(ua);
     if (isInApp) {
       inAppBanner.hidden = false;
     }
@@ -1146,7 +1253,7 @@
       });
 
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && primaryNav.classList.contains('is-open')) {
+        if (e.key === 'Escape' && !state.activeModal && primaryNav.classList.contains('is-open')) {
           closeMenu();
           navToggle.focus();
         }
@@ -1183,7 +1290,7 @@
             }
           });
         },
-        { rootMargin: '-22% 0px -58% 0px', threshold: 0.05 }
+        { rootMargin: '-22% 0px -58% 0px', threshold: 0 }
       );
 
       sectionIds.forEach((hash) => {
@@ -1238,7 +1345,7 @@
           }
         });
       },
-      { threshold: 0.12, rootMargin: '0px 0px -32px 0px' }
+      { threshold: 0.01, rootMargin: '0px 0px -10px 0px' }
     );
 
     elements.forEach((el) => observer.observe(el));
@@ -1259,8 +1366,11 @@
           temp.style.opacity = '0';
           document.body.appendChild(temp);
           temp.select();
-          document.execCommand('copy');
+          const copied = document.execCommand('copy');
           document.body.removeChild(temp);
+          if (!copied) {
+            throw new Error('Copy command rejected');
+          }
         }
         showToast('Đã sao chép số điện thoại 0775.108.005.');
       } catch {
@@ -1286,7 +1396,7 @@
     const cleaned = cleanInputName(fullNameInput.value);
     updateFieldValidHighlight(
       fullNameInput,
-      cleaned.length >= MIN_NAME_LEN && cleaned.length <= MAX_NAME_LEN
+      cleaned.length >= MIN_NAME_LEN && cleaned.length <= MAX_NAME_LEN && hasLetters(cleaned)
     );
     updateClearNameButton();
     updateSearchButtonState();
@@ -1314,6 +1424,9 @@
   window.addEventListener('beforeunload', () => {
     if (state.activeSearchController) state.activeSearchController.abort();
     if (state.activeProgramsController) state.activeProgramsController.abort();
+    clearInterval(state.retryTimerId);
+    clearTimeout(state.toastTimerId);
+    clearTimeout(state.toastHideTimerId);
   });
 
   // Khởi chạy
