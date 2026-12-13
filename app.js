@@ -386,7 +386,7 @@
     }
   }
 
-  function createProgramCard(program) {
+  function createProgramCard(program, indexNumber) {
     const isSelected = state.selectedProgramId === program.id;
     const card = document.createElement('button');
     card.type = 'button';
@@ -397,6 +397,9 @@
 
     const top = document.createElement('div');
     top.className = 'program-card__top';
+
+    const iconGroup = document.createElement('div');
+    iconGroup.className = 'program-card__icon-group';
 
     const icon = document.createElement('span');
     icon.className = 'program-card__icon';
@@ -409,11 +412,18 @@
       '<line x1="16" y1="17" x2="8" y2="17"></line>' +
       '</svg>';
 
+    const idxLabel = document.createElement('span');
+    idxLabel.className = 'program-card__index';
+    idxLabel.textContent = '#' + String(indexNumber).padStart(2, '0');
+
+    iconGroup.appendChild(icon);
+    iconGroup.appendChild(idxLabel);
+
     const badge = document.createElement('span');
     badge.className = 'program-card__badge';
     badge.textContent = isSelected ? 'Đang chọn' : 'Đang mở';
 
-    top.appendChild(icon);
+    top.appendChild(iconGroup);
     top.appendChild(badge);
 
     const body = document.createElement('div');
@@ -559,8 +569,8 @@
     const visibleItems = shouldTruncate ? filtered.slice(0, INITIAL_VISIBLE_PROGRAMS) : filtered;
 
     const fragment = document.createDocumentFragment();
-    visibleItems.forEach(function (prog) {
-      fragment.appendChild(createProgramCard(prog));
+    visibleItems.forEach(function (prog, idx) {
+      fragment.appendChild(createProgramCard(prog, idx + 1));
     });
     els.programsDirectoryGrid.appendChild(fragment);
 
@@ -1260,7 +1270,7 @@
   }
 
   /* ========================================================================
-     Điều hướng Mobile, Scroll-spy tối ưu rAF & Hiệu ứng xuất hiện
+     Điều hướng Mobile, Scroll-spy tối ưu rAF, Parallax nhẹ & Hiệu ứng xuất hiện
      ======================================================================== */
   function setMobileNav(open) {
     if (!els.navMenu || !els.navToggle || !els.navBackdrop) return;
@@ -1300,6 +1310,10 @@
       })
       .filter(Boolean);
 
+    const parallaxEls = Array.from(document.querySelectorAll('[data-parallax]'));
+    const prefersReducedMotion =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     let scrollTicking = false;
 
     function updateOnScroll() {
@@ -1310,6 +1324,13 @@
       }
       if (els.backToTop) {
         els.backToTop.hidden = scrollY < 420;
+      }
+
+      if (!prefersReducedMotion && parallaxEls.length && scrollY < 900 && window.innerWidth > 1024) {
+        parallaxEls.forEach(function (el) {
+          const speed = Number(el.getAttribute('data-parallax')) || 0;
+          el.style.transform = 'translate3d(0, ' + Math.round(scrollY * speed) + 'px, 0)';
+        });
       }
 
       const marker = scrollY + 140;
@@ -1498,6 +1519,13 @@
         const value = btn.getAttribute('data-copy') || '';
         if (!value) return;
         const ok = await copyText(value);
+        if (ok) {
+          const originalText = btn.textContent;
+          btn.textContent = 'Đã sao chép';
+          window.setTimeout(function () {
+            btn.textContent = originalText;
+          }, 1800);
+        }
         showToast(
           ok ? 'Đã sao chép: ' + value : 'Không thể sao chép tự động.',
           ok ? 'success' : 'error'
