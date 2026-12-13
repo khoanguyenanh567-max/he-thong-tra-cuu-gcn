@@ -8,7 +8,7 @@
     name="description"
     content="Hệ thống tra cứu, đối chiếu và tải xuống bản gốc giấy chứng nhận điện tử tham gia các chương trình, hoạt động của Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên."
   />
-  <title>Hệ thống Tra cứu Giấy chứng nhận Điện tử | Đoàn TN – Hội SV Trường ĐH Tây Nguyên</title>
+  <title>Hệ thống Tra cứu Giấy chứng nhận Điện tử | Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -21,8 +21,8 @@
 <body>
   <a class="skip-link" href="#lookup">Chuyển nhanh đến khu vực tra cứu</a>
 
-  <!-- Thanh cảnh báo trình duyệt tích hợp (Zalo / Facebook / TikTok...) -->
-  <div id="inapp-banner" class="inapp-banner" role="region" aria-label="Lưu ý trình duyệt" hidden>
+  <!-- Thanh cảnh báo trình duyệt tích hợp (Zalo, Facebook, Messenger, TikTok...) -->
+  <div id="inapp-banner" class="inapp-banner" role="region" aria-label="Lưu ý khi sử dụng trình duyệt tích hợp" hidden>
     <div class="container inapp-banner__inner">
       <div class="inapp-banner__text">
         <span class="inapp-banner__icon" aria-hidden="true">
@@ -33,11 +33,11 @@
           </svg>
         </span>
         <span>
-          Bạn đang mở trang trong trình duyệt tích hợp của ứng dụng. Nếu không tải được file, hãy sao chép liên kết và mở bằng <strong>Chrome</strong> hoặc <strong>Safari</strong>.
+          Bạn đang mở trang trong trình duyệt tích hợp của ứng dụng. Nếu không thể tải xuống tệp, hãy sao chép liên kết và mở bằng trình duyệt <strong>Chrome</strong> hoặc <strong>Safari</strong>.
         </span>
       </div>
       <div class="inapp-banner__actions">
-        <button type="button" id="inapp-copy-btn" class="btn-banner-copy">Sao chép link</button>
+        <button type="button" id="inapp-copy-btn" class="btn-banner-copy">Sao chép liên kết</button>
         <button type="button" id="inapp-dismiss-btn" class="btn-banner-close" aria-label="Đóng thông báo">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -51,7 +51,7 @@
   <!-- Thanh điều hướng chính -->
   <header id="site-header" class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="#lookup" aria-label="Trang chủ Hệ thống Tra cứu Giấy chứng nhận">
+      <a class="brand" href="#lookup" aria-label="Trang chủ Hệ thống Tra cứu Giấy chứng nhận Điện tử">
         <img
           src="./assets/logo-3-bieu-trung.png"
           alt="Biểu trưng Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên"
@@ -101,7 +101,7 @@
   <div id="nav-backdrop" class="nav-backdrop" hidden></div>
 
   <main>
-    <!-- Hero & Khung tra cứu chính -->
+    <!-- Hero & Biểu mẫu tra cứu chính -->
     <section id="lookup" class="hero-stage">
       <div class="hero-bg" aria-hidden="true">
         <div class="hero-orb hero-orb--1"></div>
@@ -124,7 +124,7 @@
           </h1>
 
           <p class="hero-lead">
-            Tra cứu, đối chiếu và tải xuống bản gốc giấy chứng nhận tham gia các chương trình, hoạt động của Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên.
+            Tra cứu, đối chiếu và tải xuống bản gốc giấy chứng nhận tham gia các chương trình, hoạt động do Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên tổ chức.
           </p>
 
           <div class="hero-operator">
@@ -134,10 +134,10 @@
                 <polyline points="9 12 11 14 15 10"></polyline>
               </svg>
             </span>
-            <span>Trang web được vận hành bởi Ban Tuyên giáo - Truyền thông Đoàn thanh niên - Hội sinh viên Trường Đại học Tây Nguyên</span>
+            <span>Trang web được vận hành bởi Ban Tuyên giáo – Truyền thông Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên</span>
           </div>
 
-          <ul class="hero-highlights" aria-label="Đặc điểm hệ thống">
+          <ul class="hero-highlights" aria-label="Đặc điểm nổi bật của hệ thống">
             <li class="hero-chip">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                 <polyline points="20 6 9 17 4 12"></polyline>
@@ -191,7 +191,7 @@
                   <span class="step-pill">1</span>
                   <span>Chọn chương trình / hoạt động</span>
                 </label>
-                <a href="#programs" class="form-label-link">Xem dạng thẻ</a>
+                <a href="#programs" class="form-label-link">Xem danh mục thẻ</a>
               </div>
 
               <div class="select-wrapper">
@@ -228,6 +228,7 @@
                   placeholder="Ví dụ: Nguyễn Văn An"
                   autocomplete="name"
                   maxlength="100"
+                  aria-describedby="fullname-hint fullname-error"
                   required
                 />
                 <button
@@ -245,7 +246,7 @@
               </div>
 
               <p id="fullname-error" class="form-error" role="alert" hidden></p>
-              <p class="form-hint">Hỗ trợ nhập có dấu hoặc không dấu; nên nhập đầy đủ họ và tên để kết quả chính xác nhất.</p>
+              <p id="fullname-hint" class="form-hint">Hỗ trợ nhập có dấu hoặc không dấu; nên nhập đầy đủ họ và tên để đối chiếu chính xác nhất.</p>
             </div>
 
             <div id="form-alert" class="form-alert" role="alert" hidden></div>
@@ -265,8 +266,8 @@
       </div>
     </section>
 
-    <!-- Tổng quan hệ thống (3 thẻ cân đối) -->
-    <section id="overview" class="section section-white section-stats">
+    <!-- Tổng quan hệ thống -->
+    <section id="overview" class="section section-white section-stats" aria-label="Tổng quan trạng thái hệ thống">
       <div class="container">
         <div class="stats-grid reveal">
           <article class="stat-card">
@@ -278,7 +279,7 @@
             <div class="stat-card__body">
               <span class="stat-card__label">Chương trình đang mở</span>
               <strong id="stat-programs" class="stat-card__value">--</strong>
-              <span class="stat-card__meta">Đồng bộ trực tiếp từ kho lưu trữ</span>
+              <span id="stat-synced" class="stat-card__meta">Đồng bộ trực tiếp từ kho lưu trữ</span>
             </div>
           </article>
 
@@ -317,7 +318,7 @@
       </div>
     </section>
 
-    <!-- Danh mục chương trình đang mở tra cứu (Showcase / Directory) -->
+    <!-- Danh mục chương trình đang mở tra cứu -->
     <section id="programs" class="section section-soft section-programs">
       <div class="container">
         <div class="section-header section-header--split reveal">
@@ -380,7 +381,7 @@
         </div>
 
         <div id="programs-directory-grid" class="programs-grid" aria-live="polite">
-          <!-- Render động từ API programs qua app.js -->
+          <!-- Danh mục chương trình được hiển thị động từ máy chủ qua app.js -->
         </div>
 
         <div id="programs-directory-footer" class="directory-footer" hidden>
@@ -398,7 +399,7 @@
           <span class="section-eyebrow">QUY TRÌNH 3 BƯỚC</span>
           <h2 class="section-title">Hướng dẫn tra cứu nhanh</h2>
           <p class="section-subtitle">
-            Thao tác đơn giản, áp dụng đồng nhất trên cả máy tính và điện thoại di động.
+            Thao tác đơn giản, trực quan và đồng nhất trên cả máy tính lẫn điện thoại di động.
           </p>
         </div>
 
@@ -416,7 +417,7 @@
             </div>
             <h3 class="guide-card__title">Chọn chương trình</h3>
             <p class="guide-card__desc">
-              Chọn đúng tên hoạt động trong danh sách thả xuống hoặc nhấn trực tiếp vào thẻ chương trình ở mục <strong>Chương trình đang mở</strong>.
+              Chọn đúng tên chương trình trong danh sách thả xuống hoặc nhấn trực tiếp vào thẻ chương trình ở mục <strong>Chương trình đang mở tra cứu</strong>.
             </p>
           </li>
 
@@ -432,7 +433,7 @@
             </div>
             <h3 class="guide-card__title">Nhập họ và tên</h3>
             <p class="guide-card__desc">
-              Điền đầy đủ họ và tên đã đăng ký khi tham gia chương trình. Hệ thống tự động chuẩn hóa chữ hoa, chữ thường và hỗ trợ tìm gần đúng.
+              Điền đầy đủ họ và tên đã đăng ký khi tham gia hoạt động. Hệ thống tự động chuẩn hóa chữ hoa, chữ thường, dấu tiếng Việt và hỗ trợ tìm kiếm gần đúng.
             </p>
           </li>
 
@@ -449,7 +450,7 @@
             </div>
             <h3 class="guide-card__title">Đối chiếu &amp; tải bản gốc</h3>
             <p class="guide-card__desc">
-              Kiểm tra chính xác tên tệp giấy chứng nhận của bạn, sau đó chọn <strong>Xem bản gốc</strong> hoặc <strong>Tải xuống</strong> để lưu về thiết bị.
+              Kiểm tra chính xác tên tệp giấy chứng nhận của bạn, sau đó chọn <strong>Xem bản gốc</strong> hoặc <strong>Tải xuống ngay</strong> để lưu về thiết bị.
             </p>
           </li>
         </ol>
@@ -463,14 +464,14 @@
           <span class="section-eyebrow">HỖ TRỢ THƯỜNG GẶP</span>
           <h2 class="section-title">Giải đáp thắc mắc</h2>
           <p class="section-subtitle">
-            Tổng hợp các tình huống sinh viên thường gặp trong quá trình tra cứu và tải giấy chứng nhận.
+            Tổng hợp các tình huống sinh viên thường gặp trong quá trình tra cứu và tải xuống giấy chứng nhận.
           </p>
         </div>
 
         <div class="faq-list reveal">
           <details class="faq-item" open>
             <summary class="faq-question">
-              <span>Vì sao tôi nhập đúng họ tên nhưng hệ thống báo không tìm thấy?</span>
+              <span>Vì sao tôi nhập đúng họ và tên nhưng hệ thống báo không tìm thấy?</span>
               <span class="faq-chevron" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                   <polyline points="6 9 12 15 18 9"></polyline>
@@ -479,14 +480,14 @@
             </summary>
             <div class="faq-answer">
               <p>
-                Bạn hãy kiểm tra lại 3 khả năng: (1) Đã chọn đúng tên chương trình chưa; (2) Có dư khoảng trắng hoặc gõ nhầm thứ tự tên đệm không; (3) Danh sách đợt cấp bổ sung của chương trình có thể đang trong quá trình cập nhật. Nếu vẫn không thấy, hãy liên hệ Ban Tuyên giáo – Truyền thông ở mục Liên hệ bên dưới.
+                Bạn hãy kiểm tra lại 3 khả năng: (1) Đã chọn đúng tên chương trình hay chưa; (2) Có gõ nhầm chính tả hoặc sai thứ tự tên đệm không; (3) Danh sách đợt cấp bổ sung của chương trình có thể đang trong quá trình cập nhật. Nếu vẫn không tìm thấy, vui lòng liên hệ Ban Tuyên giáo – Truyền thông tại mục Liên hệ bên dưới.
               </p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary class="faq-question">
-              <span>Hệ thống hiển thị nhiều kết quả trùng tên thì chọn bản nào?</span>
+              <span>Hệ thống hiển thị nhiều kết quả trùng tên thì tôi nên chọn bản nào?</span>
               <span class="faq-chevron" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                   <polyline points="6 9 12 15 18 9"></polyline>
@@ -495,14 +496,14 @@
             </summary>
             <div class="faq-answer">
               <p>
-                Khi có nhiều sinh viên trùng họ tên trong cùng một hoạt động, hệ thống sẽ liệt kê đầy đủ các tệp phù hợp. Bạn hãy nhấn <strong>Xem bản gốc</strong> trên từng mục để đối chiếu thông tin khoa, lớp hoặc mã sinh viên ghi trên giấy chứng nhận trước khi tải về.
+                Khi có nhiều sinh viên trùng họ và tên trong cùng một hoạt động, hệ thống sẽ liệt kê đầy đủ các tệp phù hợp. Bạn hãy nhấn <strong>Xem bản gốc</strong> trên từng mục để đối chiếu thông tin khoa, lớp hoặc mã số sinh viên ghi trên giấy chứng nhận trước khi tải xuống.
               </p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary class="faq-question">
-              <span>Tôi bấm tải xuống trên Zalo hoặc Facebook nhưng không lưu được file?</span>
+              <span>Tôi nhấn tải xuống trên Zalo hoặc Facebook nhưng không lưu được tệp?</span>
               <span class="faq-chevron" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                   <polyline points="6 9 12 15 18 9"></polyline>
@@ -511,14 +512,14 @@
             </summary>
             <div class="faq-answer">
               <p>
-                Trình duyệt tích hợp bên trong ứng dụng Facebook, Messenger hoặc Zalo thường hạn chế quyền tải tệp PDF/ảnh trực tiếp. Bạn chỉ cần nhấn biểu tượng dấu ba chấm ở góc màn hình và chọn <strong>Mở bằng trình duyệt ngoài (Chrome / Safari)</strong> để tải xuống bình thường.
+                Trình duyệt tích hợp bên trong ứng dụng Facebook, Messenger hoặc Zalo thường hạn chế quyền tải xuống trực tiếp tệp PDF hoặc hình ảnh. Bạn chỉ cần nhấn biểu tượng dấu ba chấm ở góc màn hình và chọn <strong>Mở bằng trình duyệt ngoài (Chrome hoặc Safari)</strong> để tải xuống bình thường.
               </p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary class="faq-question">
-              <span>Giấy chứng nhận điện tử tải từ trang này có dùng nộp minh chứng được không?</span>
+              <span>Giấy chứng nhận điện tử tải từ hệ thống này có dùng để nộp minh chứng được không?</span>
               <span class="faq-chevron" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                   <polyline points="6 9 12 15 18 9"></polyline>
@@ -542,7 +543,7 @@
           <span class="section-eyebrow">KÊNH TIẾP NHẬN CHÍNH THỨC</span>
           <h2 class="section-title">Liên hệ &amp; Hỗ trợ sinh viên</h2>
           <p class="section-subtitle">
-            Cần điều chỉnh thông tin sai lệch hoặc hỗ trợ tra cứu, vui lòng liên hệ trực tiếp qua các kênh bên dưới.
+            Khi cần điều chỉnh thông tin sai lệch hoặc hỗ trợ tra cứu, vui lòng liên hệ trực tiếp qua các kênh chính thức bên dưới.
           </p>
         </div>
 
@@ -553,7 +554,7 @@
                 <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
               </svg>
             </div>
-            <h3 class="contact-card__title">Đoàn Thanh niên Trường ĐH Tây Nguyên</h3>
+            <h3 class="contact-card__title">Đoàn Thanh niên Trường Đại học Tây Nguyên</h3>
             <p class="contact-card__desc">
               Cập nhật thông báo phát hành giấy chứng nhận các hoạt động Đoàn và phong trào thanh niên.
             </p>
@@ -580,9 +581,9 @@
                 <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
               </svg>
             </div>
-            <h3 class="contact-card__title">Hội Sinh viên Trường ĐH Tây Nguyên</h3>
+            <h3 class="contact-card__title">Hội Sinh viên Trường Đại học Tây Nguyên</h3>
             <p class="contact-card__desc">
-              Hỗ trợ thông tin các chương trình Hội Sinh viên, tình nguyện và danh hiệu Sinh viên 5 tốt.
+              Hỗ trợ thông tin các chương trình Hội Sinh viên, hoạt động tình nguyện và danh hiệu Sinh viên 5 tốt.
             </p>
             <a
               href="https://www.facebook.com/hoisvvn.ttn/"
@@ -604,7 +605,7 @@
                 <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
               </svg>
             </div>
-            <h3 class="contact-card__title">Hotline hỗ trợ trực tiếp</h3>
+            <h3 class="contact-card__title">Đường dây nóng hỗ trợ trực tiếp</h3>
             <p class="contact-card__desc">
               <strong>Anh Khoa</strong> – Trưởng Ban Tuyên giáo – Truyền thông Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên.
             </p>
@@ -618,7 +619,7 @@
                 data-copy="0775108005"
                 aria-label="Sao chép số điện thoại 0775.108.005"
               >
-                Sao chép SĐT
+                Sao chép số điện thoại
               </button>
             </div>
           </article>
@@ -641,7 +642,7 @@
         />
         <p class="footer-org">Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên</p>
         <p class="footer-desc">
-          Hệ thống tra cứu và lưu trữ giấy chứng nhận điện tử được vận hành bởi Ban Tuyên giáo - Truyền thông Đoàn thanh niên - Hội sinh viên Trường Đại học Tây Nguyên.
+          Hệ thống tra cứu và lưu trữ giấy chứng nhận điện tử được vận hành bởi Ban Tuyên giáo – Truyền thông Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên.
         </p>
       </div>
 
@@ -670,7 +671,7 @@
             </a>
           </li>
           <li>
-            <a href="tel:0775108005">Hotline: 0775.108.005</a>
+            <a href="tel:0775108005">Đường dây nóng: 0775.108.005</a>
           </li>
         </ul>
       </div>
@@ -682,7 +683,7 @@
     </div>
   </footer>
 
-  <!-- Modal hiển thị kết quả tra cứu -->
+  <!-- Hộp thoại hiển thị kết quả tra cứu -->
   <div
     id="result-modal"
     class="modal"
@@ -711,7 +712,7 @@
     </div>
   </div>
 
-  <!-- Thông báo nổi (Toast) -->
+  <!-- Thông báo nổi -->
   <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
   <!-- Nút cuộn về đầu trang -->
