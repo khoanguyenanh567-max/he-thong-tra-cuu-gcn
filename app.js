@@ -1,854 +1,1337 @@
 /**
  * ============================================================================
- * HỆ THỐNG TRA CỨU GIẤY CHỨNG NHẬN ĐIỆN TỬ — GOOGLE APPS SCRIPT BACKEND
+ * HỆ THỐNG TRA CỨU GIẤY CHỨNG NHẬN ĐIỆN TỬ — FRONTEND LOGIC
  * Đơn vị: Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên
- * Quyền tối thiểu: https://www.googleapis.com/auth/drive.readonly
  * ============================================================================
  */
+(function () {
+  'use strict';
 
-const GAS_CONFIG = Object.freeze({
-  ROOT_FOLDER_ID:
-    PropertiesService.getScriptProperties().getProperty('GOOGLE_DRIVE_ROOT_FOLDER_ID') ||
-    '13CkvoWWoMWMQMwdvZre3cf16klwHdUpl',
-  FUZZY_THRESHOLD: 0.85,
-  MAX_RESULTS: 20,
-  MIN_NAME_LENGTH: 2,
-  MAX_NAME_LENGTH: 100,
-  PROGRAMS_CACHE_TTL_SEC: 600,
-  FILES_CACHE_TTL_SEC: 420,
-  CACHE_VERSION_TTL_SEC: 21600, // 6 giờ (mức tối đa của CacheService)
-  REFRESH_COOLDOWN_SEC: 15, // Hạn chế xóa cache liên tục khi nhiều người cùng làm mới
-  CACHE_CHUNK_SIZE: 40000, // An toàn dưới ngưỡng 100KB UTF-8 cho tiếng Việt có dấu
-  CACHE_MAX_CHUNKS: 40,
-  RATE_LIMIT_WINDOW_SEC: 60,
-  RATE_LIMIT_MAX_REQ: 25,
-  MAX_FOLDER_DEPTH: 5,
-  SCAN_TIME_BUDGET_MS: 20000, // Ngưỡng an toàn tránh treo vượt timeout phía trình duyệt
-  MAX_INDEXED_FILES: 5000,
-  LOCK_TIMEOUT_MS: 8000,
-  ALLOWED_MIMES: ['application/pdf', 'image/png', 'image/jpeg'],
-});
+  const CONFIG = window.APP_CONFIG || {};
+  const API_MODE = (CONFIG.mode || (CONFIG.gasUrl ? 'gas' : 'node')).toLowerCase();
+  const GAS_URL = String(CONFIG.gasUrl || '').trim();
+  const API_BASE_URL = String(CONFIG.apiBaseUrl || '').replace(/\/+$/, '');
+  const REQUEST_TIMEOUT_MS = Number(CONFIG.timeoutMs) > 0 ? Number(CONFIG.timeoutMs) : 25000;
+  const INITIAL_VISIBLE_PROGRAMS = 6;
 
-const ALLOWED_FILES_QUERY_ =
-  'trashed = false and (mimeType = "application/pdf" or mimeType = "image/png" or mimeType = "image/jpeg")';
-
-function jsonResponse(payload) {
-  return ContentService.createTextOutput(JSON.stringify(payload)).setMimeType(
-    ContentService.MimeType.JSON
-  );
-}
-
-function makeError(code, title, message, retryable, actionHint, retryAfterSec) {
-  const errObj = {
-    code: code,
-    title: title,
-    message: message,
-    actionHint: actionHint || '',
-    retryable: Boolean(retryable),
+  const state = {
+    programs: [],
+    programsLoaded: false,
+    programsError: null,
+    selectedProgramId: '',
+    filterQuery: '',
+    showAllPrograms: false,
+    activeProgramsController: null,
+    activeSearchController: null,
+    modalCloseTimers: new WeakMap(),
+    lastFocusedElement: null,
+    highlightTimer: null,
+    sessionId: getOrCreateSessionId(),
   };
-  if (retryAfterSec && Number(retryAfterSec) > 0) {
-    errObj.retryAfterSec = Math.ceil(Number(retryAfterSec));
-  }
-  return {
-    status: 'error',
-    error: errObj,
+
+  const els = {
+    header: document.getElementById('site-header'),
+    navToggle: document.getElementById('nav-toggle'),
+    navMenu: document.getElementById('nav-menu'),
+    navBackdrop: document.getElementById('nav-backdrop'),
+    navLinks: Array.from(document.querySelectorAll('.nav-link')),
+
+    inappBanner: document.getElementById('inapp-banner'),
+    inappCopyBtn: document.getElementById('inapp-copy-btn'),
+    inappDismissBtn: document.getElementById('inapp-dismiss-btn'),
+
+    lookupCard: document.getElementById('lookup-card'),
+    lookupForm: document.getElementById('lookup-form'),
+    programSelect: document.getElementById('program-select'),
+    programRefreshBtn: document.getElementById('program-refresh-btn'),
+    programHint: document.getElementById('program-hint'),
+    fullnameInput: document.getElementById('fullname-input'),
+    fullnameClearBtn: document.getElementById('fullname-clear-btn'),
+    fullnameError: document.getElementById('fullname-error'),
+    formAlert: document.getElementById('form-alert'),
+    submitBtn: document.getElementById('submit-btn'),
+    submitLabel: document.querySelector('#submit-btn .btn-submit__label'),
+
+    statPrograms: document.getElementById('stat-programs'),
+    statStatusDot: document.getElementById('stat-status-dot'),
+    statStatusText: document.getElementById('stat-status-text'),
+
+    programFilterInput: document.getElementById('program-filter-input'),
+    programFilterClear: document.getElementById('program-filter-clear'),
+    programsDirectoryCount: document.getElementById('programs-directory-count'),
+    programsDirectoryRefresh: document.getElementById('programs-directory-refresh'),
+    programsDirectoryGrid: document.getElementById('programs-directory-grid'),
+    programsDirectoryFooter: document.getElementById('programs-directory-footer'),
+    programsToggleMore: document.getElementById('programs-toggle-more'),
+
+    resultModal: document.getElementById('result-modal'),
+    resultModalBackdrop: document.getElementById('result-modal-backdrop'),
+    resultModalClose: document.getElementById('result-modal-close'),
+    resultModalBadge: document.getElementById('result-modal-badge'),
+    resultModalTitle: document.getElementById('result-modal-title'),
+    resultModalBody: document.getElementById('result-modal-body'),
+    resultModalFooter: document.getElementById('result-modal-footer'),
+
+    toastContainer: document.getElementById('toast-container'),
+    backToTop: document.getElementById('back-to-top'),
   };
-}
 
-function doGet(e) {
-  try {
-    const params = (e && e.parameter) || {};
-    const action = String(params.action || 'programs').toLowerCase();
-
-    if (action === 'health') {
-      return jsonResponse(handleHealth_());
-    }
-    if (action === 'programs') {
-      const refresh = params.refresh === '1';
-      return jsonResponse(handlePrograms_(refresh));
-    }
-    return jsonResponse(
-      makeError('E_VALIDATION', 'Yêu cầu không hợp lệ', 'Tham số truy vấn không hợp lệ.', false)
-    );
-  } catch (err) {
-    return jsonResponse(
-      makeError(
-        'E_INTERNAL',
-        'Hệ thống tạm thời gián đoạn',
-        'Không thể xử lý yêu cầu vào lúc này. Vui lòng thử lại sau.',
-        true
-      )
-    );
-  }
-}
-
-function doPost(e) {
-  let body;
-  try {
-    const raw = (e && e.postData && e.postData.contents) || '{}';
-    body = JSON.parse(raw);
-    if (!body || typeof body !== 'object' || Array.isArray(body)) {
-      return jsonResponse(
-        makeError(
-          'E_VALIDATION',
-          'Dữ liệu không hợp lệ',
-          'Nội dung yêu cầu không đúng định dạng.',
-          false
-        )
-      );
-    }
-  } catch (parseErr) {
-    return jsonResponse(
-      makeError(
-        'E_VALIDATION',
-        'Dữ liệu không hợp lệ',
-        'Không thể đọc dữ liệu yêu cầu.',
-        false
-      )
-    );
-  }
-
-  try {
-    const rateLimited = checkRateLimit_(body.sessionId);
-    if (rateLimited) {
-      return jsonResponse(rateLimited);
-    }
-
-    return jsonResponse(handleSearch_(body.programId, body.fullName));
-  } catch (err) {
-    return jsonResponse(
-      makeError(
-        'E_INTERNAL',
-        'Tra cứu không thành công',
-        'Hệ thống gặp lỗi tạm thời khi truy xuất dữ liệu. Vui lòng thử lại sau.',
-        true
-      )
-    );
-  }
-}
-
-// ============================================================================
-// CACHE & RATE LIMIT HELPERS
-// ============================================================================
-
-function getCacheVersion_(cache) {
-  const verKey = 'ver:' + GAS_CONFIG.ROOT_FOLDER_ID;
-  try {
-    const existing = cache.get(verKey);
-    if (existing) return existing;
-    const initVer = '1';
-    cache.put(verKey, initVer, GAS_CONFIG.CACHE_VERSION_TTL_SEC);
-    return initVer;
-  } catch (ignore) {
-    return '1';
-  }
-}
-
-function bumpCacheVersionWithCooldown_(cache) {
-  const verKey = 'ver:' + GAS_CONFIG.ROOT_FOLDER_ID;
-  const cooldownKey = 'ver_cd:' + GAS_CONFIG.ROOT_FOLDER_ID;
-  try {
-    const inCooldown = cache.get(cooldownKey);
-    if (inCooldown) {
-      return { ver: getCacheVersion_(cache), refreshed: false };
-    }
-    const nextVer = String(Date.now());
-    cache.put(verKey, nextVer, GAS_CONFIG.CACHE_VERSION_TTL_SEC);
-    cache.put(cooldownKey, '1', GAS_CONFIG.REFRESH_COOLDOWN_SEC);
-    return { ver: nextVer, refreshed: true };
-  } catch (ignore) {
-    return { ver: String(Date.now()), refreshed: true };
-  }
-}
-
-function putChunkedCache_(cache, baseKey, valueStr, ttlSec) {
-  try {
-    const chunkSize = GAS_CONFIG.CACHE_CHUNK_SIZE;
-    const totalChunks = Math.ceil(valueStr.length / chunkSize) || 1;
-    if (totalChunks > GAS_CONFIG.CACHE_MAX_CHUNKS) return;
-
-    const entries = {};
-    entries[baseKey + ':meta'] = JSON.stringify({ chunks: totalChunks });
-    for (let i = 0; i < totalChunks; i++) {
-      entries[baseKey + ':c' + i] = valueStr.slice(i * chunkSize, (i + 1) * chunkSize);
-    }
-    cache.putAll(entries, ttlSec);
-  } catch (ignore) {}
-}
-
-function getChunkedJson_(cache, baseKey) {
-  try {
-    const metaRaw = cache.get(baseKey + ':meta');
-    if (!metaRaw) return null;
-    const meta = JSON.parse(metaRaw);
-    const totalChunks = Number(meta && meta.chunks) || 0;
-    if (totalChunks <= 0 || totalChunks > GAS_CONFIG.CACHE_MAX_CHUNKS) return null;
-
-    const keys = [];
-    for (let i = 0; i < totalChunks; i++) {
-      keys.push(baseKey + ':c' + i);
-    }
-    const map = cache.getAll(keys);
-    let combined = '';
-    for (let i = 0; i < totalChunks; i++) {
-      const part = map[keys[i]];
-      if (typeof part !== 'string') return null;
-      combined += part;
-    }
-    return JSON.parse(combined);
-  } catch (ignore) {
-    return null;
-  }
-}
-
-function checkRateLimit_(sessionId) {
-  const cleanSession = String(sessionId || '')
-    .trim()
-    .replace(/[^a-zA-Z0-9_-]/g, '')
-    .slice(0, 64);
-  const isAnon = !cleanSession;
-  const bucketId = isAnon ? 'anon' : cleanSession;
-
-  const cache = CacheService.getScriptCache();
-  const windowSec = GAS_CONFIG.RATE_LIMIT_WINDOW_SEC;
-  const maxReq = isAnon ? GAS_CONFIG.RATE_LIMIT_MAX_REQ * 3 : GAS_CONFIG.RATE_LIMIT_MAX_REQ;
-  const nowSec = Math.floor(Date.now() / 1000);
-  const bucket = Math.floor(nowSec / windowSec);
-  const key = 'rl:' + bucketId + ':' + bucket;
-
-  try {
-    const count = Number(cache.get(key) || '0') + 1;
-    const retryAfterSec = Math.max(1, (bucket + 1) * windowSec - nowSec);
-    cache.put(key, String(count), windowSec + 5);
-    if (count > maxReq) {
-      return makeError(
-        'E_RATE_LIMITED',
-        'Thao tác quá nhanh',
-        'Bạn đã gửi nhiều yêu cầu tra cứu liên tiếp. Vui lòng chờ một lát trước khi thử lại.',
-        true,
-        '',
-        retryAfterSec
-      );
-    }
-  } catch (ignore) {}
-  return null;
-}
-
-// ============================================================================
-// HANDLERS: HEALTH, PROGRAMS, SEARCH
-// ============================================================================
-
-function handleHealth_() {
-  const nowIso = new Date().toISOString();
-  try {
-    const root = DriveApp.getFolderById(GAS_CONFIG.ROOT_FOLDER_ID);
-    const accessible = Boolean(root && !root.isTrashed());
-    return {
-      status: accessible ? 'ready' : 'degraded',
-      configured: true,
-      authMode: 'gas_oauth_drive_readonly',
-      drive: {
-        rootAccessible: accessible,
-        lastCheckedAt: nowIso,
-        errorCode: accessible ? null : 'E_DRIVE_ROOT_NOT_FOUND',
-      },
-      timestamp: nowIso,
-    };
-  } catch (err) {
-    return {
-      status: 'degraded',
-      configured: true,
-      authMode: 'gas_oauth_drive_readonly',
-      drive: {
-        rootAccessible: false,
-        lastCheckedAt: nowIso,
-        errorCode: 'E_DRIVE_ROOT_NO_ACCESS',
-      },
-      timestamp: nowIso,
-    };
-  }
-}
-
-function handlePrograms_(forceRefresh) {
-  const cache = CacheService.getScriptCache();
-  let ver = getCacheVersion_(cache);
-  let shouldBypassCache = false;
-
-  if (forceRefresh) {
-    const bump = bumpCacheVersionWithCooldown_(cache);
-    ver = bump.ver;
-    shouldBypassCache = bump.refreshed;
-  }
-
-  let cacheKey = 'programs:' + ver + ':' + GAS_CONFIG.ROOT_FOLDER_ID;
-
-  if (!shouldBypassCache) {
-    const cachedObj = getChunkedJson_(cache, cacheKey);
-    if (cachedObj && Array.isArray(cachedObj.programs)) {
-      return {
-        status: cachedObj.programs.length > 0 ? 'ok' : 'empty',
-        errorCode: cachedObj.programs.length > 0 ? null : 'E_PROGRAM_LIST_EMPTY',
-        programs: cachedObj.programs,
-        totalPrograms: cachedObj.programs.length,
-        cacheStatus: forceRefresh ? 'COOLDOWN_HIT' : 'HIT',
-        syncedAt: cachedObj.syncedAt || null,
-      };
-    }
-  }
-
-  const lock = LockService.getScriptLock();
-  let hasLock = false;
-  try {
-    hasLock = lock.tryLock(GAS_CONFIG.LOCK_TIMEOUT_MS);
-  } catch (ignore) {
-    hasLock = false;
-  }
-
-  try {
-    if (!shouldBypassCache) {
-      ver = getCacheVersion_(cache);
-      cacheKey = 'programs:' + ver + ':' + GAS_CONFIG.ROOT_FOLDER_ID;
-      const rechecked = getChunkedJson_(cache, cacheKey);
-      if (rechecked && Array.isArray(rechecked.programs)) {
-        return {
-          status: rechecked.programs.length > 0 ? 'ok' : 'empty',
-          errorCode: rechecked.programs.length > 0 ? null : 'E_PROGRAM_LIST_EMPTY',
-          programs: rechecked.programs,
-          totalPrograms: rechecked.programs.length,
-          cacheStatus: forceRefresh ? 'COOLDOWN_HIT' : 'HIT',
-          syncedAt: rechecked.syncedAt || null,
-        };
-      }
-    }
-
-    let root;
+  /* ========================================================================
+     Tiện ích chung
+     ======================================================================== */
+  function getOrCreateSessionId() {
+    const key = 'ttn_cert_session_id';
     try {
-      root = DriveApp.getFolderById(GAS_CONFIG.ROOT_FOLDER_ID);
-      if (root.isTrashed()) {
-        return makeError(
-          'E_DRIVE_ROOT_NOT_FOUND',
-          'Không tìm thấy thư mục dữ liệu gốc',
-          'Thư mục lưu trữ chương trình hiện không còn khả dụng.',
-          false
-        );
+      let existing = window.sessionStorage.getItem(key);
+      if (!existing) {
+        existing = 'sess_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+        window.sessionStorage.setItem(key, existing);
       }
-    } catch (err) {
-      return makeError(
-        'E_DRIVE_ROOT_NO_ACCESS',
-        'Không thể truy cập kho dữ liệu',
-        'Hệ thống hiện không có quyền đọc thư mục chương trình.',
-        true,
-        'Vui lòng thử lại sau hoặc liên hệ Ban Tổ chức để kiểm tra quyền chia sẻ.'
-      );
+      return existing;
+    } catch (_) {
+      return 'sess_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
     }
+  }
 
-    const programs = [];
+  function normalizeText(value) {
+    return String(value || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/Đ/g, 'D')
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function hasLetters(value) {
+    const str = String(value || '').trim();
     try {
-      let folders;
+      return /\p{L}/u.test(str);
+    } catch (_) {
+      return /[a-zA-ZÀ-ỹ]/.test(str);
+    }
+  }
+
+  function isInAppBrowser() {
+    const ua = navigator.userAgent || navigator.vendor || window.opera || '';
+    return /FBAN|FBAV|Instagram|Zalo|Line|BytedanceWebview|TikTok|Messenger/i.test(ua);
+  }
+
+  function showToast(message, type) {
+    if (!els.toastContainer || !message) return;
+    const toast = document.createElement('div');
+    toast.className = 'toast' + (type === 'error' ? ' toast--error' : '');
+    toast.textContent = message;
+    els.toastContainer.appendChild(toast);
+
+    window.setTimeout(function () {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateY(8px)';
+      toast.style.transition = 'opacity 180ms ease, transform 180ms ease';
+      window.setTimeout(function () {
+        if (toast.parentNode) toast.parentNode.removeChild(toast);
+      }, 200);
+    }, 3200);
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
       try {
-        folders = root.searchFolders('trashed = false');
-      } catch (searchErr) {
-        folders = root.getFolders();
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (_) {
+        // fallback bên dưới
       }
-      while (folders.hasNext()) {
-        const folder = folders.next();
-        if (!folder.isTrashed()) {
-          programs.push({ programId: folder.getId(), name: folder.getName() });
-        }
-      }
-    } catch (err) {
-      return makeError(
-        'E_PROGRAM_LIST_FAILED',
-        'Không thể tải danh sách chương trình',
-        'Quá trình đọc danh mục chương trình bị gián đoạn. Vui lòng thử lại sau.',
-        true
-      );
     }
 
-    programs.sort(function (a, b) {
-      return a.name.localeCompare(b.name, 'vi');
-    });
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.left = '-9999px';
+    document.body.appendChild(textarea);
+    textarea.select();
 
-    const syncedAt = new Date().toISOString();
-    putChunkedCache_(
-      cache,
-      cacheKey,
-      JSON.stringify({ programs: programs, syncedAt: syncedAt }),
-      GAS_CONFIG.PROGRAMS_CACHE_TTL_SEC
-    );
+    let copied = false;
+    try {
+      copied = document.execCommand('copy');
+    } catch (_) {
+      copied = false;
+    }
+    document.body.removeChild(textarea);
+    return Boolean(copied);
+  }
 
-    return {
-      status: programs.length > 0 ? 'ok' : 'empty',
-      errorCode: programs.length > 0 ? null : 'E_PROGRAM_LIST_EMPTY',
-      programs: programs,
-      totalPrograms: programs.length,
-      cacheStatus: forceRefresh ? 'REFRESHED' : 'MISS',
-      syncedAt: syncedAt,
-    };
-  } finally {
-    if (hasLock) {
+  function setStatus(status, label) {
+    if (els.statStatusDot) {
+      els.statStatusDot.className = 'status-dot status-dot--' + status;
+    }
+    if (els.statStatusText) {
+      els.statStatusText.textContent = label;
+    }
+  }
+
+  function showFormAlert(message, variant) {
+    if (!els.formAlert) return;
+    if (!message) {
+      els.formAlert.hidden = true;
+      els.formAlert.textContent = '';
+      els.formAlert.className = 'form-alert';
+      return;
+    }
+    els.formAlert.textContent = message;
+    els.formAlert.className = 'form-alert form-alert--' + (variant || 'error');
+    els.formAlert.hidden = false;
+  }
+
+  function setFieldError(message) {
+    if (!els.fullnameError || !els.fullnameInput) return;
+    if (!message) {
+      els.fullnameError.hidden = true;
+      els.fullnameError.textContent = '';
+      els.fullnameInput.classList.remove('is-invalid');
+      return;
+    }
+    els.fullnameError.textContent = message;
+    els.fullnameError.hidden = false;
+    els.fullnameInput.classList.add('is-invalid');
+  }
+
+  function updateSubmitAvailability() {
+    if (!els.submitBtn) return;
+    const isBusy = els.submitBtn.classList.contains('is-loading');
+    const canSubmit = state.programsLoaded && state.programs.length > 0 && !isBusy;
+    els.submitBtn.disabled = !canSubmit;
+  }
+
+  /* ========================================================================
+     Fetch với timeout bao phủ cả fetch() và đọc body res.text()
+     ======================================================================== */
+  async function fetchJsonWithTimeout(url, options, timeoutMs, externalController) {
+    const controller = externalController || new AbortController();
+    let didTimeout = false;
+
+    const timerId = window.setTimeout(function () {
+      didTimeout = true;
+      controller.abort();
+    }, timeoutMs);
+
+    try {
+      const fetchOpts = Object.assign({}, options || {}, { signal: controller.signal });
+      const response = await fetch(url, fetchOpts);
+      const rawText = await response.text();
+
+      let parsed = null;
       try {
-        lock.releaseLock();
-      } catch (ignore) {}
-    }
-  }
-}
-
-function verifyProgramInRoot_(programId) {
-  const folder = DriveApp.getFolderById(programId);
-  if (folder.isTrashed()) return null;
-  const parents = folder.getParents();
-  while (parents.hasNext()) {
-    if (parents.next().getId() === GAS_CONFIG.ROOT_FOLDER_ID) {
-      return { programId: folder.getId(), name: folder.getName(), folder: folder };
-    }
-  }
-  return null;
-}
-
-function collectProgramFiles_(folder, relPath, depth, acc, ctx) {
-  if (depth > GAS_CONFIG.MAX_FOLDER_DEPTH) return;
-  if (ctx.timedOut || acc.length >= GAS_CONFIG.MAX_INDEXED_FILES) {
-    ctx.truncated = true;
-    return;
-  }
-
-  let folderId = '';
-  try {
-    folderId = folder.getId();
-  } catch (ignore) {
-    return;
-  }
-  if (ctx.visited[folderId]) return;
-  ctx.visited[folderId] = true;
-
-  if (Date.now() - ctx.startMs >= GAS_CONFIG.SCAN_TIME_BUDGET_MS) {
-    ctx.timedOut = true;
-    return;
-  }
-
-  let files;
-  let usedSearchQuery = false;
-  try {
-    files = folder.searchFiles(ALLOWED_FILES_QUERY_);
-    usedSearchQuery = true;
-  } catch (searchErr) {
-    try {
-      files = folder.getFiles();
-    } catch (readErr) {
-      return;
-    }
-  }
-
-  let iterCount = 0;
-  while (files.hasNext()) {
-    iterCount++;
-    if (iterCount % 40 === 0 && Date.now() - ctx.startMs >= GAS_CONFIG.SCAN_TIME_BUDGET_MS) {
-      ctx.timedOut = true;
-      return;
-    }
-    if (acc.length >= GAS_CONFIG.MAX_INDEXED_FILES) {
-      ctx.truncated = true;
-      return;
-    }
-
-    const file = files.next();
-    let mime;
-    if (!usedSearchQuery) {
-      if (file.isTrashed()) continue;
-      mime = file.getMimeType();
-      if (GAS_CONFIG.ALLOWED_MIMES.indexOf(mime) === -1) continue;
-    } else {
-      mime = file.getMimeType();
-    }
-
-    acc.push({
-      id: file.getId(),
-      name: file.getName(),
-      mimeType: mime,
-      subfolderPath: relPath || null,
-    });
-  }
-
-  if (depth >= GAS_CONFIG.MAX_FOLDER_DEPTH) return;
-
-  let subs;
-  let usedFolderSearch = false;
-  try {
-    subs = folder.searchFolders('trashed = false');
-    usedFolderSearch = true;
-  } catch (subSearchErr) {
-    try {
-      subs = folder.getFolders();
-    } catch (subReadErr) {
-      return;
-    }
-  }
-
-  while (subs.hasNext()) {
-    if (Date.now() - ctx.startMs >= GAS_CONFIG.SCAN_TIME_BUDGET_MS) {
-      ctx.timedOut = true;
-      return;
-    }
-    if (acc.length >= GAS_CONFIG.MAX_INDEXED_FILES) {
-      ctx.truncated = true;
-      return;
-    }
-    try {
-      const sub = subs.next();
-      if (!usedFolderSearch && sub.isTrashed()) continue;
-      const nextPath = relPath ? relPath + ' / ' + sub.getName() : sub.getName();
-      collectProgramFiles_(sub, nextPath, depth + 1, acc, ctx);
-    } catch (ignore) {}
-  }
-}
-
-function handleSearch_(programId, fullName) {
-  const cleanProgramId = String(programId || '').trim();
-  const cleanName = String(fullName || '').normalize('NFC').trim().replace(/\s+/g, ' ');
-
-  if (!cleanProgramId) {
-    return makeError(
-      'E_VALIDATION',
-      'Chưa chọn chương trình',
-      'Vui lòng chọn chương trình cần tra cứu.',
-      false
-    );
-  }
-  if (!/^[a-zA-Z0-9_-]{10,100}$/.test(cleanProgramId)) {
-    return makeError(
-      'E_PROGRAM_NOT_FOUND',
-      'Chương trình không hợp lệ',
-      'Mã chương trình đã chọn không hợp lệ.',
-      false,
-      'Vui lòng nhấn "Làm mới danh sách" để tải lại chương trình.'
-    );
-  }
-  if (
-    cleanName.length < GAS_CONFIG.MIN_NAME_LENGTH ||
-    cleanName.length > GAS_CONFIG.MAX_NAME_LENGTH ||
-    !/\p{L}/u.test(cleanName)
-  ) {
-    return makeError(
-      'E_VALIDATION',
-      'Họ và tên không hợp lệ',
-      'Họ và tên cần có chữ cái và độ dài từ ' +
-        GAS_CONFIG.MIN_NAME_LENGTH +
-        ' đến ' +
-        GAS_CONFIG.MAX_NAME_LENGTH +
-        ' ký tự.',
-      false
-    );
-  }
-
-  let verified;
-  try {
-    verified = verifyProgramInRoot_(cleanProgramId);
-  } catch (err) {
-    return makeError(
-      'E_PROGRAM_ACCESS_DENIED',
-      'Không thể truy cập dữ liệu chương trình',
-      'Hệ thống tạm thời không đọc được thư mục chương trình đã chọn.',
-      true,
-      'Vui lòng nhấn "Làm mới danh sách" và thử lại.'
-    );
-  }
-
-  if (!verified) {
-    return makeError(
-      'E_PROGRAM_NOT_FOUND',
-      'Chương trình không còn khả dụng',
-      'Chương trình đã chọn không còn tồn tại trong danh mục hiện hành.',
-      false,
-      'Vui lòng nhấn "Làm mới danh sách" để cập nhật danh mục mới nhất.'
-    );
-  }
-
-  const cache = CacheService.getScriptCache();
-  const ver = getCacheVersion_(cache);
-  const filesKey = 'files:' + ver + ':' + GAS_CONFIG.ROOT_FOLDER_ID + ':' + cleanProgramId;
-  let files = getChunkedJson_(cache, filesKey);
-  let scanIncomplete = false;
-
-  if (!Array.isArray(files)) {
-    const lock = LockService.getScriptLock();
-    let hasLock = false;
-    try {
-      hasLock = lock.tryLock(GAS_CONFIG.LOCK_TIMEOUT_MS);
-    } catch (ignore) {
-      hasLock = false;
-    }
-
-    try {
-      files = getChunkedJson_(cache, filesKey);
-      if (!Array.isArray(files)) {
-        files = [];
-        const ctx = {
-          visited: {},
-          startMs: Date.now(),
-          timedOut: false,
-          truncated: false,
-        };
-        collectProgramFiles_(verified.folder, '', 0, files, ctx);
-        scanIncomplete = ctx.timedOut;
-        if (!ctx.timedOut) {
-          putChunkedCache_(cache, filesKey, JSON.stringify(files), GAS_CONFIG.FILES_CACHE_TTL_SEC);
-        }
+        parsed = rawText ? JSON.parse(rawText) : null;
+      } catch (_) {
+        parsed = null;
       }
+
+      if (!response.ok) {
+        const errMsg =
+          (parsed && parsed.error && parsed.error.message) ||
+          'Máy chủ phản hồi mã lỗi ' + response.status + '.';
+        const httpErr = new Error(errMsg);
+        httpErr.code = 'E_HTTP';
+        httpErr.payload = parsed;
+        throw httpErr;
+      }
+
+      if (!parsed || typeof parsed !== 'object') {
+        const parseErr = new Error('Dữ liệu phản hồi từ hệ thống không đúng định dạng JSON.');
+        parseErr.code = 'E_PARSE';
+        throw parseErr;
+      }
+
+      return parsed;
+    } catch (err) {
+      if (didTimeout) {
+        const timeoutErr = new Error('Kết nối vượt quá thời gian chờ. Vui lòng thử lại.');
+        timeoutErr.code = 'E_TIMEOUT';
+        throw timeoutErr;
+      }
+      if (err && err.name === 'AbortError') {
+        const abortErr = new Error('Yêu cầu đã được hủy do có thao tác mới hơn.');
+        abortErr.code = 'E_ABORTED';
+        throw abortErr;
+      }
+      throw err;
     } finally {
-      if (hasLock) {
-        try {
-          lock.releaseLock();
-        } catch (ignore) {}
+      window.clearTimeout(timerId);
+    }
+  }
+
+  /* ========================================================================
+     Tải danh mục chương trình & Render cả Dropdown lẫn Directory
+     ======================================================================== */
+  function buildProgramsEndpoint(forceRefresh) {
+    if (API_MODE === 'gas') {
+      if (!GAS_URL) return '';
+      const sep = GAS_URL.indexOf('?') === -1 ? '?' : '&';
+      return GAS_URL + sep + 'action=programs' + (forceRefresh ? '&refresh=1' : '');
+    }
+    return API_BASE_URL + '/api/programs' + (forceRefresh ? '?refresh=1' : '');
+  }
+
+  function buildSearchEndpoint() {
+    if (API_MODE === 'gas') {
+      return GAS_URL;
+    }
+    return API_BASE_URL + '/api/search';
+  }
+
+  function renderDirectorySkeletons() {
+    if (!els.programsDirectoryGrid) return;
+    els.programsDirectoryGrid.innerHTML = '';
+    for (let i = 0; i < INITIAL_VISIBLE_PROGRAMS; i++) {
+      const skel = document.createElement('div');
+      skel.className = 'program-skeleton';
+      skel.setAttribute('aria-hidden', 'true');
+      skel.innerHTML =
+        '<div class="skeleton-line skeleton-line--sm"></div>' +
+        '<div class="skeleton-line skeleton-line--lg"></div>' +
+        '<div class="skeleton-line skeleton-line--md"></div>';
+      els.programsDirectoryGrid.appendChild(skel);
+    }
+    if (els.programsDirectoryFooter) {
+      els.programsDirectoryFooter.hidden = true;
+    }
+  }
+
+  function renderProgramsSelect() {
+    if (!els.programSelect) return;
+    const prevValue = state.selectedProgramId || els.programSelect.value;
+    els.programSelect.innerHTML = '';
+
+    if (!state.programs.length) {
+      const emptyOpt = document.createElement('option');
+      emptyOpt.value = '';
+      emptyOpt.textContent = 'Hiện chưa có chương trình nào được mở';
+      els.programSelect.appendChild(emptyOpt);
+      els.programSelect.disabled = true;
+      return;
+    }
+
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = '-- Chọn chương trình / hoạt động --';
+    els.programSelect.appendChild(placeholder);
+
+    state.programs.forEach(function (prog) {
+      const option = document.createElement('option');
+      option.value = prog.id;
+      option.textContent = prog.name;
+      els.programSelect.appendChild(option);
+    });
+
+    els.programSelect.disabled = false;
+
+    const hasPrev = state.programs.some(function (p) {
+      return p.id === prevValue;
+    });
+    if (hasPrev) {
+      els.programSelect.value = prevValue;
+      state.selectedProgramId = prevValue;
+    } else {
+      state.selectedProgramId = '';
+      els.programSelect.value = '';
+    }
+  }
+
+  function createProgramCard(program) {
+    const isSelected = state.selectedProgramId === program.id;
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'program-card' + (isSelected ? ' is-selected' : '');
+    card.dataset.programId = program.id;
+    card.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+    card.title = program.name;
+
+    const top = document.createElement('div');
+    top.className = 'program-card__top';
+
+    const icon = document.createElement('span');
+    icon.className = 'program-card__icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">' +
+      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>' +
+      '<polyline points="14 2 14 8 20 8"></polyline>' +
+      '<line x1="16" y1="13" x2="8" y2="13"></line>' +
+      '<line x1="16" y1="17" x2="8" y2="17"></line>' +
+      '</svg>';
+
+    const badge = document.createElement('span');
+    badge.className = 'program-card__badge';
+    badge.textContent = isSelected ? 'Đang chọn' : 'Đang mở';
+
+    top.appendChild(icon);
+    top.appendChild(badge);
+
+    const title = document.createElement('h3');
+    title.className = 'program-card__title';
+    title.textContent = program.name;
+
+    const footer = document.createElement('div');
+    footer.className = 'program-card__footer';
+
+    const ctaText = document.createElement('span');
+    ctaText.textContent = isSelected ? 'Đã chọn — Nhập tên để tra cứu' : 'Chọn để tra cứu';
+
+    const arrow = document.createElement('span');
+    arrow.className = 'program-card__arrow';
+    arrow.setAttribute('aria-hidden', 'true');
+    arrow.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">' +
+      '<line x1="5" y1="12" x2="19" y2="12"></line>' +
+      '<polyline points="12 5 19 12 12 19"></polyline>' +
+      '</svg>';
+
+    footer.appendChild(ctaText);
+    footer.appendChild(arrow);
+
+    card.appendChild(top);
+    card.appendChild(title);
+    card.appendChild(footer);
+
+    card.addEventListener('click', function () {
+      selectProgramAndScroll(program);
+    });
+
+    return card;
+  }
+
+  function renderProgramsDirectory() {
+    if (!els.programsDirectoryGrid) return;
+    els.programsDirectoryGrid.innerHTML = '';
+
+    if (state.programsError) {
+      if (els.programsDirectoryCount) {
+        els.programsDirectoryCount.textContent = 'Không thể tải danh mục chương trình';
+      }
+      const errBox = document.createElement('div');
+      errBox.className = 'directory-state-box';
+
+      const h3 = document.createElement('h3');
+      h3.textContent = 'Tạm thời chưa kết nối được kho chương trình';
+
+      const p = document.createElement('p');
+      p.textContent = state.programsError;
+
+      const retryBtn = document.createElement('button');
+      retryBtn.type = 'button';
+      retryBtn.className = 'btn-outline-md';
+      retryBtn.textContent = 'Thử tải lại danh mục';
+      retryBtn.addEventListener('click', function () {
+        loadPrograms(true);
+      });
+
+      errBox.appendChild(h3);
+      errBox.appendChild(p);
+      errBox.appendChild(retryBtn);
+      els.programsDirectoryGrid.appendChild(errBox);
+
+      if (els.programsDirectoryFooter) els.programsDirectoryFooter.hidden = true;
+      return;
+    }
+
+    if (!state.programsLoaded) {
+      renderDirectorySkeletons();
+      return;
+    }
+
+    const normQuery = normalizeText(state.filterQuery);
+    const filtered = normQuery
+      ? state.programs.filter(function (prog) {
+          return normalizeText(prog.name).indexOf(normQuery) !== -1;
+        })
+      : state.programs;
+
+    if (!filtered.length) {
+      if (els.programsDirectoryCount) {
+        els.programsDirectoryCount.textContent = normQuery
+          ? 'Không tìm thấy chương trình phù hợp'
+          : 'Chưa có chương trình nào đang mở';
+      }
+
+      const emptyBox = document.createElement('div');
+      emptyBox.className = 'directory-state-box';
+
+      const h3 = document.createElement('h3');
+      h3.textContent = normQuery
+        ? 'Không tìm thấy chương trình khớp từ khóa "' + state.filterQuery.trim() + '"'
+        : 'Hiện chưa có chương trình nào trong danh mục';
+
+      const p = document.createElement('p');
+      p.textContent = normQuery
+        ? 'Thử nhập từ khóa ngắn gọn hơn hoặc xóa bộ lọc để xem toàn bộ danh mục.'
+        : 'Vui lòng nhấn làm mới sau ít phút khi Ban Tuyên giáo cập nhật thư mục mới.';
+
+      const actionBtn = document.createElement('button');
+      actionBtn.type = 'button';
+      actionBtn.className = 'btn-outline-md';
+      if (normQuery) {
+        actionBtn.textContent = 'Xóa từ khóa tìm kiếm';
+        actionBtn.addEventListener('click', function () {
+          state.filterQuery = '';
+          if (els.programFilterInput) els.programFilterInput.value = '';
+          if (els.programFilterClear) els.programFilterClear.hidden = true;
+          renderProgramsDirectory();
+        });
+      } else {
+        actionBtn.textContent = 'Làm mới danh mục';
+        actionBtn.addEventListener('click', function () {
+          loadPrograms(true);
+        });
+      }
+
+      emptyBox.appendChild(h3);
+      emptyBox.appendChild(p);
+      emptyBox.appendChild(actionBtn);
+      els.programsDirectoryGrid.appendChild(emptyBox);
+
+      if (els.programsDirectoryFooter) els.programsDirectoryFooter.hidden = true;
+      return;
+    }
+
+    const shouldTruncate = !normQuery && !state.showAllPrograms && filtered.length > INITIAL_VISIBLE_PROGRAMS;
+    const visibleItems = shouldTruncate ? filtered.slice(0, INITIAL_VISIBLE_PROGRAMS) : filtered;
+
+    const fragment = document.createDocumentFragment();
+    visibleItems.forEach(function (prog) {
+      fragment.appendChild(createProgramCard(prog));
+    });
+    els.programsDirectoryGrid.appendChild(fragment);
+
+    if (els.programsDirectoryCount) {
+      if (normQuery) {
+        els.programsDirectoryCount.textContent =
+          'Tìm thấy ' + filtered.length + ' / ' + state.programs.length + ' chương trình';
+      } else {
+        els.programsDirectoryCount.textContent =
+          'Hiển thị ' + visibleItems.length + ' / ' + state.programs.length + ' chương trình đang mở';
+      }
+    }
+
+    if (els.programsDirectoryFooter && els.programsToggleMore) {
+      if (!normQuery && filtered.length > INITIAL_VISIBLE_PROGRAMS) {
+        els.programsDirectoryFooter.hidden = false;
+        els.programsToggleMore.textContent = state.showAllPrograms
+          ? 'Thu gọn danh mục'
+          : 'Xem tất cả ' + filtered.length + ' chương trình';
+      } else {
+        els.programsDirectoryFooter.hidden = true;
       }
     }
   }
 
-  const decision = matchCertificatesGas_(cleanName, files);
-  if (scanIncomplete && decision.outcome === 'empty') {
-    return makeError(
-      'E_TIMEOUT',
-      'Dữ liệu đang được đồng bộ',
-      'Thư mục chương trình có dung lượng lớn nên quá trình đọc dữ liệu chưa hoàn tất. Vui lòng nhấn Thử lại sau vài giây.',
-      true
-    );
+  function selectProgramAndScroll(program) {
+    if (!program || !els.programSelect) return;
+    state.selectedProgramId = program.id;
+    els.programSelect.value = program.id;
+    showFormAlert('');
+    renderProgramsDirectory();
+
+    if (els.lookupCard) {
+      els.lookupCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      els.lookupCard.classList.add('is-highlighted');
+      if (state.highlightTimer) window.clearTimeout(state.highlightTimer);
+      state.highlightTimer = window.setTimeout(function () {
+        els.lookupCard.classList.remove('is-highlighted');
+      }, 1500);
+    }
+
+    window.setTimeout(function () {
+      if (els.fullnameInput) {
+        els.fullnameInput.focus({ preventScroll: true });
+      }
+    }, 420);
+
+    showToast('Đã chọn: ' + program.name);
   }
 
-  return {
-    status: decision.outcome,
-    errorCode: decision.errorCode,
-    program: { programId: verified.programId, name: verified.name },
-    matches: decision.matches,
-    totalMatches: decision.totalMatches,
-    truncated: decision.truncated,
-    maxResults: GAS_CONFIG.MAX_RESULTS,
-    needsOrganizerVerification: decision.needsOrganizerVerification,
-    nearExactNotice: decision.nearExactNotice,
-    isFuzzyOnly: Boolean(decision.isFuzzyOnly),
-  };
-}
+  function setRefreshSpinning(isSpinning) {
+    if (els.programRefreshBtn) {
+      els.programRefreshBtn.classList.toggle('is-spinning', isSpinning);
+      els.programRefreshBtn.disabled = isSpinning;
+    }
+    if (els.programsDirectoryRefresh) {
+      els.programsDirectoryRefresh.classList.toggle('is-spinning', isSpinning);
+      els.programsDirectoryRefresh.disabled = isSpinning;
+    }
+  }
 
-// ============================================================================
-// NORMALIZATION & 5-TIER MATCHING PIPELINE
-// ============================================================================
+  function applyProgramFromUrlParam() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const target = (params.get('program') || params.get('programId') || '').trim();
+      if (!target || !state.programs.length) return;
 
-function stripDiacriticsGas_(str) {
-  return String(str || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'd')
-    .replace(/Đ/g, 'D')
-    .normalize('NFC');
-}
+      const normTarget = normalizeText(target);
+      const matched = state.programs.find(function (p) {
+        return p.id === target || normalizeText(p.name) === normTarget;
+      });
+      if (matched) {
+        state.selectedProgramId = matched.id;
+        if (els.programSelect) els.programSelect.value = matched.id;
+      }
+    } catch (_) {
+      // Bỏ qua nếu URL không hợp lệ
+    }
+  }
 
-function detectFormatGas_(mimeType, filename) {
-  if (mimeType === 'application/pdf') return 'PDF';
-  if (mimeType === 'image/png') return 'PNG';
-  if (mimeType === 'image/jpeg') return 'JPG';
-  if (/\.pdf$/i.test(filename)) return 'PDF';
-  if (/\.png$/i.test(filename)) return 'PNG';
-  return 'JPG';
-}
+  async function loadPrograms(forceRefresh) {
+    if (state.activeProgramsController) {
+      state.activeProgramsController.abort();
+    }
 
-function normalizeGas_(raw, isFilename) {
-  let s = String(raw || '').normalize('NFC').trim();
-  if (isFilename) s = s.replace(/\.(pdf|png|jpe?g)$/i, '');
-  let accented = s.toLowerCase().replace(/[_–—]+/g, ' ').replace(/\s+/g, ' ').trim();
-  let accentless = stripDiacriticsGas_(accented);
+    const controller = new AbortController();
+    state.activeProgramsController = controller;
+    state.programsError = null;
 
-  if (isFilename) {
-    const suffixes = [
-      /\s*\(\s*\d{2,6}\s*\)\s*$/,
-      /(?:\s*[-_]\s*|\s+)(?:sv|mssv|msv|id|stt|no|so)?\d{2,10}[a-z]?\s*$/i,
-    ];
-    suffixes.forEach(function (re) {
-      const m = accentless.match(re);
-      if (!m) return;
-      const nextNoAcc = accentless.slice(0, m.index).trim();
-      if (/[a-z]/i.test(nextNoAcc)) {
-        let kept = '';
-        let idx = 0;
-        while (idx < accented.length && kept.trim().length < nextNoAcc.length) {
-          kept += stripDiacriticsGas_(accented[idx]);
-          idx++;
+    const endpoint = buildProgramsEndpoint(Boolean(forceRefresh));
+    if (!endpoint) {
+      state.programsLoaded = false;
+      state.programsError = 'Chưa cấu hình địa chỉ máy chủ tra cứu (config.js).';
+      setStatus('error', 'Thiếu cấu hình');
+      if (els.programHint) els.programHint.textContent = state.programsError;
+      renderProgramsDirectory();
+      updateSubmitAvailability();
+      return;
+    }
+
+    setRefreshSpinning(true);
+    setStatus('loading', 'Đang đồng bộ...');
+    if (!state.programsLoaded) {
+      renderDirectorySkeletons();
+    }
+
+    try {
+      const data = await fetchJsonWithTimeout(endpoint, { method: 'GET' }, REQUEST_TIMEOUT_MS, controller);
+      if (state.activeProgramsController !== controller) return;
+
+      if (data.status === 'error') {
+        const errMessage = (data.error && data.error.message) || 'Không thể tải danh sách chương trình.';
+        throw new Error(errMessage);
+      }
+
+      const rawList = Array.isArray(data.programs) ? data.programs : [];
+      state.programs = rawList
+        .filter(function (item) {
+          return item && item.id && item.name;
+        })
+        .map(function (item) {
+          return {
+            id: String(item.id),
+            name: String(item.name).trim(),
+          };
+        });
+
+      state.programsLoaded = true;
+      state.programsError = null;
+
+      applyProgramFromUrlParam();
+      renderProgramsSelect();
+      renderProgramsDirectory();
+
+      if (els.statPrograms) {
+        els.statPrograms.textContent = String(state.programs.length);
+      }
+      setStatus('ready', 'Sẵn sàng tra cứu');
+
+      if (els.programHint) {
+        els.programHint.textContent = state.programs.length
+          ? 'Đã sẵn sàng ' + state.programs.length + ' chương trình. Chọn một chương trình để bắt đầu.'
+          : 'Hiện chưa có chương trình nào trong kho lưu trữ.';
+      }
+
+      if (forceRefresh) {
+        showToast('Đã cập nhật danh mục chương trình mới nhất.');
+      }
+    } catch (err) {
+      if (state.activeProgramsController !== controller || (err && err.code === 'E_ABORTED')) {
+        return;
+      }
+      state.programsError = (err && err.message) || 'Không thể kết nối máy chủ tra cứu.';
+      if (!state.programsLoaded) {
+        if (els.programSelect) {
+          els.programSelect.innerHTML = '<option value="">Không tải được danh sách chương trình</option>';
+          els.programSelect.disabled = true;
         }
-        accented = accented.slice(0, idx).replace(/[-_\s]+$/, '').trim();
-        accentless = nextNoAcc;
+        if (els.statPrograms) els.statPrograms.textContent = '--';
+      }
+      setStatus('error', 'Gián đoạn kết nối');
+      if (els.programHint) els.programHint.textContent = state.programsError;
+      renderProgramsDirectory();
+      showToast(state.programsError, 'error');
+    } finally {
+      if (state.activeProgramsController === controller) {
+        state.activeProgramsController = null;
+        setRefreshSpinning(false);
+        updateSubmitAvailability();
+      }
+    }
+  }
+
+  /* ========================================================================
+     Quản lý Modal (chống kẹt scroll-lock body.modal-open)
+     ======================================================================== */
+  function clearModalTimer(modalEl) {
+    const existingTimer = state.modalCloseTimers.get(modalEl);
+    if (existingTimer) {
+      window.clearTimeout(existingTimer);
+      state.modalCloseTimers.delete(modalEl);
+    }
+  }
+
+  function forceHideModalImmediate(modalEl) {
+    if (!modalEl) return;
+    clearModalTimer(modalEl);
+    modalEl.classList.remove('is-open');
+    modalEl.hidden = true;
+    document.body.classList.remove('modal-open');
+  }
+
+  function openModal(modalEl) {
+    if (!modalEl) return;
+    clearModalTimer(modalEl);
+    state.lastFocusedElement = document.activeElement;
+    modalEl.hidden = false;
+    document.body.classList.add('modal-open');
+
+    window.requestAnimationFrame(function () {
+      modalEl.classList.add('is-open');
+      if (els.resultModalClose) {
+        els.resultModalClose.focus();
+      }
+    });
+  }
+
+  function closeModalElement(modalEl, overrideCallback) {
+    if (!modalEl || modalEl.hidden) {
+      if (typeof overrideCallback === 'function') overrideCallback();
+      return;
+    }
+
+    if (state.modalCloseTimers.has(modalEl)) {
+      return;
+    }
+
+    modalEl.classList.remove('is-open');
+    const timerId = window.setTimeout(function () {
+      state.modalCloseTimers.delete(modalEl);
+      modalEl.hidden = true;
+      document.body.classList.remove('modal-open');
+
+      if (typeof overrideCallback === 'function') {
+        overrideCallback();
+      } else if (state.lastFocusedElement && typeof state.lastFocusedElement.focus === 'function') {
+        state.lastFocusedElement.focus();
+      }
+    }, 190);
+
+    state.modalCloseTimers.set(modalEl, timerId);
+  }
+
+  /* ========================================================================
+     Render Kết quả tra cứu trong Modal
+     ======================================================================== */
+  function setModalHeader(badgeText, badgeVariant, titleText) {
+    if (els.resultModalBadge) {
+      els.resultModalBadge.textContent = badgeText;
+      els.resultModalBadge.className = 'modal-badge' + (badgeVariant ? ' modal-badge--' + badgeVariant : '');
+    }
+    if (els.resultModalTitle) {
+      els.resultModalTitle.textContent = titleText;
+    }
+  }
+
+  function buildMatchCard(match) {
+    const item = document.createElement('article');
+    item.className = 'result-item';
+
+    const nameEl = document.createElement('h3');
+    nameEl.className = 'result-item__name';
+    nameEl.textContent = match.fileName || match.name || 'Giấy chứng nhận điện tử';
+
+    const meta = document.createElement('div');
+    meta.className = 'result-item__meta';
+
+    const mime = String(match.mimeType || '').toLowerCase();
+    const formatLabel = mime.indexOf('pdf') !== -1 ? 'PDF bản gốc' : 'Ảnh bản gốc';
+    const formatPill = document.createElement('span');
+    formatPill.className = 'result-pill';
+    formatPill.textContent = formatLabel;
+    meta.appendChild(formatPill);
+
+    if (typeof match.score === 'number' && match.score < 1) {
+      const scorePill = document.createElement('span');
+      scorePill.className = 'result-pill';
+      scorePill.textContent = 'Độ khớp ~' + Math.round(match.score * 100) + '%';
+      meta.appendChild(scorePill);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'result-item__actions';
+
+    if (match.viewUrl) {
+      const viewLink = document.createElement('a');
+      viewLink.href = match.viewUrl;
+      viewLink.target = '_blank';
+      viewLink.rel = 'noopener noreferrer';
+      viewLink.className = 'btn-result-secondary';
+      viewLink.textContent = 'Xem bản gốc';
+      actions.appendChild(viewLink);
+    }
+
+    if (match.downloadUrl) {
+      const downloadLink = document.createElement('a');
+      downloadLink.href = match.downloadUrl;
+      downloadLink.target = '_blank';
+      downloadLink.rel = 'noopener noreferrer';
+      downloadLink.className = 'btn-result-primary';
+      downloadLink.textContent = 'Tải xuống ngay';
+      actions.appendChild(downloadLink);
+    }
+
+    item.appendChild(nameEl);
+    item.appendChild(meta);
+    item.appendChild(actions);
+    return item;
+  }
+
+  function renderModalFooter(primaryAction) {
+    if (!els.resultModalFooter) return;
+    els.resultModalFooter.innerHTML = '';
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'btn-result-secondary';
+    closeBtn.textContent = 'Đóng';
+    closeBtn.addEventListener('click', function () {
+      closeModalElement(els.resultModal);
+    });
+    els.resultModalFooter.appendChild(closeBtn);
+
+    if (primaryAction) {
+      const actBtn = document.createElement('button');
+      actBtn.type = 'button';
+      actBtn.className = 'btn-result-primary';
+      actBtn.textContent = primaryAction.label;
+      actBtn.addEventListener('click', function () {
+        closeModalElement(els.resultModal, primaryAction.onClick);
+      });
+      els.resultModalFooter.appendChild(actBtn);
+    }
+  }
+
+  function renderSuccess(data, programName, queriedName) {
+    const matches = Array.isArray(data.matches) ? data.matches : [];
+    if (!matches.length) {
+      renderNotFound(data, programName, queriedName);
+      return;
+    }
+
+    setModalHeader('TÌM THẤY GIẤY CHỨNG NHẬN', 'success', 'Bản gốc sẵn sàng tải xuống');
+    els.resultModalBody.innerHTML = '';
+
+    const summary = document.createElement('div');
+    summary.className = 'result-summary';
+    summary.textContent = 'Chương trình: ' + programName + ' • Từ khóa: ' + queriedName;
+    els.resultModalBody.appendChild(summary);
+
+    const list = document.createElement('div');
+    list.className = 'result-list';
+    list.appendChild(buildMatchCard(matches[0]));
+    els.resultModalBody.appendChild(list);
+
+    renderModalFooter({
+      label: 'Tra cứu tên khác',
+      onClick: function () {
+        if (els.fullnameInput) {
+          els.fullnameInput.focus();
+          els.fullnameInput.select();
+        }
+      },
+    });
+    openModal(els.resultModal);
+  }
+
+  function renderMulti(data, programName, queriedName) {
+    const matches = Array.isArray(data.matches) ? data.matches : [];
+    if (!matches.length) {
+      renderNotFound(data, programName, queriedName);
+      return;
+    }
+
+    setModalHeader(
+      'CÓ ' + matches.length + ' KẾT QUẢ PHÙ HỢP',
+      'success',
+      'Vui lòng đối chiếu đúng bản của bạn'
+    );
+    els.resultModalBody.innerHTML = '';
+
+    const summary = document.createElement('div');
+    summary.className = 'result-summary';
+    summary.textContent =
+      'Chương trình: ' + programName + ' • Tìm thấy ' + matches.length + ' tệp khớp với "' + queriedName + '".';
+    els.resultModalBody.appendChild(summary);
+
+    const list = document.createElement('div');
+    list.className = 'result-list';
+    matches.forEach(function (match) {
+      list.appendChild(buildMatchCard(match));
+    });
+    els.resultModalBody.appendChild(list);
+
+    renderModalFooter({
+      label: 'Tra cứu lại',
+      onClick: function () {
+        if (els.fullnameInput) {
+          els.fullnameInput.focus();
+          els.fullnameInput.select();
+        }
+      },
+    });
+    openModal(els.resultModal);
+  }
+
+  function renderNotFound(data, programName, queriedName) {
+    setModalHeader('CHƯA TÌM THẤY KẾT QUẢ', 'warning', 'Không tìm thấy giấy chứng nhận phù hợp');
+    els.resultModalBody.innerHTML = '';
+
+    const msg = document.createElement('p');
+    msg.className = 'modal-message';
+    msg.textContent =
+      (data && data.message) ||
+      'Không tìm thấy giấy chứng nhận cho "' + queriedName + '" trong chương trình "' + programName + '".';
+
+    const hint = document.createElement('p');
+    hint.className = 'modal-hint';
+    hint.textContent =
+      'Gợi ý: Kiểm tra lại chính tả họ và tên, thử nhập đầy đủ họ đệm hoặc đối chiếu lại đúng tên chương trình bạn đã tham gia. Nếu cần hỗ trợ, vui lòng liên hệ Ban Tuyên giáo – Truyền thông.';
+
+    els.resultModalBody.appendChild(msg);
+    els.resultModalBody.appendChild(hint);
+
+    renderModalFooter({
+      label: 'Nhập lại họ tên',
+      onClick: function () {
+        if (els.fullnameInput) {
+          els.fullnameInput.focus();
+          els.fullnameInput.select();
+        }
+      },
+    });
+    openModal(els.resultModal);
+  }
+
+  function renderErrorModal(errObj) {
+    const title = (errObj && errObj.title) || 'Không thể hoàn tất tra cứu';
+    const message =
+      (errObj && errObj.message) || 'Hệ thống tạm thời gián đoạn. Vui lòng thử lại sau ít giây.';
+    const actionHint = (errObj && errObj.actionHint) || '';
+
+    setModalHeader('THÔNG BÁO HỆ THỐNG', 'error', title);
+    els.resultModalBody.innerHTML = '';
+
+    const msg = document.createElement('p');
+    msg.className = 'modal-message';
+    msg.textContent = message;
+    els.resultModalBody.appendChild(msg);
+
+    if (actionHint) {
+      const hint = document.createElement('p');
+      hint.className = 'modal-hint';
+      hint.textContent = actionHint;
+      els.resultModalBody.appendChild(hint);
+    }
+
+    renderModalFooter(
+      errObj && errObj.retryable
+        ? {
+            label: 'Thử lại ngay',
+            onClick: function () {
+              performSearch();
+            },
+          }
+        : null
+    );
+    openModal(els.resultModal);
+  }
+
+  /* ========================================================================
+     Thực hiện tra cứu
+     ======================================================================== */
+  function setSearchLoading(isLoading) {
+    if (!els.submitBtn) return;
+    els.submitBtn.classList.toggle('is-loading', isLoading);
+    if (els.submitLabel) {
+      els.submitLabel.textContent = isLoading ? 'Đang đối chiếu dữ liệu...' : 'Tra cứu giấy chứng nhận';
+    }
+    updateSubmitAvailability();
+  }
+
+  async function performSearch() {
+    showFormAlert('');
+    setFieldError('');
+
+    if (!state.programsLoaded) {
+      showFormAlert('Danh sách chương trình đang được tải. Vui lòng chờ trong giây lát.', 'warning');
+      return;
+    }
+
+    const endpoint = buildSearchEndpoint();
+    if (!endpoint) {
+      showFormAlert('Chưa cấu hình địa chỉ máy chủ tra cứu (config.js).', 'error');
+      return;
+    }
+
+    const programId = els.programSelect ? els.programSelect.value.trim() : '';
+    const fullName = els.fullnameInput ? els.fullnameInput.value.trim() : '';
+
+    if (!programId) {
+      showFormAlert('Vui lòng chọn chương trình / hoạt động trước khi tra cứu.', 'warning');
+      if (els.programSelect) els.programSelect.focus();
+      return;
+    }
+
+    if (fullName.length < 2) {
+      setFieldError('Vui lòng nhập ít nhất 2 ký tự họ và tên.');
+      if (els.fullnameInput) els.fullnameInput.focus();
+      return;
+    }
+
+    if (fullName.length > 100) {
+      setFieldError('Họ và tên không được vượt quá 100 ký tự.');
+      if (els.fullnameInput) els.fullnameInput.focus();
+      return;
+    }
+
+    if (!hasLetters(fullName)) {
+      setFieldError('Họ và tên phải chứa ít nhất một chữ cái hợp lệ.');
+      if (els.fullnameInput) els.fullnameInput.focus();
+      return;
+    }
+
+    if (state.activeSearchController) {
+      state.activeSearchController.abort();
+    }
+
+    const controller = new AbortController();
+    state.activeSearchController = controller;
+    setSearchLoading(true);
+    forceHideModalImmediate(els.resultModal);
+
+    const selectedProgram = state.programs.find(function (p) {
+      return p.id === programId;
+    });
+    const programName = selectedProgram ? selectedProgram.name : 'Chương trình đã chọn';
+
+    try {
+      const payload = {
+        programId: programId,
+        fullName: fullName,
+        sessionId: state.sessionId,
+      };
+
+      const fetchOptions = {
+        method: 'POST',
+        headers: {
+          'Content-Type': API_MODE === 'gas' ? 'text/plain;charset=utf-8' : 'application/json',
+        },
+        body: JSON.stringify(payload),
+      };
+
+      const data = await fetchJsonWithTimeout(endpoint, fetchOptions, REQUEST_TIMEOUT_MS, controller);
+      if (state.activeSearchController !== controller) return;
+
+      if (data.status === 'error') {
+        renderErrorModal(data.error || { message: 'Không thể xử lý yêu cầu tra cứu.' });
+        return;
+      }
+
+      if (data.status === 'not_found') {
+        renderNotFound(data, data.programName || programName, fullName);
+        return;
+      }
+
+      const matches = Array.isArray(data.matches) ? data.matches : [];
+      if (!matches.length) {
+        renderNotFound(data, data.programName || programName, fullName);
+        return;
+      }
+
+      if (matches.length === 1) {
+        renderSuccess(data, data.programName || programName, fullName);
+      } else {
+        renderMulti(data, data.programName || programName, fullName);
+      }
+    } catch (err) {
+      if (state.activeSearchController !== controller || (err && err.code === 'E_ABORTED')) {
+        return;
+      }
+      renderErrorModal({
+        title: err && err.code === 'E_TIMEOUT' ? 'Hết thời gian chờ phản hồi' : 'Lỗi kết nối máy chủ',
+        message: (err && err.message) || 'Không thể kết nối đến hệ thống tra cứu.',
+        actionHint: 'Vui lòng kiểm tra đường truyền mạng và nhấn Thử lại.',
+        retryable: true,
+      });
+    } finally {
+      if (state.activeSearchController === controller) {
+        state.activeSearchController = null;
+        setSearchLoading(false);
+      }
+    }
+  }
+
+  /* ========================================================================
+     Điều hướng Mobile, Scroll-spy & Hiệu ứng xuất hiện
+     ======================================================================== */
+  function setMobileNav(open) {
+    if (!els.navMenu || !els.navToggle || !els.navBackdrop) return;
+    els.navMenu.classList.toggle('is-open', open);
+    els.navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    els.navToggle.setAttribute('aria-label', open ? 'Đóng menu điều hướng' : 'Mở menu điều hướng');
+    els.navBackdrop.hidden = !open;
+    document.body.classList.toggle('nav-open', open);
+  }
+
+  function initScrollAndReveal() {
+    const revealEls = Array.from(document.querySelectorAll('.reveal'));
+    if ('IntersectionObserver' in window) {
+      const revealObserver = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.01 }
+      );
+      revealEls.forEach(function (el) {
+        revealObserver.observe(el);
+      });
+    } else {
+      revealEls.forEach(function (el) {
+        el.classList.add('is-visible');
+      });
+    }
+
+    const sections = ['lookup', 'programs', 'guide', 'faq', 'contact']
+      .map(function (id) {
+        return document.getElementById(id);
+      })
+      .filter(Boolean);
+
+    function handleScroll() {
+      const scrollY = window.scrollY || window.pageYOffset;
+      if (els.header) {
+        els.header.classList.toggle('is-scrolled', scrollY > 12);
+      }
+      if (els.backToTop) {
+        els.backToTop.hidden = scrollY < 420;
+      }
+
+      const marker = scrollY + 140;
+      let currentId = 'lookup';
+      for (let i = 0; i < sections.length; i++) {
+        if (sections[i].offsetTop <= marker) {
+          currentId = sections[i].id;
+        }
+      }
+      els.navLinks.forEach(function (link) {
+        const hrefId = (link.getAttribute('href') || '').replace(/^#/, '');
+        link.classList.toggle('is-active', hrefId === currentId);
+      });
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+  }
+
+  /* ========================================================================
+     Gắn sự kiện & Khởi tạo
+     ======================================================================== */
+  function bindEvents() {
+    if (els.navToggle) {
+      els.navToggle.addEventListener('click', function () {
+        const isOpen = els.navMenu && els.navMenu.classList.contains('is-open');
+        setMobileNav(!isOpen);
+      });
+    }
+
+    if (els.navBackdrop) {
+      els.navBackdrop.addEventListener('click', function () {
+        setMobileNav(false);
+      });
+    }
+
+    els.navLinks.forEach(function (link) {
+      link.addEventListener('click', function () {
+        setMobileNav(false);
+      });
+    });
+
+    const navCta = document.querySelector('.btn-nav-cta');
+    if (navCta) {
+      navCta.addEventListener('click', function () {
+        setMobileNav(false);
+      });
+    }
+
+    if (els.lookupForm) {
+      els.lookupForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        performSearch();
+      });
+    }
+
+    if (els.programSelect) {
+      els.programSelect.addEventListener('change', function () {
+        state.selectedProgramId = els.programSelect.value;
+        showFormAlert('');
+        renderProgramsDirectory();
+      });
+    }
+
+    if (els.fullnameInput) {
+      els.fullnameInput.addEventListener('input', function () {
+        setFieldError('');
+        showFormAlert('');
+        if (els.fullnameClearBtn) {
+          els.fullnameClearBtn.hidden = !els.fullnameInput.value.length;
+        }
+      });
+    }
+
+    if (els.fullnameClearBtn && els.fullnameInput) {
+      els.fullnameClearBtn.addEventListener('click', function () {
+        els.fullnameInput.value = '';
+        els.fullnameClearBtn.hidden = true;
+        setFieldError('');
+        els.fullnameInput.focus();
+      });
+    }
+
+    if (els.programRefreshBtn) {
+      els.programRefreshBtn.addEventListener('click', function () {
+        loadPrograms(true);
+      });
+    }
+
+    if (els.programsDirectoryRefresh) {
+      els.programsDirectoryRefresh.addEventListener('click', function () {
+        loadPrograms(true);
+      });
+    }
+
+    if (els.programFilterInput) {
+      els.programFilterInput.addEventListener('input', function () {
+        state.filterQuery = els.programFilterInput.value;
+        if (els.programFilterClear) {
+          els.programFilterClear.hidden = !state.filterQuery.length;
+        }
+        renderProgramsDirectory();
+      });
+    }
+
+    if (els.programFilterClear && els.programFilterInput) {
+      els.programFilterClear.addEventListener('click', function () {
+        state.filterQuery = '';
+        els.programFilterInput.value = '';
+        els.programFilterClear.hidden = true;
+        renderProgramsDirectory();
+        els.programFilterInput.focus();
+      });
+    }
+
+    if (els.programsToggleMore) {
+      els.programsToggleMore.addEventListener('click', function () {
+        state.showAllPrograms = !state.showAllPrograms;
+        renderProgramsDirectory();
+      });
+    }
+
+    if (els.resultModalClose) {
+      els.resultModalClose.addEventListener('click', function () {
+        closeModalElement(els.resultModal);
+      });
+    }
+
+    if (els.resultModalBackdrop) {
+      els.resultModalBackdrop.addEventListener('click', function () {
+        closeModalElement(els.resultModal);
+      });
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      if (els.resultModal && !els.resultModal.hidden) {
+        closeModalElement(els.resultModal);
+        return;
+      }
+      if (els.navMenu && els.navMenu.classList.contains('is-open')) {
+        setMobileNav(false);
       }
     });
 
-    const prefixRe =
-      /^(?:(?:giay\s+chung\s+nhan|chung\s+nhan|gcn|certificate(?:\s+of\s+(?:participation|completion|achievement))?)\s*(?:[-_:–—|.,]+\s*|\s+)?|(?:stt\s*)?\d{1,5}\s*(?:[-_:–—|.,)]+\s*|\s+))/i;
+    document.querySelectorAll('[data-copy]').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        const value = btn.getAttribute('data-copy') || '';
+        if (!value) return;
+        const ok = await copyText(value);
+        showToast(ok ? 'Đã sao chép: ' + value : 'Không thể sao chép tự động.', ok ? 'success' : 'error');
+      });
+    });
 
-    for (let i = 0; i < 3; i++) {
-      const m = accentless.match(prefixRe);
-      if (m && m[0].length > 0 && m[0].length < accentless.length) {
-        const remainder = accentless.slice(m[0].length).trim();
-        if (!/[a-z]/i.test(remainder)) break;
-
-        accentless = remainder;
-        const targetPrefixLen = m[0].trim().length;
-        let acc = '';
-        let idx = 0;
-        while (idx < accented.length && acc.trim().length < targetPrefixLen) {
-          acc += stripDiacriticsGas_(accented[idx]);
-          idx++;
-        }
-        accented = accented.slice(idx).replace(/^[-_:–—|.,)\s]+/, '').trim();
-      } else {
-        break;
-      }
-    }
-  }
-
-  const accClean = accented.replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
-  const noAccClean = accentless.replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
-  return {
-    accented: accClean,
-    accentless: noAccClean,
-    tokens: noAccClean ? noAccClean.split(' ') : [],
-  };
-}
-
-function levSimGas_(a, b) {
-  if (a === b) return 1;
-  const maxLen = Math.max(a.length, b.length);
-  if (!maxLen) return 1;
-  const minLen = Math.min(a.length, b.length);
-  if (minLen / maxLen < GAS_CONFIG.FUZZY_THRESHOLD) return 0;
-
-  const prev = Array.from({ length: b.length + 1 }, function (_, j) {
-    return j;
-  });
-  const curr = new Array(b.length + 1);
-  for (let i = 1; i <= a.length; i++) {
-    curr[0] = i;
-    for (let j = 1; j <= b.length; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
-    }
-    for (let j = 0; j <= b.length; j++) prev[j] = curr[j];
-  }
-  return 1 - prev[b.length] / maxLen;
-}
-
-function matchCertificatesGas_(rawQuery, files) {
-  const qn = normalizeGas_(rawQuery, false);
-  const scored = [];
-  const escaped = qn.accentless.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const wordBoundaryRe = qn.tokens.length >= 2 ? new RegExp('(?:^|\\s)' + escaped + '(?:$|\\s)') : null;
-
-  for (let i = 0; i < files.length; i++) {
-    const f = files[i];
-    const fn = normalizeGas_(f.name, true);
-    let m = null;
-
-    if (qn.accented && qn.accented === fn.accented) {
-      m = { level: 1, score: 100 };
-    } else if (qn.accentless && qn.accentless === fn.accentless) {
-      m = { level: 2, score: 95 };
-    } else if (qn.tokens.length >= 2) {
-      if (wordBoundaryRe && wordBoundaryRe.test(fn.accentless)) {
-        m = { level: 3, score: 85 };
-      } else if (Math.abs(qn.tokens.length - fn.tokens.length) <= 1) {
-        const sim = levSimGas_(qn.accentless, fn.accentless);
-        if (sim >= GAS_CONFIG.FUZZY_THRESHOLD) {
-          m = { level: 4, score: Math.round(sim * 100) };
-        }
-      }
+    if (els.inappBanner && isInAppBrowser()) {
+      els.inappBanner.hidden = false;
     }
 
-    if (m) scored.push({ file: f, level: m.level, score: m.score });
+    if (els.inappCopyBtn) {
+      els.inappCopyBtn.addEventListener('click', async function () {
+        const ok = await copyText(window.location.href);
+        showToast(
+          ok ? 'Đã sao chép liên kết trang. Hãy dán vào Chrome hoặc Safari.' : 'Không thể sao chép liên kết.',
+          ok ? 'success' : 'error'
+        );
+      });
+    }
+
+    if (els.inappDismissBtn && els.inappBanner) {
+      els.inappDismissBtn.addEventListener('click', function () {
+        els.inappBanner.hidden = true;
+      });
+    }
+
+    if (els.backToTop) {
+      els.backToTop.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    window.addEventListener('beforeunload', function () {
+      if (state.activeProgramsController) state.activeProgramsController.abort();
+      if (state.activeSearchController) state.activeSearchController.abort();
+      if (state.highlightTimer) window.clearTimeout(state.highlightTimer);
+      clearModalTimer(els.resultModal);
+    });
   }
 
-  if (!scored.length) {
-    return {
-      outcome: 'empty',
-      errorCode: 'E_FILE_NOT_FOUND',
-      matches: [],
-      totalMatches: 0,
-      truncated: false,
-      needsOrganizerVerification: false,
-      nearExactNotice: false,
-      isFuzzyOnly: false,
-    };
+  function init() {
+    bindEvents();
+    initScrollAndReveal();
+    loadPrograms(false);
   }
 
-  scored.sort(function (a, b) {
-    return a.level - b.level || b.score - a.score || a.file.name.localeCompare(b.file.name, 'vi');
-  });
-
-  const l12 = scored.filter(function (s) {
-    return s.level <= 2;
-  });
-  const l123 = scored.filter(function (s) {
-    return s.level <= 3;
-  });
-  const l4 = scored.filter(function (s) {
-    return s.level === 4;
-  });
-
-  const fmt = function (s) {
-    const safeId = encodeURIComponent(s.file.id);
-    return {
-      id: s.file.id,
-      name: s.file.name,
-      mimeType: s.file.mimeType,
-      format: detectFormatGas_(s.file.mimeType, s.file.name),
-      webViewLink: 'https://drive.google.com/file/d/' + safeId + '/view',
-      downloadUrl: 'https://drive.google.com/uc?export=download&id=' + safeId,
-      subfolderPath: s.file.subfolderPath || null,
-      matchLevel: s.level,
-      matchScore: s.score,
-    };
-  };
-
-  if (l12.length === 1) {
-    return {
-      outcome: 'success',
-      errorCode: null,
-      matches: [fmt(l12[0])],
-      totalMatches: 1,
-      truncated: false,
-      needsOrganizerVerification: false,
-      nearExactNotice: false,
-      isFuzzyOnly: false,
-    };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
   }
-  if (l12.length === 0 && l123.length === 1) {
-    return {
-      outcome: 'success',
-      errorCode: null,
-      matches: [fmt(l123[0])],
-      totalMatches: 1,
-      truncated: false,
-      needsOrganizerVerification: false,
-      nearExactNotice: true,
-      isFuzzyOnly: false,
-    };
-  }
-  if (l123.length >= 2) {
-    const pool = l12.length >= 2 ? l12 : l123;
-    const sliced = pool.slice(0, GAS_CONFIG.MAX_RESULTS).map(fmt);
-    return {
-      outcome: 'multi',
-      errorCode: 'E_FILE_AMBIGUOUS',
-      matches: sliced,
-      totalMatches: pool.length,
-      truncated: pool.length > GAS_CONFIG.MAX_RESULTS,
-      needsOrganizerVerification: true,
-      nearExactNotice: false,
-      isFuzzyOnly: false,
-    };
-  }
-  return {
-    outcome: 'multi',
-    errorCode: 'E_FILE_AMBIGUOUS',
-    matches: l4.slice(0, GAS_CONFIG.MAX_RESULTS).map(fmt),
-    totalMatches: l4.length,
-    truncated: l4.length > GAS_CONFIG.MAX_RESULTS,
-    needsOrganizerVerification: true,
-    nearExactNotice: true,
-    isFuzzyOnly: true,
-  };
-}
+})();
