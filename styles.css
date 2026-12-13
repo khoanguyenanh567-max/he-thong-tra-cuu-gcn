@@ -1,46 +1,43 @@
 /* ==========================================================================
    HỆ THỐNG TRA CỨU GIẤY CHỨNG NHẬN ĐIỆN TỬ
    Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên
-   Phong cách: Modern Premium – Rich Visual Depth – Refined UI/UX
+   Phong cách: Modern Corporate – Clean, Premium & Professional
    ========================================================================== */
 
 :root {
-  /* Bảng màu nhận diện chuẩn & Điểm nhấn nghi thức tiết chế */
+  /* Bảng màu chuẩn hệ thống */
   --color-white: #ffffff;
   --color-surface-soft: #eaf5f9;
   --color-surface-tint: #f4fafc;
-  --color-surface-deep: #dff0f6;
   --color-primary: #168a9b;
-  --color-primary-dark: #0f6876;
+  --color-primary-dark: #106c7a;
   --color-primary-light: #7fc9d6;
   --color-navy: #14283d;
-  --color-navy-deep: #0b1928;
+  --color-navy-deep: #0e1e2e;
   --color-navy-soft: #1e3a56;
-  --color-gold: #c89b3c;
-  --color-gold-soft: rgba(200, 155, 60, 0.14);
-  --color-text-muted: #5d6e7d;
-  --color-border: #d5e5ee;
-  --color-border-strong: #b9d4e2;
+  --color-text-muted: #647482;
+  --color-border: #d7e6ee;
+  --color-border-strong: #bdd7e4;
 
   /* Màu trạng thái */
-  --color-success: #0d855b;
-  --color-success-bg: #e8f7f1;
-  --color-warning: #b36b00;
-  --color-warning-bg: #fff6e6;
+  --color-success: #0f8a5f;
+  --color-success-bg: #eaf8f2;
+  --color-warning: #b76e00;
+  --color-warning-bg: #fff6e5;
   --color-danger: #c43d3d;
   --color-danger-bg: #fdf0f0;
 
-  /* Gradient & Đổ bóng đa tầng (Ambient + Contact Shadow) */
-  --gradient-brand: linear-gradient(135deg, #168a9b 0%, #0f6876 100%);
-  --gradient-accent: linear-gradient(90deg, #14283d 0%, #168a9b 50%, #7fc9d6 85%, #c89b3c 100%);
-  --gradient-hero: linear-gradient(150deg, #ffffff 0%, #f4fafd 44%, #e3f2f8 82%, #d8edf5 100%);
-  --gradient-navy-card: linear-gradient(142deg, #0d1f32 0%, #142d46 52%, #114c5f 100%);
+  /* Gradient & Đổ bóng đa tầng */
+  --gradient-brand: linear-gradient(135deg, #168a9b 0%, #106c7a 100%);
+  --gradient-accent: linear-gradient(90deg, #14283d 0%, #168a9b 54%, #7fc9d6 100%);
+  --gradient-hero: linear-gradient(150deg, #ffffff 0%, #f4fafd 46%, #e4f3f8 84%, #dbedf5 100%);
+  --gradient-navy-card: linear-gradient(142deg, #0e1e2e 0%, #14283d 48%, #124c5f 100%);
 
-  --shadow-xs: 0 1px 2px rgba(14, 30, 46, 0.04), 0 4px 12px rgba(14, 30, 46, 0.05);
-  --shadow-sm: 0 2px 6px rgba(14, 30, 46, 0.05), 0 12px 28px rgba(14, 30, 46, 0.08);
-  --shadow-md: 0 4px 12px rgba(14, 30, 46, 0.06), 0 22px 48px rgba(14, 30, 46, 0.12);
-  --shadow-lg: 0 8px 20px rgba(14, 30, 46, 0.09), 0 32px 68px rgba(14, 30, 46, 0.19);
-  --shadow-primary: 0 10px 24px rgba(22, 138, 155, 0.28), 0 2px 6px rgba(15, 104, 118, 0.18);
+  --shadow-xs: 0 1px 2px rgba(20, 40, 61, 0.04), 0 4px 12px rgba(20, 40, 61, 0.05);
+  --shadow-sm: 0 2px 6px rgba(20, 40, 61, 0.05), 0 12px 28px rgba(20, 40, 61, 0.08);
+  --shadow-md: 0 4px 12px rgba(20, 40, 61, 0.06), 0 22px 48px rgba(20, 40, 61, 0.12);
+  --shadow-lg: 0 8px 20px rgba(20, 40, 61, 0.09), 0 30px 64px rgba(20, 40, 61, 0.19);
+  --shadow-primary: 0 10px 24px rgba(22, 138, 155, 0.28), 0 2px 6px rgba(16, 108, 122, 0.18);
 
   /* Typography & Layout rộng rãi */
   --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -227,10 +224,10 @@ button {
   position: sticky;
   top: 0;
   z-index: 1000;
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border-bottom: 1px solid rgba(213, 229, 238, 0.9);
+  border-bottom: 1px solid rgba(215, 230, 238, 0.9);
   transition: box-shadow var(--transition-base), background var(--transition-base);
 }
 
@@ -246,14 +243,14 @@ button {
   bottom: -1px;
   height: 2px;
   width: 0%;
-  background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-primary-light) 70%, var(--color-gold) 100%);
+  background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
   transition: width 80ms linear;
   pointer-events: none;
 }
 
 .site-header.is-scrolled {
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 10px 30px rgba(14, 30, 46, 0.08);
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 10px 30px rgba(20, 40, 61, 0.08);
 }
 
 .header-inner {
@@ -329,8 +326,8 @@ button {
   margin: 0;
   padding: 4px;
   border-radius: var(--radius-pill);
-  background: rgba(234, 245, 249, 0.55);
-  border: 1px solid rgba(213, 229, 238, 0.8);
+  background: rgba(234, 245, 249, 0.6);
+  border: 1px solid rgba(215, 230, 238, 0.85);
 }
 
 .nav-link {
@@ -348,14 +345,14 @@ button {
 
 .nav-link:hover {
   color: var(--color-primary-dark);
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.78);
 }
 
 .nav-link.is-active {
   color: var(--color-primary-dark);
   background: var(--color-white);
   font-weight: 700;
-  box-shadow: 0 2px 8px rgba(14, 30, 46, 0.08);
+  box-shadow: 0 2px 8px rgba(20, 40, 61, 0.08);
 }
 
 .btn-nav-cta {
@@ -452,7 +449,7 @@ button {
   position: fixed;
   inset: 0;
   z-index: 950;
-  background: rgba(11, 25, 40, 0.48);
+  background: rgba(14, 30, 46, 0.48);
   backdrop-filter: blur(4px);
 }
 
@@ -493,7 +490,7 @@ button {
   position: absolute;
   border-radius: 50%;
   filter: blur(68px);
-  opacity: 0.56;
+  opacity: 0.54;
   will-change: transform;
 }
 
@@ -511,15 +508,6 @@ button {
   bottom: -190px;
   left: -110px;
   background: radial-gradient(circle, rgba(22, 138, 155, 0.28) 0%, rgba(22, 138, 155, 0) 72%);
-}
-
-.hero-orb--3 {
-  width: 300px;
-  height: 300px;
-  top: 22%;
-  left: 42%;
-  opacity: 0.32;
-  background: radial-gradient(circle, rgba(200, 155, 60, 0.26) 0%, rgba(200, 155, 60, 0) 72%);
 }
 
 .hero-beam {
@@ -604,7 +592,7 @@ button {
 }
 
 .hero-badge-tag {
-  color: var(--color-gold);
+  color: var(--color-primary-dark);
 }
 
 .hero-title {
@@ -621,7 +609,7 @@ button {
   display: inline-block;
   margin-top: 6px;
   padding-bottom: 10px;
-  background: linear-gradient(135deg, #168a9b 0%, #0d5c69 100%);
+  background: linear-gradient(135deg, #168a9b 0%, #106c7a 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -762,7 +750,7 @@ button {
       transparent 1px,
       transparent 12px
     ),
-    linear-gradient(135deg, rgba(22, 138, 155, 0.14) 0%, rgba(127, 201, 214, 0.28) 70%, rgba(200, 155, 60, 0.12) 100%);
+    linear-gradient(135deg, rgba(22, 138, 155, 0.14) 0%, rgba(127, 201, 214, 0.28) 100%);
   border: 1px solid rgba(22, 138, 155, 0.24);
   pointer-events: none;
 }
@@ -771,7 +759,7 @@ button {
   position: absolute;
   inset: -12px;
   border-radius: calc(var(--radius-lg) + 12px);
-  background: radial-gradient(circle at 80% 10%, rgba(127, 201, 214, 0.26), transparent 60%);
+  background: radial-gradient(circle at 80% 10%, rgba(127, 201, 214, 0.28), transparent 60%);
   filter: blur(22px);
   pointer-events: none;
 }
@@ -827,8 +815,8 @@ button {
 .lookup-card__corner--bl {
   bottom: 12px;
   left: 12px;
-  border-bottom: 2px solid rgba(200, 155, 60, 0.5);
-  border-left: 2px solid rgba(200, 155, 60, 0.5);
+  border-bottom: 2px solid var(--color-primary-light);
+  border-left: 2px solid var(--color-primary-light);
   border-bottom-left-radius: 4px;
 }
 
@@ -870,7 +858,7 @@ button {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--color-gold);
+  background: var(--color-primary);
 }
 
 .lookup-card__title {
@@ -972,7 +960,7 @@ button {
   font-weight: 700;
   color: var(--color-primary);
   white-space: nowrap;
-  padding: 2px 8px;
+  padding: 2px 9px;
   border-radius: var(--radius-pill);
   background: var(--color-surface-tint);
   transition: background var(--transition-fast), color var(--transition-fast);
@@ -1139,7 +1127,7 @@ button {
 
 .form-alert--warning {
   background: var(--color-warning-bg);
-  border-color: rgba(179, 107, 0, 0.28);
+  border-color: rgba(183, 110, 0, 0.28);
   color: var(--color-warning);
 }
 
@@ -1256,7 +1244,7 @@ button {
   background-image:
     radial-gradient(rgba(127, 201, 214, 0.16) 1px, transparent 1px),
     radial-gradient(circle at 92% 0%, rgba(127, 201, 214, 0.26), transparent 50%),
-    radial-gradient(circle at 8% 100%, rgba(200, 155, 60, 0.12), transparent 45%);
+    radial-gradient(circle at 8% 100%, rgba(22, 138, 155, 0.22), transparent 45%);
   background-size: 24px 24px, 100% 100%, 100% 100%;
   pointer-events: none;
 }
@@ -1405,7 +1393,7 @@ button {
 }
 
 .section-soft {
-  background: linear-gradient(180deg, #edf7fa 0%, #e8f4f9 55%, #f4fafc 100%);
+  background: linear-gradient(180deg, #edf7fa 0%, #eaf5f9 55%, #f4fafc 100%);
   border-top: 1px solid var(--color-border);
   border-bottom: 1px solid var(--color-border);
   overflow: hidden;
@@ -1662,7 +1650,7 @@ button {
   margin-bottom: 24px;
   padding: 13px 20px;
   border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.84);
+  background: rgba(255, 255, 255, 0.86);
   border: 1px solid var(--color-border);
   box-shadow: var(--shadow-xs);
   font-size: 0.85rem;
@@ -1735,7 +1723,7 @@ button {
   width: 96px;
   height: 96px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(127, 201, 214, 0.22), transparent 70%);
+  background: radial-gradient(circle, rgba(127, 201, 214, 0.24), transparent 70%);
   opacity: 0;
   transition: opacity var(--transition-base);
   pointer-events: none;
@@ -2454,9 +2442,9 @@ button {
 }
 
 .contact-card--highlight .contact-card__tag {
-  background: rgba(200, 155, 60, 0.18);
-  border-color: rgba(200, 155, 60, 0.42);
-  color: #f3d796;
+  background: rgba(127, 201, 214, 0.16);
+  border-color: rgba(127, 201, 214, 0.36);
+  color: var(--color-primary-light);
 }
 
 .contact-card--highlight .contact-card__title {
@@ -2670,7 +2658,7 @@ button {
 .modal-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(11, 25, 40, 0.65);
+  background: rgba(14, 30, 46, 0.65);
   backdrop-filter: blur(6px);
 }
 
@@ -2713,7 +2701,7 @@ button {
   gap: 14px;
   padding: 24px 28px 20px;
   border-bottom: 1px solid var(--color-border);
-  background: linear-gradient(180deg, #f3fafc 0%, #ffffff 100%);
+  background: linear-gradient(180deg, #f4fafc 0%, #ffffff 100%);
 }
 
 .modal-badge {
