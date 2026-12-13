@@ -35,6 +35,7 @@
 
   const els = {
     header: document.getElementById('site-header'),
+    scrollProgress: document.getElementById('scroll-progress'),
     navToggle: document.getElementById('nav-toggle'),
     navMenu: document.getElementById('nav-menu'),
     navBackdrop: document.getElementById('nav-backdrop'),
@@ -155,6 +156,22 @@
   function isInAppBrowser() {
     const ua = navigator.userAgent || navigator.vendor || window.opera || '';
     return /FBAN|FBAV|Instagram|Zalo|Line|BytedanceWebview|TikTok|Messenger/i.test(ua);
+  }
+
+  function syncStepCompletionUI() {
+    if (els.programSelect) {
+      const group = els.programSelect.closest('.form-group');
+      if (group) {
+        group.classList.toggle('is-done', Boolean(els.programSelect.value));
+      }
+    }
+    if (els.fullnameInput) {
+      const group = els.fullnameInput.closest('.form-group');
+      if (group) {
+        const val = els.fullnameInput.value.trim();
+        group.classList.toggle('is-done', val.length >= 2 && hasLetters(val));
+      }
+    }
   }
 
   function showToast(message, type) {
@@ -357,6 +374,7 @@
       emptyOpt.textContent = 'Hiện chưa có chương trình nào được mở';
       els.programSelect.appendChild(emptyOpt);
       els.programSelect.disabled = true;
+      syncStepCompletionUI();
       return;
     }
 
@@ -384,6 +402,7 @@
       state.selectedProgramId = '';
       els.programSelect.value = '';
     }
+    syncStepCompletionUI();
   }
 
   function createProgramCard(program, indexNumber) {
@@ -394,6 +413,7 @@
     card.dataset.programId = program.id;
     card.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
     card.title = program.name;
+    card.style.animationDelay = Math.min((indexNumber - 1) * 40, 240) + 'ms';
 
     const top = document.createElement('div');
     top.className = 'program-card__top';
@@ -601,6 +621,7 @@
     state.selectedProgramId = program.id;
     els.programSelect.value = program.id;
     showFormAlert('');
+    syncStepCompletionUI();
     renderProgramsDirectory();
 
     if (els.lookupCard) {
@@ -1191,6 +1212,7 @@
     if (els.fullnameInput) {
       els.fullnameInput.classList.add('is-valid');
     }
+    syncStepCompletionUI();
 
     if (state.activeSearchController) {
       state.activeSearchController.abort();
@@ -1322,6 +1344,11 @@
       if (els.header) {
         els.header.classList.toggle('is-scrolled', scrollY > 12);
       }
+      if (els.scrollProgress) {
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollY / docHeight) * 100)) : 0;
+        els.scrollProgress.style.width = pct.toFixed(1) + '%';
+      }
       if (els.backToTop) {
         els.backToTop.hidden = scrollY < 420;
       }
@@ -1413,6 +1440,7 @@
       els.programSelect.addEventListener('change', function () {
         state.selectedProgramId = els.programSelect.value;
         showFormAlert('');
+        syncStepCompletionUI();
         renderProgramsDirectory();
       });
     }
@@ -1426,6 +1454,7 @@
         if (els.fullnameClearBtn) {
           els.fullnameClearBtn.hidden = !els.fullnameInput.value.length;
         }
+        syncStepCompletionUI();
       });
     }
 
@@ -1435,6 +1464,7 @@
         els.fullnameInput.classList.remove('is-valid');
         els.fullnameClearBtn.hidden = true;
         setFieldError('');
+        syncStepCompletionUI();
         els.fullnameInput.focus();
       });
     }
@@ -1573,6 +1603,7 @@
   function init() {
     bindEvents();
     initScrollAndReveal();
+    syncStepCompletionUI();
     loadPrograms(false);
   }
 
