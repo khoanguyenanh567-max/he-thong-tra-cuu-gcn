@@ -2,8 +2,7 @@
   'use strict';
 
   /**
-   * Optional runtime configuration for decoupled deployments (e.g. GitHub Pages + GAS backend).
-   * Never store API keys or secrets here.
+   * Cấu hình kết nối runtime (không lưu API key hay thông tin bảo mật).
    */
   const CFG = window.APP_CONFIG || {};
   const BACKEND_MODE = CFG.mode === 'gas' || (CFG.gasUrl && !CFG.apiBaseUrl) ? 'gas' : 'node';
@@ -14,7 +13,7 @@
   const FETCH_TIMEOUT_MS = 25000;
   const LAST_PROGRAM_KEY = 'gcn_last_program_id';
 
-  // Ephemeral client session ID for session-level rate limiting (never sent in URL)
+  // Mã phiên tạm thời phục vụ giới hạn tần suất (không truyền trên URL)
   const SESSION_ID = (function getSessionId() {
     try {
       let id = sessionStorage.getItem('gcn_session_id');
@@ -29,6 +28,7 @@
   })();
 
   // DOM references
+  const siteHeader = document.getElementById('site-header');
   const form = document.getElementById('lookup-form');
   const programSelect = document.getElementById('program-select');
   const fullNameInput = document.getElementById('fullname-input');
@@ -49,12 +49,15 @@
   const navToggle = document.getElementById('nav-toggle');
   const primaryNav = document.getElementById('primary-nav');
   const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+  const focusSearchLinks = Array.from(document.querySelectorAll('.js-focus-search'));
   const copyHotlineBtn = document.getElementById('copy-hotline-btn');
+  const backToTopBtn = document.getElementById('back-to-top-btn');
 
   // State Machine: idle -> validating -> loading -> success | empty | multi | error
   const state = {
     uiState: 'idle',
     lastErrorSource: null, // 'programs' | 'search' | null
+    lastSearchedProgramId: '',
     programsLoaded: false,
     programs: [],
     activeSearchController: null,
@@ -122,11 +125,10 @@
     const isRateLocked = Date.now() < state.retryLockedUntil;
     const isLoading = state.uiState === 'loading';
 
-    // Keep button clickable once programs are loaded so users get clear inline validation feedback
     searchBtn.disabled = !state.programsLoaded || isLoading || isRateLocked;
     searchBtn.classList.toggle('is-loading', isLoading);
     form.setAttribute('aria-busy', String(isLoading));
-    searchBtnLabel.textContent = isLoading ? 'ĐANG TRA CỨU...' : 'TRA CỨU';
+    searchBtnLabel.textContent = isLoading ? 'Đang tra cứu...' : 'Tra cứu';
   }
 
   function validateInputs(showMessages) {
@@ -176,6 +178,7 @@
     resultSection.hidden = true;
     showNotice(false);
     state.lastErrorSource = null;
+    state.lastSearchedProgramId = '';
   }
 
   function focusResults() {
@@ -239,12 +242,13 @@
     const subfolderHtml = item.subfolderPath
       ? `<span class="meta-pill">Thư mục: ${escapeHtml(item.subfolderPath)}</span>`
       : '';
-    const nearNoteHtml =
-      item.matchLevel === 3
-        ? '<span class="meta-note">Khớp gần đúng — vui lòng đối chiếu tên tệp</span>'
-        : item.matchLevel === 4
-          ? '<span class="meta-note">Gợi ý gần đúng — cần kiểm tra kỹ</span>'
-          : '';
+
+    const matchBadgeHtml =
+      item.matchLevel <= 2
+        ? '<span class="meta-pill meta-pill--exact">Khớp chính xác</span>'
+        : item.matchLevel === 3
+          ? '<span class="meta-note">Khớp gần đúng — vui lòng đối chiếu tên tệp</span>'
+          : '<span class="meta-note">Gợi ý gần đúng — cần kiểm tra kỹ</span>';
 
     const recipientHeadingHtml = hasViewUrl
       ? `<a href="${safeViewUrl}" target="_blank" rel="noopener noreferrer" class="cert-stretched-link">${safeRecipient}</a>`
@@ -255,7 +259,7 @@
            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
              <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3" />
            </svg>
-           <span>XEM GIẤY CHỨNG NHẬN</span>
+           <span>Xem chứng nhận</span>
          </a>`
       : '';
 
@@ -266,7 +270,7 @@
              <polyline points="7 10 12 15 17 10" />
              <line x1="12" y1="15" x2="12" y2="3" />
            </svg>
-           <span>TẢI XUỐNG</span>
+           <span>Tải xuống</span>
          </a>`
       : '';
 
@@ -285,9 +289,9 @@
             <p class="cert-program">${safeProgram}</p>
             <div class="cert-meta">
               <span class="meta-pill">${safeFormat}</span>
-              <span class="cert-filename">Tệp: ${safeFileName}</span>
+              ${matchBadgeHtml}
               ${subfolderHtml}
-              ${nearNoteHtml}
+              <span class="cert-filename">Tệp: ${safeFileName}</span>
             </div>
           </div>
         </div>
@@ -305,7 +309,7 @@
     const item = data.matches[0];
     const programName = data.program ? data.program.name : '';
     const nearNotice = data.nearExactNotice
-      ? '<p class="status-desc status-desc--note"><strong>Lưu ý:</strong> Kết quả khớp gần đúng theo tên tệp — vui lòng đối chiếu kỹ trước khi tải xuống.</p>'
+      ? '<p class="status-desc status-desc--note"><strong>Lưu ý:</strong> Kết quả khớp gần đúng theo tên tệp — vui lòng kiểm tra kỹ trước khi tải xuống.</p>'
       : '';
 
     resultContainer.innerHTML = `
@@ -316,8 +320,8 @@
           </svg>
         </div>
         <div class="status-banner-body">
-          <h2 class="status-title">TRA CỨU THÀNH CÔNG</h2>
-          <p class="status-desc">Hệ thống đã tìm thấy giấy chứng nhận phù hợp với thông tin của bạn.</p>
+          <h2 class="status-title">Đã tìm thấy giấy chứng nhận</h2>
+          <p class="status-desc">Vui lòng kiểm tra thông tin trên thẻ kết quả và tải tệp về lưu trữ.</p>
           ${nearNotice}
         </div>
       </div>
@@ -342,17 +346,17 @@
           </svg>
         </div>
         <div class="status-banner-body">
-          <h2 class="status-title">KHÔNG TÌM THẤY GIẤY CHỨNG NHẬN</h2>
+          <h2 class="status-title">Chưa tìm thấy giấy chứng nhận</h2>
           <p class="status-desc">
-            Hệ thống hiện chưa tìm thấy giấy chứng nhận phù hợp với thông tin bạn cung cấp trong chương trình đã chọn.
+            Không có tệp phù hợp với thông tin đã nhập trong chương trình đang chọn.
           </p>
           <ul class="status-suggestions">
-            <li>Kiểm tra lại họ và tên (thử nhập đầy đủ có dấu tiếng Việt hoặc không dấu).</li>
-            <li>Đảm bảo bạn đã chọn đúng tên chương trình tham gia.</li>
-            <li>Liên hệ Hotline hoặc Fanpage bên dưới nếu bạn đã tham gia nhưng chưa có tên.</li>
+            <li>Kiểm tra lại họ và tên (thử nhập có dấu hoặc không dấu tiếng Việt).</li>
+            <li>Đảm bảo đã chọn đúng tên chương trình tham gia.</li>
+            <li>Liên hệ Hotline hoặc Fanpage bên dưới nếu cần Ban Tổ chức rà soát.</li>
           </ul>
           <div class="status-actions">
-            <button type="button" id="reset-search-btn" class="btn-secondary">NHẬP LẠI THÔNG TIN</button>
+            <button type="button" id="reset-search-btn" class="btn-secondary">Nhập lại thông tin</button>
           </div>
         </div>
       </div>
@@ -371,15 +375,15 @@
       .join('');
 
     const title = data.isFuzzyOnly
-      ? 'TÌM THẤY KẾT QUẢ GẦN ĐÚNG — VUI LÒNG ĐỐI CHIẾU'
-      : `TÌM THẤY ${data.totalMatches} KẾT QUẢ PHÙ HỢP TRONG CHƯƠNG TRÌNH`;
+      ? 'Tìm thấy kết quả gần đúng — vui lòng đối chiếu'
+      : `Tìm thấy ${data.totalMatches} kết quả phù hợp`;
 
     const verifyNote = data.needsOrganizerVerification
-      ? '<p class="status-desc status-desc--note"><strong>Khuyến nghị:</strong> Nếu không đủ thông tin phân biệt giữa các tệp trùng tên, vui lòng liên hệ Ban Tổ chức (Hotline bên dưới) để xác minh chính xác.</p>'
+      ? '<p class="status-desc status-desc--note"><strong>Khuyến nghị:</strong> Nếu không phân biệt được giữa các tệp trùng tên, vui lòng liên hệ Hotline bên dưới để xác minh.</p>'
       : '';
 
     const truncateNote = data.truncated
-      ? `<p class="status-desc status-desc--note">Hiển thị tối đa ${data.maxResults} kết quả phù hợp nhất. Vui lòng nhập đầy đủ họ và tên chính xác hơn để thu hẹp danh sách.</p>`
+      ? `<p class="status-desc status-desc--note">Đang hiển thị ${data.maxResults} kết quả phù hợp nhất. Vui lòng nhập đầy đủ họ và tên để thu hẹp danh sách.</p>`
       : '';
 
     resultContainer.innerHTML = `
@@ -392,7 +396,7 @@
         <div class="status-banner-body">
           <h2 class="status-title">${escapeHtml(title)}</h2>
           <p class="status-desc">
-            Hệ thống không tự động chọn tệp khi có nhiều kết quả. Vui lòng kiểm tra kỹ tên tệp và mở đúng giấy chứng nhận của bạn.
+            Có nhiều tệp khớp với thông tin đã nhập. Vui lòng đối chiếu tên tệp trước khi mở hoặc tải xuống.
           </p>
           ${verifyNote}
           ${truncateNote}
@@ -420,7 +424,7 @@
         clearInterval(state.retryTimerId);
         state.retryLockedUntil = 0;
         if (retryBtn) retryBtn.disabled = false;
-        if (countdownEl) countdownEl.textContent = 'Bạn có thể thử lại ngay bây giờ.';
+        if (countdownEl) countdownEl.textContent = 'Bạn có thể tiếp tục tra cứu ngay bây giờ.';
         updateSearchButtonState();
       } else {
         if (retryBtn) retryBtn.disabled = true;
@@ -435,8 +439,8 @@
     state.uiState = 'error';
     state.lastErrorSource = source;
     showNotice(false);
-    const title = errObj.title || 'KHÔNG THỂ KẾT NỐI ĐẾN HỆ THỐNG DỮ LIỆU';
-    const message = errObj.message || 'Hệ thống đang gặp sự cố khi truy xuất dữ liệu. Vui lòng thử lại sau.';
+    const title = errObj.title || 'Không thể kết nối hệ thống dữ liệu';
+    const message = errObj.message || 'Hệ thống tạm thời gián đoạn khi truy xuất dữ liệu. Vui lòng thử lại sau.';
     const hint = errObj.actionHint
       ? `<p class="status-desc status-desc--note">${escapeHtml(errObj.actionHint)}</p>`
       : '';
@@ -446,10 +450,10 @@
 
     const retryBtnHtml =
       errObj.retryable !== false && typeof onRetry === 'function'
-        ? '<button type="button" id="retry-action-btn" class="btn-secondary">THỬ LẠI</button>'
+        ? '<button type="button" id="retry-action-btn" class="btn-secondary">Thử lại</button>'
         : '';
     const refreshBtnHtml = showRefreshPrograms
-      ? '<button type="button" id="error-refresh-programs-btn" class="btn-secondary">LÀM MỚI DANH SÁCH CHƯƠNG TRÌNH</button>'
+      ? '<button type="button" id="error-refresh-programs-btn" class="btn-secondary">Làm mới danh sách</button>'
       : '';
 
     resultContainer.innerHTML = `
@@ -501,7 +505,7 @@
     try {
       if (id) sessionStorage.setItem(LAST_PROGRAM_KEY, id);
     } catch {
-      // Ignore storage restrictions in private webviews
+      // Bỏ qua khi trình duyệt chặn sessionStorage
     }
   }
 
@@ -518,7 +522,7 @@
     refreshBtn.disabled = true;
     refreshBtn.classList.add('is-spinning');
     setStatusDotState('loading');
-    programStatusText.textContent = 'Đang tải danh sách chương trình từ Google Drive...';
+    programStatusText.textContent = 'Đang tải danh sách chương trình...';
     programSelect.innerHTML = '<option value="">Đang tải danh sách chương trình...</option>';
     updateStatProgramCount('...');
     updateSearchButtonState();
@@ -545,8 +549,8 @@
       if (!res.ok || !payload || payload.status === 'error') {
         const err = (payload && payload.error) || {
           code: 'E_PROGRAM_LIST_FAILED',
-          title: 'KHÔNG THỂ TẢI DANH SÁCH CHƯƠNG TRÌNH',
-          message: 'Hệ thống đang gặp sự cố khi đọc danh sách chương trình từ Google Drive.',
+          title: 'Không thể tải danh sách chương trình',
+          message: 'Hệ thống đang gặp gián đoạn khi đọc dữ liệu chương trình.',
           retryable: true,
         };
         programSelect.innerHTML = '<option value="">Không thể tải danh sách chương trình</option>';
@@ -563,7 +567,6 @@
       const list = Array.isArray(payload.programs) ? payload.programs : [];
       state.programs = list;
 
-      // Clear stale program-load error banner once sync succeeds
       if (state.lastErrorSource === 'programs') {
         clearResults();
         state.uiState = 'idle';
@@ -574,7 +577,7 @@
         programSelect.disabled = true;
         state.programsLoaded = false;
         setStatusDotState('error');
-        programStatusText.textContent = 'Chưa có chương trình khả dụng trong thư mục Google Drive.';
+        programStatusText.textContent = 'Hiện chưa có chương trình mở tra cứu.';
         updateStatProgramCount('0');
         return;
       }
@@ -588,7 +591,6 @@
       if (prevSelected && list.some((p) => p.programId === prevSelected)) {
         programSelect.value = prevSelected;
       } else if (list.length === 1) {
-        // Reduce friction when only one program is active
         programSelect.value = list[0].programId;
         saveProgramId(list[0].programId);
       }
@@ -596,7 +598,7 @@
       programSelect.disabled = false;
       state.programsLoaded = true;
       setStatusDotState('ready');
-      programStatusText.textContent = `Đã đồng bộ ${list.length} chương trình từ Google Drive.`;
+      programStatusText.textContent = `Hiện có ${list.length} chương trình đang mở tra cứu.`;
       updateStatProgramCount(String(list.length));
     } catch (err) {
       if (err && err.name === 'AbortError' && !err.isTimeout) return;
@@ -604,13 +606,13 @@
       updateStatProgramCount('—');
 
       if (err && err.isMissingGasConfig) {
-        programSelect.innerHTML = '<option value="">Hệ thống đang cần cấu hình URL Apps Script</option>';
-        programStatusText.textContent = 'Chưa cấu hình gasUrl trong config.js.';
+        programSelect.innerHTML = '<option value="">Hệ thống chưa được cấu hình kết nối</option>';
+        programStatusText.textContent = 'Chưa cấu hình đường dẫn dữ liệu.';
         renderError(
           {
             code: 'E_CONFIG',
-            title: 'HỆ THỐNG ĐANG CẦN CẤU HÌNH',
-            message: 'Chưa điền URL Web App Google Apps Script (/exec) trong tệp config.js.',
+            title: 'Hệ thống cần hoàn tất cấu hình',
+            message: 'Chưa thiết lập đường dẫn máy chủ trong tệp cấu hình.',
             retryable: false,
           },
           { source: 'programs' }
@@ -621,15 +623,15 @@
       const timeoutErr = err && err.isTimeout;
       programSelect.innerHTML = '<option value="">Không thể kết nối máy chủ</option>';
       programStatusText.textContent = timeoutErr
-        ? 'Quá thời gian kết nối đến Google Drive.'
-        : 'Không thể kết nối đến hệ thống dữ liệu.';
+        ? 'Kết nối quá thời gian chờ.'
+        : 'Không thể kết nối hệ thống dữ liệu.';
       renderError(
         {
           code: timeoutErr ? 'E_TIMEOUT' : 'E_NETWORK',
-          title: timeoutErr ? 'KẾT NỐI QUÁ THỜI GIAN CHỜ' : 'KHÔNG THỂ KẾT NỐI ĐẾN HỆ THỐNG DỮ LIỆU',
+          title: timeoutErr ? 'Kết nối quá thời gian chờ' : 'Không thể kết nối hệ thống dữ liệu',
           message: timeoutErr
-            ? 'Máy chủ phản hồi chậm hơn bình thường. Vui lòng kiểm tra kết nối mạng và nhấn Thử lại.'
-            : 'Hệ thống đang gặp sự cố khi truy xuất dữ liệu. Vui lòng thử lại sau.',
+            ? 'Máy chủ phản hồi chậm hơn bình thường. Vui lòng kiểm tra kết nối mạng và thử lại.'
+            : 'Hệ thống tạm thời gián đoạn khi truy xuất dữ liệu. Vui lòng thử lại sau.',
           retryable: true,
         },
         {
@@ -665,6 +667,7 @@
     saveProgramId(programId);
 
     state.uiState = 'loading';
+    state.lastSearchedProgramId = programId;
     updateSearchButtonState();
     renderLoadingSkeleton();
 
@@ -705,8 +708,8 @@
       if (!res.ok || !payload || payload.status === 'error') {
         const err = (payload && payload.error) || {
           code: 'E_NETWORK',
-          title: 'KHÔNG THỂ KẾT NỐI ĐẾN HỆ THỐNG DỮ LIỆU',
-          message: 'Hệ thống đang gặp sự cố khi truy xuất dữ liệu. Vui lòng thử lại sau.',
+          title: 'Không thể kết nối hệ thống dữ liệu',
+          message: 'Hệ thống tạm thời gián đoạn khi truy xuất dữ liệu. Vui lòng thử lại sau.',
           retryable: true,
         };
         if (retryAfterHeader && !err.retryAfterSec) {
@@ -735,10 +738,10 @@
       renderError(
         {
           code: timeoutErr ? 'E_TIMEOUT' : 'E_NETWORK',
-          title: timeoutErr ? 'TRA CỨU QUÁ THỜI GIAN CHỜ' : 'KHÔNG THỂ KẾT NỐI ĐẾN HỆ THỐNG DỮ LIỆU',
+          title: timeoutErr ? 'Tra cứu quá thời gian chờ' : 'Không thể kết nối hệ thống dữ liệu',
           message: timeoutErr
             ? 'Yêu cầu tra cứu mất nhiều thời gian hơn dự kiến. Vui lòng nhấn Thử lại.'
-            : 'Hệ thống đang gặp sự cố khi truy xuất dữ liệu. Vui lòng thử lại sau.',
+            : 'Hệ thống tạm thời gián đoạn khi truy xuất dữ liệu. Vui lòng thử lại sau.',
           retryable: true,
         },
         { onRetry: () => performSearch(), source: 'search' }
@@ -754,8 +757,14 @@
     }
   }
 
-  // Mobile Navigation Drawer & Active Section Tracking
+  // Điều hướng, đánh dấu mục đang xem & nút quay về đầu trang
   function initNavigation() {
+    const setActiveLink = (hash) => {
+      navLinks.forEach((link) => {
+        link.classList.toggle('is-active', link.getAttribute('href') === hash);
+      });
+    };
+
     if (navToggle && primaryNav) {
       const closeMenu = () => {
         primaryNav.classList.remove('is-open');
@@ -793,16 +802,24 @@
       });
     }
 
+    // Bấm "Tra cứu ngay" sẽ cuộn tới biểu mẫu và tự động đặt con trỏ vào ô phù hợp
+    focusSearchLinks.forEach((cta) => {
+      cta.addEventListener('click', () => {
+        setActiveLink('#search-section');
+        setTimeout(() => {
+          if (!programSelect.disabled && !programSelect.value) {
+            programSelect.focus({ preventScroll: true });
+          } else {
+            fullNameInput.focus({ preventScroll: true });
+          }
+        }, 260);
+      });
+    });
+
     if (navLinks.length > 0 && 'IntersectionObserver' in window) {
       const sectionIds = navLinks
         .map((link) => link.getAttribute('href'))
         .filter((href) => href && href.startsWith('#'));
-
-      const setActiveLink = (hash) => {
-        navLinks.forEach((link) => {
-          link.classList.toggle('is-active', link.getAttribute('href') === hash);
-        });
-      };
 
       navLinks.forEach((link) => {
         link.addEventListener('click', () => setActiveLink(link.getAttribute('href')));
@@ -816,7 +833,7 @@
             }
           });
         },
-        { rootMargin: '-25% 0px -60% 0px', threshold: 0.05 }
+        { rootMargin: '-22% 0px -58% 0px', threshold: 0.05 }
       );
 
       sectionIds.forEach((hash) => {
@@ -824,9 +841,36 @@
         if (target) sectionObserver.observe(target);
       });
     }
+
+    // Theo dõi cuộn trang cho hiệu ứng nổi Navbar, Back-to-top và mục đầu/cuối
+    const handleScroll = () => {
+      const y = window.scrollY || window.pageYOffset || 0;
+      if (siteHeader) {
+        siteHeader.classList.toggle('is-scrolled', y > 16);
+      }
+      if (backToTopBtn) {
+        backToTopBtn.hidden = y < 480;
+      }
+      if (y < 120) {
+        setActiveLink('#search-section');
+      } else if (window.innerHeight + y >= document.documentElement.scrollHeight - 28) {
+        setActiveLink('#contact-section');
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+
+    if (backToTopBtn) {
+      backToTopBtn.addEventListener('click', () => {
+        const prefersReduced =
+          window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+      });
+    }
   }
 
-  // Subtle Scroll Reveal Animation
+  // Hiệu ứng xuất hiện nhẹ khi cuộn
   function initScrollReveal() {
     const prefersReduced =
       window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -852,7 +896,7 @@
     elements.forEach((el) => observer.observe(el));
   }
 
-  // Copy Hotline Helper
+  // Sao chép nhanh số Hotline
   function initCopyHotline() {
     if (!copyHotlineBtn) return;
     let feedbackTimer = null;
@@ -888,6 +932,11 @@
   programSelect.addEventListener('change', () => {
     setFieldError(programSelect, programError, '');
     saveProgramId(programSelect.value);
+    // Xóa kết quả cũ của chương trình khác để tránh nhầm lẫn khi đối chiếu
+    if (state.lastSearchedProgramId && state.lastSearchedProgramId !== programSelect.value) {
+      clearResults();
+      state.uiState = 'idle';
+    }
     updateSearchButtonState();
   });
 
@@ -920,7 +969,7 @@
     if (state.activeProgramsController) state.activeProgramsController.abort();
   });
 
-  // Initialize UI & Sync
+  // Khởi tạo giao diện và tải danh sách chương trình
   updateClearNameButton();
   initNavigation();
   initScrollReveal();
