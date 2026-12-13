@@ -30,6 +30,8 @@
     lastFocusedElement: null,
     highlightTimer: null,
     filterDebounceTimer: null,
+    urlParamApplied: false,
+    copyTimers: new WeakMap(),
     sessionId: getOrCreateSessionId(),
   };
 
@@ -333,9 +335,14 @@
     if (API_MODE === 'gas') {
       if (!GAS_URL) return '';
       const sep = GAS_URL.indexOf('?') === -1 ? '?' : '&';
-      return GAS_URL + sep + 'action=programs' + (forceRefresh ? '&refresh=1' : '');
+      return (
+        GAS_URL +
+        sep +
+        'action=programs' +
+        (forceRefresh ? '&refresh=1&_t=' + Date.now() : '')
+      );
     }
-    return API_BASE_URL + '/api/programs' + (forceRefresh ? '?refresh=1' : '');
+    return API_BASE_URL + '/api/programs' + (forceRefresh ? '?refresh=1&_t=' + Date.now() : '');
   }
 
   function buildSearchEndpoint() {
@@ -654,6 +661,8 @@
   }
 
   function applyProgramFromUrlParam() {
+    if (state.urlParamApplied) return;
+    state.urlParamApplied = true;
     try {
       const params = new URLSearchParams(window.location.search);
       const target = (params.get('program') || params.get('programId') || '').trim();
@@ -758,19 +767,22 @@
       if (state.activeProgramsController !== controller || (err && err.code === 'E_ABORTED')) {
         return;
       }
-      state.programsError = (err && err.message) || 'Không thể kết nối máy chủ tra cứu.';
+      const errMsg = (err && err.message) || 'Không thể kết nối máy chủ tra cứu.';
       if (!state.programsLoaded) {
+        state.programsError = errMsg;
         if (els.programSelect) {
           els.programSelect.innerHTML =
             '<option value="">Không tải được danh sách chương trình</option>';
           els.programSelect.disabled = true;
         }
         if (els.statPrograms) els.statPrograms.textContent = '--';
+        renderProgramsDirectory();
+      } else {
+        state.programsError = null;
       }
       setStatus('error', 'Gián đoạn kết nối');
-      if (els.programHint) els.programHint.textContent = state.programsError;
-      renderProgramsDirectory();
-      showToast(state.programsError, 'error');
+      if (els.programHint) els.programHint.textContent = errMsg;
+      showToast(errMsg, 'error');
     } finally {
       if (state.activeProgramsController === controller) {
         state.activeProgramsController = null;
@@ -862,6 +874,7 @@
         overrideCallback();
       } else if (
         state.lastFocusedElement &&
+        document.contains(state.lastFocusedElement) &&
         typeof state.lastFocusedElement.focus === 'function'
       ) {
         state.lastFocusedElement.focus();
@@ -1276,13 +1289,17 @@
       if (state.activeSearchController !== controller || (err && err.code === 'E_ABORTED')) {
         return;
       }
-      renderErrorModal({
-        title:
-          err && err.code === 'E_TIMEOUT' ? 'Hết thời gian chờ phản hồi' : 'Lỗi kết nối máy chủ',
-        message: (err && err.message) || 'Không thể kết nối đến hệ thống tra cứu.',
-        actionHint: 'Vui lòng kiểm tra đường truyền mạng và nhấn Thử lại ngay.',
-        retryable: true,
-      });
+      if (err && err.payload && err.payload.error) {
+        renderErrorModal(err.payload.error);
+      } else {
+        renderErrorModal({
+          title:
+            err && err.code === 'E_TIMEOUT' ? 'Hết thời gian chờ phản hồi' : 'Lỗi kết nối máy chủ',
+          message: (err && err.message) || 'Không thể kết nối đến hệ thống tra cứu.',
+          actionHint: 'Vui lòng kiểm tra đường truyền mạng và nhấn Thử lại ngay.',
+          retryable: true,
+        });
+      }
     } finally {
       if (state.activeSearchController === controller) {
         state.activeSearchController = null;
@@ -1353,18 +1370,31 @@
         els.backToTop.hidden = scrollY < 420;
       }
 
-      if (!prefersReducedMotion && parallaxEls.length && scrollY < 900 && window.innerWidth > 1024) {
+      if (!prefersReducedMotion && parallaxEls.length && window.innerWidth > 1024) {
+        if (scrollY < 900) {
+          parallaxEls.forEach(function (el) {
+            if (el.classList.contains('hero-seal-svg--right')) return;
+            const speed = Number(el.getAttribute('data-parallax')) || 0;
+            el.style.transform = 'translate3d(0, ' + Math.round(scrollY * speed) + 'px, 0)';
+          });
+        }
+      } else if (parallaxEls.length) {
         parallaxEls.forEach(function (el) {
-          const speed = Number(el.getAttribute('data-parallax')) || 0;
-          el.style.transform = 'translate3d(0, ' + Math.round(scrollY * speed) + 'px, 0)';
+          if (el.style.transform) el.style.transform = '';
         });
       }
 
       const marker = scrollY + 140;
       let currentId = 'lookup';
-      for (let i = 0; i < sections.length; i++) {
-        if (sections[i].offsetTop <= marker) {
-          currentId = sections[i].id;
+      const atBottom =
+        scrollY + window.innerHeight >= document.documentElement.scrollHeight - 20;
+      if (atBottom && sections.length) {
+        currentId = sections[sections.length - 1].id;
+      } else {
+        for (let i = 0; i < sections.length; i++) {
+          if (sections[i].offsetTop <= marker) {
+            currentId = sections[i].id;
+          }
         }
       }
       els.navLinks.forEach(function (link) {
@@ -1550,11 +1580,17 @@
         if (!value) return;
         const ok = await copyText(value);
         if (ok) {
-          const originalText = btn.textContent;
+          if (!btn.dataset.originalLabel) {
+            btn.dataset.originalLabel = btn.textContent;
+          }
+          const prevTimer = state.copyTimers.get(btn);
+          if (prevTimer) window.clearTimeout(prevTimer);
           btn.textContent = 'Đã sao chép';
-          window.setTimeout(function () {
-            btn.textContent = originalText;
+          const nextTimer = window.setTimeout(function () {
+            btn.textContent = btn.dataset.originalLabel;
+            state.copyTimers.delete(btn);
           }, 1800);
+          state.copyTimers.set(btn, nextTimer);
         }
         showToast(
           ok ? 'Đã sao chép: ' + value : 'Không thể sao chép tự động.',
