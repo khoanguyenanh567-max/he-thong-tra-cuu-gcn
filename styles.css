@@ -1,3 +1,4 @@
+
 /* ==========================================================================
    HỆ THỐNG TRA CỨU GIẤY CHỨNG NHẬN ĐIỆN TỬ
    Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên
@@ -308,7 +309,7 @@ button {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 14px;
+  gap: 11px;
   min-width: 0;
   flex-shrink: 1;
   transition: opacity var(--transition-fast);
@@ -319,7 +320,7 @@ button {
 }
 
 .brand-logo {
-  height: 46px;
+  height: 37px;
   width: auto;
   aspect-ratio: 3.32 / 1;
   object-fit: contain;
@@ -328,7 +329,7 @@ button {
 
 .brand-divider {
   width: 1px;
-  height: 36px;
+  height: 29px;
   background: linear-gradient(180deg, transparent, var(--color-border-strong), transparent);
   flex-shrink: 0;
 }
@@ -336,12 +337,12 @@ button {
 .brand-text {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
 }
 
 .brand-org {
-  font-size: 0.64rem;
+  font-size: 0.51rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   color: var(--color-text-muted);
@@ -352,7 +353,7 @@ button {
 }
 
 .brand-system {
-  font-size: 1.06rem;
+  font-size: 0.85rem;
   font-weight: 800;
   letter-spacing: 0.012em;
   color: var(--color-navy);
@@ -2733,10 +2734,12 @@ button {
 
 .modal-header {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 22px 24px 18px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0;
+  padding: 26px 24px 20px;
   border-bottom: 1px solid var(--color-border);
   background: linear-gradient(180deg, #f5fafc 0%, #ffffff 100%);
 }
@@ -2755,16 +2758,19 @@ button {
 
 .modal-header__main {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 14px;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  width: 100%;
   min-width: 0;
-  flex: 1;
 }
 
 .modal-status-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
+  width: 58px;
+  height: 58px;
+  border-radius: 17px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2775,8 +2781,8 @@ button {
 }
 
 .modal-status-icon svg {
-  width: 24px;
-  height: 24px;
+  width: 29px;
+  height: 29px;
 }
 
 .modal-status-icon--success {
@@ -2804,12 +2810,13 @@ button {
 }
 
 .modal-header__meta {
+  width: 100%;
   min-width: 0;
-  flex: 1;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 5px;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
 }
 
 .modal-badge {
@@ -2859,33 +2866,7 @@ button {
 }
 
 .modal-close {
-  width: 36px;
-  height: 36px;
-  margin-top: 2px;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  background: var(--color-white);
-  color: var(--color-text-muted);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: border-color var(--transition-fast), color var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
-}
-
-.modal-close:hover {
-  border-color: var(--color-primary);
-  color: var(--color-navy);
-  background: var(--color-surface-soft);
-}
-
-.modal-close:active {
-  transform: scale(0.95);
-}
-
-.modal-close svg {
-  width: 17px;
-  height: 17px;
+  display: none !important;
 }
 
 .modal-body {
@@ -3436,11 +3417,11 @@ button {
   }
 
   .brand {
-    gap: 10px;
+    gap: 8px;
   }
 
   .brand-logo {
-    height: 36px;
+    height: 29px;
   }
 
   .brand-divider {
@@ -3449,12 +3430,12 @@ button {
 
   .brand-org {
     white-space: normal;
-    font-size: 0.58rem;
+    font-size: 0.48rem;
   }
 
   .brand-system {
     white-space: normal;
-    font-size: 0.93rem;
+    font-size: 0.74rem;
     line-height: 1.24;
   }
 
@@ -3579,7 +3560,7 @@ button {
   }
 
   .modal-header {
-    padding: 18px 18px 16px;
+    padding: 22px 18px 18px;
   }
 
   .modal-body {
@@ -3620,19 +3601,19 @@ button {
   }
 
   .modal-header__main {
-    align-items: flex-start;
+    align-items: center;
     gap: 10px;
   }
 
   .modal-status-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
   }
 
   .modal-status-icon svg {
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
   }
 
   .modal-title {
