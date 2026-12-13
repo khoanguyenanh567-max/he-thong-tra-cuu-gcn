@@ -328,7 +328,7 @@ button {
 
 .brand-divider {
   width: 1px;
-  height: 38px;
+  height: 42px;
   background: linear-gradient(180deg, transparent, var(--color-border-strong), transparent);
   flex-shrink: 0;
 }
@@ -352,7 +352,7 @@ button {
 }
 
 .brand-system {
-  font-size: 1.06rem;
+  font-size: clamp(1.14rem, 1.48vw, 1.32rem);
   font-weight: 800;
   letter-spacing: 0.012em;
   color: var(--color-navy);
@@ -646,7 +646,7 @@ button {
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.02em;
-  background: linear-gradient(115deg, #0b586d 0%, #168a9b 44%, #2bc0d4 82%, #7fc9d6 100%);
+  background: linear-gradient(115deg, #0b4f6c 0%, #127499 42%, #168a9b 74%, #24a8b8 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -3421,7 +3421,8 @@ button {
 
   .brand-system {
     white-space: normal;
-    font-size: 0.94rem;
+    font-size: 1.16rem;
+    line-height: 1.22;
   }
 
   .hero-stage {
