@@ -2658,12 +2658,15 @@ button {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  opacity: 0;
-  transition: opacity var(--transition-fast);
+  pointer-events: none;
 }
 
 .modal.is-open {
-  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal.is-closing {
+  pointer-events: none;
 }
 
 .modal[hidden] {
@@ -2675,6 +2678,19 @@ button {
   inset: 0;
   background: rgba(12, 27, 42, 0.62);
   backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 190ms ease-in;
+}
+
+.modal.is-open .modal-backdrop {
+  opacity: 1;
+  transition: opacity 240ms ease-out;
+}
+
+.modal.is-closing .modal-backdrop {
+  opacity: 0;
+  transition: opacity 190ms ease-in;
 }
 
 .modal-dialog {
@@ -2690,8 +2706,16 @@ button {
   border: 1px solid var(--color-border-strong);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
-  transform: translateY(14px) scale(0.975);
-  transition: transform var(--transition-base);
+  opacity: 0;
+  transform: translate3d(0, 10px, 0) scale(0.965);
+  transition:
+    opacity 190ms ease-in,
+    transform 190ms ease-in;
+}
+
+.modal.is-open .modal-dialog,
+.modal.is-closing .modal-dialog {
+  will-change: opacity, transform;
 }
 
 .modal--warning .modal-dialog,
@@ -2728,7 +2752,19 @@ button {
 }
 
 .modal.is-open .modal-dialog {
-  transform: translateY(0) scale(1);
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 240ms ease-out,
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modal.is-closing .modal-dialog {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0) scale(0.965);
+  transition:
+    opacity 190ms ease-in,
+    transform 190ms ease-in;
 }
 
 .modal-header {
@@ -3652,6 +3688,10 @@ button {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .modal-dialog {
+    transform: none;
   }
 
   .reveal {
