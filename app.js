@@ -14,6 +14,7 @@
   const REQUEST_TIMEOUT_MS = Number(CONFIG.timeoutMs) > 0 ? Number(CONFIG.timeoutMs) : 25000;
   const INITIAL_VISIBLE_PROGRAMS = 6;
   const FILTER_DEBOUNCE_MS = 120;
+  const MODAL_CLOSE_DURATION_MS = 190;
 
   const state = {
     programs: [],
@@ -26,6 +27,7 @@
     isSearching: false,
     activeProgramsController: null,
     activeSearchController: null,
+    modalOpenFrames: new WeakMap(),
     modalCloseTimers: new WeakMap(),
     lastFocusedElement: null,
     highlightTimer: null,
@@ -157,6 +159,12 @@
   function isInAppBrowser() {
     const ua = navigator.userAgent || navigator.vendor || window.opera || '';
     return /FBAN|FBAV|Instagram|Zalo|Line|BytedanceWebview|TikTok|Messenger/i.test(ua);
+  }
+
+  function isReducedMotionPreferred() {
+    return Boolean(
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
   }
 
   function syncStepCompletionUI() {
@@ -765,7 +773,7 @@
   }
 
   /* ========================================================================
-     Quản lý Modal (chống kẹt cuộn & hỗ trợ Focus Trap chuẩn tiếp cận)
+     Quản lý Modal (animation mượt, chống kẹt trạng thái & hỗ trợ Focus Trap)
      ======================================================================== */
   function getFocusableElements(container) {
     if (!container) return [];
@@ -794,6 +802,16 @@
     }
   }
 
+  function clearModalOpenFrame(modalEl) {
+    if (!modalEl) return;
+    const frameIds = state.modalOpenFrames.get(modalEl);
+    if (frameIds) {
+      if (frameIds.outer) window.cancelAnimationFrame(frameIds.outer);
+      if (frameIds.inner) window.cancelAnimationFrame(frameIds.inner);
+      state.modalOpenFrames.delete(modalEl);
+    }
+  }
+
   function clearModalTimer(modalEl) {
     if (!modalEl) return;
     const existingTimer = state.modalCloseTimers.get(modalEl);
@@ -805,25 +823,58 @@
 
   function forceHideModalImmediate(modalEl) {
     if (!modalEl) return;
+    clearModalOpenFrame(modalEl);
     clearModalTimer(modalEl);
-    modalEl.classList.remove('is-open');
+    modalEl.classList.remove('is-open', 'is-closing');
     modalEl.hidden = true;
     document.body.classList.remove('modal-open');
   }
 
+  function focusModalInitialElement(modalEl) {
+    if (!modalEl) return;
+    if (els.resultModalClose && els.resultModalClose.offsetParent !== null) {
+      els.resultModalClose.focus();
+      return;
+    }
+    const dialog = modalEl.querySelector('.modal-dialog');
+    const focusables = getFocusableElements(dialog);
+    if (focusables.length) {
+      focusables[0].focus();
+    }
+  }
+
   function openModal(modalEl) {
     if (!modalEl) return;
+    clearModalOpenFrame(modalEl);
     clearModalTimer(modalEl);
-    state.lastFocusedElement = document.activeElement;
+
+    if (modalEl.hidden) {
+      state.lastFocusedElement = document.activeElement;
+    }
+
+    modalEl.classList.remove('is-closing', 'is-open');
     modalEl.hidden = false;
     document.body.classList.add('modal-open');
 
-    window.requestAnimationFrame(function () {
+    // Ép trình duyệt cập nhật trạng thái ẩn ban đầu trước khi kích hoạt transition mở
+    void modalEl.offsetWidth;
+
+    if (isReducedMotionPreferred()) {
       modalEl.classList.add('is-open');
-      if (els.resultModalClose) {
-        els.resultModalClose.focus();
-      }
+      focusModalInitialElement(modalEl);
+      return;
+    }
+
+    const frameState = { outer: 0, inner: 0 };
+    frameState.outer = window.requestAnimationFrame(function () {
+      frameState.inner = window.requestAnimationFrame(function () {
+        state.modalOpenFrames.delete(modalEl);
+        if (modalEl.hidden) return;
+        modalEl.classList.add('is-open');
+        focusModalInitialElement(modalEl);
+      });
     });
+    state.modalOpenFrames.set(modalEl, frameState);
   }
 
   function closeModalElement(modalEl, overrideCallback) {
@@ -832,13 +883,15 @@
       return;
     }
 
+    clearModalOpenFrame(modalEl);
+
     if (state.modalCloseTimers.has(modalEl)) {
       return;
     }
 
-    modalEl.classList.remove('is-open');
-    const timerId = window.setTimeout(function () {
+    const finishClose = function () {
       state.modalCloseTimers.delete(modalEl);
+      modalEl.classList.remove('is-open', 'is-closing');
       modalEl.hidden = true;
       document.body.classList.remove('modal-open');
 
@@ -851,8 +904,17 @@
       ) {
         state.lastFocusedElement.focus();
       }
-    }, 190);
+    };
 
+    modalEl.classList.remove('is-open');
+
+    if (isReducedMotionPreferred()) {
+      finishClose();
+      return;
+    }
+
+    modalEl.classList.add('is-closing');
+    const timerId = window.setTimeout(finishClose, MODAL_CLOSE_DURATION_MS);
     state.modalCloseTimers.set(modalEl, timerId);
   }
 
@@ -1396,8 +1458,7 @@
       .filter(Boolean);
 
     const parallaxEls = Array.from(document.querySelectorAll('[data-parallax]'));
-    const prefersReducedMotion =
-      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const prefersReducedMotion = isReducedMotionPreferred();
 
     let scrollTicking = false;
 
@@ -1678,6 +1739,7 @@
       if (state.activeSearchController) state.activeSearchController.abort();
       if (state.highlightTimer) window.clearTimeout(state.highlightTimer);
       if (state.filterDebounceTimer) window.clearTimeout(state.filterDebounceTimer);
+      clearModalOpenFrame(els.resultModal);
       clearModalTimer(els.resultModal);
     });
   }
