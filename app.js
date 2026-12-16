@@ -24,8 +24,12 @@
   const WARM_TIMEOUT_MS = 18000;
   const SEARCH_MAX_RETRIES = 1;
   const SEARCH_RETRY_DELAY_MS = 600;
-  const STORAGE_NOTICE_TEXT =
+  const DEFAULT_STORAGE_NOTICE_TEXT =
     'Vui lòng truy cập đường dẫn và tải giấy chứng nhận về thiết bị cá nhân để lưu trữ. Do thư mục lưu trữ dùng chung sẽ được Ban Tổ chức tiến hành xóa trong thời gian tới, đề nghị các cá nhân chủ động tải xuống trước khi thư mục ngừng hoạt động để tránh mất quyền truy cập và ảnh hưởng đến việc lưu trữ giấy chứng nhận.';
+  const STORAGE_NOTICE_TEXT =
+    typeof CONFIG.storageNoticeText === 'string' && CONFIG.storageNoticeText.trim()
+      ? CONFIG.storageNoticeText.trim()
+      : DEFAULT_STORAGE_NOTICE_TEXT;
 
   const state = {
     programs: [],
@@ -42,6 +46,8 @@
     activeWarmController: null,
     warmDebounceTimer: null,
     warmedPrograms: Object.create(null),
+    recalcLayout: null,
+    layoutObserver: null,
     modalOpenFrames: new WeakMap(),
     modalCloseTimers: new WeakMap(),
     lastFocusedElement: null,
@@ -865,6 +871,31 @@
     }
   }
 
+  function formatSyncedTime(isoStr) {
+    if (!isoStr) return '';
+    try {
+      const date = new Date(isoStr);
+      if (Number.isNaN(date.getTime())) return '';
+      const pad = function (n) {
+        return String(n).padStart(2, '0');
+      };
+      return (
+        'Đồng bộ lúc ' +
+        pad(date.getHours()) +
+        ':' +
+        pad(date.getMinutes()) +
+        ' · ' +
+        pad(date.getDate()) +
+        '/' +
+        pad(date.getMonth() + 1) +
+        '/' +
+        date.getFullYear()
+      );
+    } catch (_) {
+      return '';
+    }
+  }
+
   function applyProgramsPayload(programs, syncedAt) {
     state.programs = programs;
     state.programsLoaded = true;
@@ -882,11 +913,15 @@
           : '0 chương trình';
     }
     if (els.statSynced) {
-      els.statSynced.textContent = '';
-      els.statSynced.hidden = true;
+      const syncedLabel = formatSyncedTime(state.syncedAt);
+      els.statSynced.textContent = syncedLabel;
+      els.statSynced.hidden = !syncedLabel;
     }
     setStatus('ready', 'Hệ thống đang hoạt động');
     updateSubmitAvailability();
+    if (typeof state.recalcLayout === 'function') {
+      window.requestAnimationFrame(state.recalcLayout);
+    }
   }
 
   async function loadPrograms(forceRefresh) {
@@ -1304,9 +1339,12 @@
 
     if (typeof match.score === 'number') {
       const scorePill = document.createElement('span');
-      if (match.score >= 0.98) {
+      if (match.score >= 0.995) {
         scorePill.className = 'result-pill result-pill--exact';
         scorePill.textContent = 'Khớp chính xác';
+      } else if (match.score >= 0.98) {
+        scorePill.className = 'result-pill result-pill--accentless';
+        scorePill.textContent = 'Khớp họ tên (không dấu)';
       } else {
         scorePill.className = 'result-pill';
         scorePill.textContent = 'Độ khớp ~' + Math.round(match.score * 100) + '%';
@@ -1357,12 +1395,59 @@
       actions.appendChild(downloadLink);
     }
 
+    const shareUrl = isSafeHttpUrl(match.viewUrl)
+      ? match.viewUrl
+      : isSafeHttpUrl(match.downloadUrl)
+        ? match.downloadUrl
+        : '';
+    if (shareUrl) {
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'btn-result-copy';
+      copyBtn.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
+        '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>' +
+        '<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>' +
+        '</svg><span class="btn-result-copy__label">Sao chép liên kết</span>';
+      copyBtn.addEventListener('click', async function () {
+        const ok = await copyText(shareUrl);
+        if (ok) {
+          const labelEl = copyBtn.querySelector('.btn-result-copy__label');
+          copyBtn.classList.add('is-copied');
+          if (labelEl) labelEl.textContent = 'Đã sao chép';
+          const prevTimer = state.copyTimers.get(copyBtn);
+          if (prevTimer) window.clearTimeout(prevTimer);
+          const nextTimer = window.setTimeout(function () {
+            copyBtn.classList.remove('is-copied');
+            if (labelEl) labelEl.textContent = 'Sao chép liên kết';
+            state.copyTimers.delete(copyBtn);
+          }, 1800);
+          state.copyTimers.set(copyBtn, nextTimer);
+        }
+        showToast(
+          ok
+            ? 'Đã sao chép liên kết giấy chứng nhận.'
+            : 'Không thể sao chép tự động. Vui lòng nhấn giữ nút Xem bản gốc để sao chép.',
+          ok ? 'success' : 'error'
+        );
+      });
+      actions.appendChild(copyBtn);
+    }
+
     item.appendChild(head);
     item.appendChild(actions);
     return item;
   }
 
-  function renderModalFooter(primaryAction) {
+  function buildInAppModalTip() {
+    const tip = document.createElement('p');
+    tip.className = 'result-inapp-tip';
+    tip.textContent =
+      'Mẹo cho trình duyệt tích hợp (Zalo, Facebook, Messenger...): Nếu nút Tải xuống không phản hồi, hãy chọn Sao chép liên kết rồi dán vào trình duyệt Chrome hoặc Safari.';
+    return tip;
+  }
+
+  function renderModalFooter(primaryAction, secondaryAction) {
     if (!els.resultModalFooter) return;
     els.resultModalFooter.innerHTML = '';
 
@@ -1374,6 +1459,17 @@
       closeModalElement(els.resultModal);
     });
     els.resultModalFooter.appendChild(closeBtn);
+
+    if (secondaryAction) {
+      const secBtn = document.createElement('button');
+      secBtn.type = 'button';
+      secBtn.className = 'btn-result-secondary';
+      secBtn.textContent = secondaryAction.label;
+      secBtn.addEventListener('click', function () {
+        closeModalElement(els.resultModal, secondaryAction.onClick);
+      });
+      els.resultModalFooter.appendChild(secBtn);
+    }
 
     if (primaryAction) {
       const actBtn = document.createElement('button');
@@ -1406,6 +1502,9 @@
 
     // Thông báo bắt buộc về lưu trữ cá nhân khi tìm thấy giấy chứng nhận hợp lệ
     els.resultModalBody.appendChild(buildStorageNotice());
+    if (isInAppBrowser()) {
+      els.resultModalBody.appendChild(buildInAppModalTip());
+    }
 
     const note = document.createElement('p');
     note.className = 'modal-hint modal-hint--success result-note';
@@ -1451,6 +1550,9 @@
 
     // Thông báo bắt buộc về lưu trữ cá nhân khi tìm thấy giấy chứng nhận hợp lệ
     els.resultModalBody.appendChild(buildStorageNotice());
+    if (isInAppBrowser()) {
+      els.resultModalBody.appendChild(buildInAppModalTip());
+    }
 
     renderModalFooter({
       label: 'Tra cứu lại',
@@ -1487,22 +1589,36 @@
     els.resultModalBody.appendChild(msg);
     els.resultModalBody.appendChild(hint);
 
-    renderModalFooter({
-      label: 'Nhập lại họ và tên',
-      onClick: function () {
-        if (els.fullnameInput) {
-          els.fullnameInput.focus();
-          els.fullnameInput.select();
-        }
+    renderModalFooter(
+      {
+        label: 'Nhập lại họ và tên',
+        onClick: function () {
+          if (els.fullnameInput) {
+            els.fullnameInput.focus();
+            els.fullnameInput.select();
+          }
+        },
       },
-    });
+      {
+        label: 'Liên hệ hỗ trợ',
+        onClick: function () {
+          const contactEl = document.getElementById('contact');
+          if (contactEl && typeof contactEl.scrollIntoView === 'function') {
+            contactEl.scrollIntoView({
+              behavior: isReducedMotionPreferred() ? 'auto' : 'smooth',
+              block: 'start',
+            });
+          }
+        },
+      }
+    );
     announceLiveStatus('Không tìm thấy giấy chứng nhận phù hợp.');
     openModal(els.resultModal);
   }
 
   function renderErrorModal(errObj) {
     const code = (errObj && errObj.code) || '';
-    const isWarning = code === 'E_VALIDATION' || code === 'E_RATE_LIMIT';
+    const isWarning = code === 'E_VALIDATION' || code === 'E_RATE_LIMIT' || code === 'E_BUSY';
     const badgeVariant = isWarning ? 'warning' : 'error';
     const badgeLabel = isWarning ? 'LƯU Ý THAO TÁC' : 'LỖI KẾT NỐI / HỆ THỐNG';
     const title = (errObj && errObj.title) || 'Không thể hoàn tất tra cứu';
@@ -1734,13 +1850,45 @@
   /* ========================================================================
      Điều hướng Mobile, Scroll-spy tối ưu rAF, Parallax nhẹ & Hiệu ứng xuất hiện
      ======================================================================== */
-  function setMobileNav(open) {
+  function handleMobileNavKeydown(e) {
+    if (!els.navMenu || !els.navMenu.classList.contains('is-open') || e.key !== 'Tab') return;
+    const focusables = getFocusableElements(els.navMenu);
+    if (els.navToggle && !els.navToggle.hidden && els.navToggle.offsetParent !== null) {
+      focusables.unshift(els.navToggle);
+    }
+    if (!focusables.length) return;
+
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
+  function setMobileNav(open, restoreFocus) {
     if (!els.navMenu || !els.navToggle || !els.navBackdrop) return;
+    const wasOpen = els.navMenu.classList.contains('is-open');
     els.navMenu.classList.toggle('is-open', open);
     els.navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     els.navToggle.setAttribute('aria-label', open ? 'Đóng menu điều hướng' : 'Mở menu điều hướng');
     els.navBackdrop.hidden = !open;
     document.body.classList.toggle('nav-open', open);
+
+    if (open && !wasOpen) {
+      const focusables = getFocusableElements(els.navMenu);
+      if (focusables.length) {
+        window.requestAnimationFrame(function () {
+          focusables[0].focus();
+        });
+      }
+    } else if (!open && wasOpen && restoreFocus) {
+      els.navToggle.focus();
+    }
   }
 
   function initScrollAndReveal() {
@@ -1810,8 +1958,8 @@
           : Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
 
       if (els.scrollProgress) {
-        const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollY / docHeight) * 100)) : 0;
-        els.scrollProgress.style.width = pct.toFixed(1) + '%';
+        const ratio = docHeight > 0 ? Math.min(1, Math.max(0, scrollY / docHeight)) : 0;
+        els.scrollProgress.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
       }
 
       if (els.backToTop) {
@@ -1870,6 +2018,23 @@
         measureLayout();
         updateOnScroll();
       }, 150);
+    }
+
+    state.recalcLayout = function () {
+      measureLayout();
+      updateOnScroll();
+    };
+
+    if (typeof window.ResizeObserver === 'function' && document.body) {
+      let bodyResizeTimer = null;
+      state.layoutObserver = new window.ResizeObserver(function () {
+        if (bodyResizeTimer) window.clearTimeout(bodyResizeTimer);
+        bodyResizeTimer = window.setTimeout(function () {
+          measureLayout();
+          updateOnScroll();
+        }, 120);
+      });
+      state.layoutObserver.observe(document.body);
     }
 
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -2030,7 +2195,11 @@
 
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Tab') {
-        handleModalKeydown(e);
+        if (els.resultModal && !els.resultModal.hidden) {
+          handleModalKeydown(e);
+        } else if (els.navMenu && els.navMenu.classList.contains('is-open')) {
+          handleMobileNavKeydown(e);
+        }
         return;
       }
       if (e.key !== 'Escape') return;
@@ -2039,7 +2208,7 @@
         return;
       }
       if (els.navMenu && els.navMenu.classList.contains('is-open')) {
-        setMobileNav(false);
+        setMobileNav(false, true);
       }
     });
 
@@ -2106,6 +2275,7 @@
       cancelPendingWarm();
       if (state.highlightTimer) window.clearTimeout(state.highlightTimer);
       if (state.filterDebounceTimer) window.clearTimeout(state.filterDebounceTimer);
+      if (state.layoutObserver) state.layoutObserver.disconnect();
       clearModalOpenFrame(els.resultModal);
       clearModalTimer(els.resultModal);
     });
