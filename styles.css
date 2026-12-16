@@ -994,12 +994,19 @@ button {
   appearance: none;
   padding: 12px 44px 12px 46px;
   cursor: pointer;
+  color: var(--color-navy);
+  font-weight: 600;
+  transition: color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
 }
 
 .form-select.is-placeholder {
-  color: #8799a8;
+  color: rgba(20, 40, 61, 0.44);
   font-weight: 400;
-  opacity: 0.92;
+}
+
+.form-select.has-value {
+  color: var(--color-navy);
+  font-weight: 600;
 }
 
 .form-select option {
@@ -1008,7 +1015,7 @@ button {
 }
 
 .form-select option[value=""] {
-  color: #8799a8;
+  color: rgba(20, 40, 61, 0.48);
   font-weight: 400;
 }
 
@@ -1059,9 +1066,9 @@ button {
 }
 
 .form-input::placeholder {
-  color: #8799a8;
+  color: rgba(20, 40, 61, 0.44);
   font-weight: 400;
-  opacity: 0.92;
+  opacity: 1;
 }
 
 .form-input.is-invalid {
