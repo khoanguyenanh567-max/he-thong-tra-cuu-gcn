@@ -1,3 +1,8 @@
+
+
+
+Biểu tượng CSS
+styles
 /* ==========================================================================
    HỆ THỐNG TRA CỨU GIẤY CHỨNG NHẬN ĐIỆN TỬ
    Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên
@@ -604,113 +609,169 @@ button {
   filter: blur(34px);
 }
 
-/* Khối gradient mờ viền chuyển động nhẹ tăng chiều sâu nền (GPU-composited) */
+/* Khối gradient mờ viền chuyển động lơ lửng & to nhỏ nhẹ nhàng dưới nền (GPU-composited) */
 .ambient-blob {
   position: absolute;
   z-index: 0;
-  border-radius: 46% 54% 62% 38% / 44% 52% 48% 56%;
-  filter: blur(76px);
+  border-radius: 48% 52% 60% 40% / 44% 54% 46% 56%;
+  filter: blur(72px);
   pointer-events: none;
   will-change: transform;
   transform: translate3d(0, 0, 0);
 }
 
 .ambient-blob--hero-1 {
-  width: 520px;
-  height: 440px;
+  width: 560px;
+  height: 470px;
   top: -110px;
-  left: -130px;
+  left: -120px;
   background: radial-gradient(
-    ellipse at 45% 45%,
-    rgba(127, 201, 214, 0.34) 0%,
-    rgba(22, 138, 155, 0.14) 48%,
-    rgba(22, 138, 155, 0) 76%
+    ellipse at 46% 46%,
+    rgba(127, 201, 214, 0.44) 0%,
+    rgba(22, 138, 155, 0.2) 45%,
+    rgba(22, 138, 155, 0) 74%
   );
-  animation: ambientBlobDriftA 22s ease-in-out infinite alternate;
+  animation: ambientBlobDriftA 18s ease-in-out infinite;
 }
 
 .ambient-blob--hero-2 {
-  width: 560px;
-  height: 480px;
-  top: 18%;
-  right: -150px;
-  background: radial-gradient(
-    ellipse at 50% 50%,
-    rgba(22, 138, 155, 0.22) 0%,
-    rgba(127, 201, 214, 0.16) 46%,
-    rgba(22, 138, 155, 0) 76%
-  );
-  animation: ambientBlobDriftB 26s ease-in-out infinite alternate;
-}
-
-.ambient-blob--hero-3 {
-  width: 460px;
-  height: 360px;
-  bottom: -90px;
-  left: 28%;
-  background: radial-gradient(
-    ellipse at 50% 50%,
-    rgba(127, 201, 214, 0.28) 0%,
-    rgba(20, 40, 61, 0.08) 52%,
-    rgba(20, 40, 61, 0) 78%
-  );
-  animation: ambientBlobDriftC 24s ease-in-out infinite alternate;
-}
-
-.ambient-blob--programs {
-  width: 480px;
-  height: 400px;
-  bottom: -140px;
-  left: -120px;
-  background: radial-gradient(
-    ellipse at 50% 50%,
-    rgba(127, 201, 214, 0.28) 0%,
-    rgba(22, 138, 155, 0.11) 50%,
-    rgba(22, 138, 155, 0) 76%
-  );
-  animation: ambientBlobDriftB 25s ease-in-out infinite alternate;
-}
-
-.ambient-blob--guide {
-  width: 460px;
-  height: 380px;
-  top: 22%;
+  width: 600px;
+  height: 510px;
+  top: 12%;
   right: -140px;
   background: radial-gradient(
     ellipse at 50% 50%,
-    rgba(127, 201, 214, 0.24) 0%,
-    rgba(22, 138, 155, 0.09) 50%,
-    rgba(22, 138, 155, 0) 76%
+    rgba(22, 138, 155, 0.28) 0%,
+    rgba(127, 201, 214, 0.22) 46%,
+    rgba(22, 138, 155, 0) 74%
   );
-  animation: ambientBlobDriftA 27s ease-in-out infinite alternate;
+  animation: ambientBlobDriftB 21s ease-in-out infinite;
+}
+
+.ambient-blob--hero-3 {
+  width: 500px;
+  height: 390px;
+  bottom: -85px;
+  left: 26%;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(127, 201, 214, 0.36) 0%,
+    rgba(20, 40, 61, 0.11) 50%,
+    rgba(20, 40, 61, 0) 76%
+  );
+  animation: ambientBlobDriftC 19s ease-in-out infinite;
+}
+
+.ambient-blob--programs {
+  width: 520px;
+  height: 430px;
+  bottom: -130px;
+  left: -120px;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(127, 201, 214, 0.36) 0%,
+    rgba(22, 138, 155, 0.15) 48%,
+    rgba(22, 138, 155, 0) 74%
+  );
+  animation: ambientBlobDriftB 20s ease-in-out infinite;
+}
+
+.ambient-blob--programs-2 {
+  width: 420px;
+  height: 360px;
+  top: 12%;
+  right: -100px;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(22, 138, 155, 0.18) 0%,
+    rgba(127, 201, 214, 0.16) 46%,
+    rgba(22, 138, 155, 0) 74%
+  );
+  animation: ambientBlobDriftA 22s ease-in-out -6s infinite;
+}
+
+.ambient-blob--guide {
+  width: 500px;
+  height: 410px;
+  top: 16%;
+  right: -130px;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(127, 201, 214, 0.34) 0%,
+    rgba(22, 138, 155, 0.14) 48%,
+    rgba(22, 138, 155, 0) 74%
+  );
+  animation: ambientBlobDriftA 21s ease-in-out infinite;
+}
+
+.ambient-blob--guide-2 {
+  width: 420px;
+  height: 350px;
+  bottom: -110px;
+  left: -90px;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(22, 138, 155, 0.16) 0%,
+    rgba(127, 201, 214, 0.18) 46%,
+    rgba(22, 138, 155, 0) 74%
+  );
+  animation: ambientBlobDriftC 19s ease-in-out -5s infinite;
 }
 
 .ambient-blob--faq {
-  width: 460px;
-  height: 390px;
-  top: -110px;
-  right: 12%;
+  width: 500px;
+  height: 420px;
+  top: -100px;
+  right: 8%;
   background: radial-gradient(
     ellipse at 50% 50%,
-    rgba(127, 201, 214, 0.26) 0%,
-    rgba(22, 138, 155, 0.1) 48%,
-    rgba(22, 138, 155, 0) 76%
+    rgba(127, 201, 214, 0.34) 0%,
+    rgba(22, 138, 155, 0.14) 48%,
+    rgba(22, 138, 155, 0) 74%
   );
-  animation: ambientBlobDriftC 23s ease-in-out infinite alternate;
+  animation: ambientBlobDriftC 20s ease-in-out infinite;
+}
+
+.ambient-blob--faq-2 {
+  width: 440px;
+  height: 370px;
+  bottom: -120px;
+  left: 6%;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(22, 138, 155, 0.18) 0%,
+    rgba(127, 201, 214, 0.16) 46%,
+    rgba(22, 138, 155, 0) 74%
+  );
+  animation: ambientBlobDriftB 22s ease-in-out -7s infinite;
 }
 
 .ambient-blob--contact {
-  width: 440px;
-  height: 360px;
-  top: -110px;
-  left: -110px;
+  width: 480px;
+  height: 390px;
+  top: -100px;
+  left: -100px;
   background: radial-gradient(
     ellipse at 50% 50%,
-    rgba(127, 201, 214, 0.24) 0%,
-    rgba(22, 138, 155, 0.09) 50%,
-    rgba(22, 138, 155, 0) 76%
+    rgba(127, 201, 214, 0.34) 0%,
+    rgba(22, 138, 155, 0.14) 48%,
+    rgba(22, 138, 155, 0) 74%
   );
-  animation: ambientBlobDriftA 26s ease-in-out infinite alternate;
+  animation: ambientBlobDriftA 20s ease-in-out infinite;
+}
+
+.ambient-blob--contact-2 {
+  width: 430px;
+  height: 360px;
+  bottom: -110px;
+  right: -90px;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(22, 138, 155, 0.18) 0%,
+    rgba(127, 201, 214, 0.18) 46%,
+    rgba(22, 138, 155, 0) 74%
+  );
+  animation: ambientBlobDriftB 23s ease-in-out -6s infinite;
 }
 
 .hero-seal-svg {
@@ -1506,7 +1567,7 @@ button {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 24px 26px;
+  padding: 20px 26px;
   color: var(--color-white);
   transition: background var(--transition-fast);
   border-radius: var(--radius-md);
@@ -4120,38 +4181,38 @@ button {
 }
 
 @keyframes ambientBlobDriftA {
-  0% {
+  0%, 100% {
     transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
   }
-  50% {
-    transform: translate3d(34px, -22px, 0) scale(1.07) rotate(6deg);
+  33% {
+    transform: translate3d(42px, -28px, 0) scale(1.13) rotate(6deg);
   }
-  100% {
-    transform: translate3d(-18px, 24px, 0) scale(0.96) rotate(-4deg);
+  66% {
+    transform: translate3d(-24px, 26px, 0) scale(0.91) rotate(-5deg);
   }
 }
 
 @keyframes ambientBlobDriftB {
-  0% {
+  0%, 100% {
     transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
   }
-  50% {
-    transform: translate3d(-32px, 26px, 0) scale(1.06) rotate(-5deg);
+  35% {
+    transform: translate3d(-44px, 30px, 0) scale(1.12) rotate(-6deg);
   }
-  100% {
-    transform: translate3d(20px, -20px, 0) scale(0.97) rotate(5deg);
+  70% {
+    transform: translate3d(26px, -24px, 0) scale(0.92) rotate(5deg);
   }
 }
 
 @keyframes ambientBlobDriftC {
-  0% {
+  0%, 100% {
     transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
   }
-  50% {
-    transform: translate3d(26px, 18px, 0) scale(1.05) rotate(4deg);
+  33% {
+    transform: translate3d(34px, 24px, 0) scale(1.11) rotate(5deg);
   }
-  100% {
-    transform: translate3d(-24px, -16px, 0) scale(0.98) rotate(-3deg);
+  66% {
+    transform: translate3d(-30px, -20px, 0) scale(0.92) rotate(-4deg);
   }
 }
 
@@ -4440,7 +4501,7 @@ button {
   }
 
   .stat-card {
-    padding: 18px 18px;
+    padding: 16px 18px;
     gap: 14px;
   }
 
