@@ -903,12 +903,14 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  min-height: 28px;
 }
 
 .form-label {
   display: inline-flex;
   align-items: center;
   gap: 9px;
+  min-height: 28px;
   font-size: 0.86rem;
   font-weight: 700;
   color: var(--color-navy);
@@ -962,14 +964,16 @@ button {
 
 .form-control {
   width: 100%;
+  height: 52px;
   min-height: 52px;
   border: 1.5px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   background: var(--color-surface-elevated);
   color: var(--color-navy);
   font-size: 0.93rem;
-  font-weight: 500;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+  font-weight: 600;
+  line-height: 1.45;
+  transition: color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
 }
 
 .form-control:hover:not(:disabled) {
@@ -986,7 +990,7 @@ button {
 
 .form-control:disabled {
   background: var(--color-surface-tint);
-  color: var(--color-text-muted);
+  color: rgba(20, 40, 61, 0.44);
   cursor: not-allowed;
 }
 
@@ -994,9 +998,6 @@ button {
   appearance: none;
   padding: 12px 44px 12px 46px;
   cursor: pointer;
-  color: var(--color-navy);
-  font-weight: 600;
-  transition: color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
 }
 
 .form-select.is-placeholder {
@@ -1019,23 +1020,37 @@ button {
   font-weight: 400;
 }
 
-.select-icon {
+.select-icon,
+.input-icon {
   position: absolute;
   left: 16px;
   top: 50%;
   transform: translateY(-50%);
   width: 18px;
   height: 18px;
-  color: var(--color-text-muted);
+  color: rgba(20, 40, 61, 0.46);
   pointer-events: none;
   transition: color var(--transition-fast);
 }
 
-.select-wrapper:focus-within .select-icon {
+.select-wrapper:focus-within .select-icon,
+.input-wrapper:focus-within .input-icon {
   color: var(--color-primary);
 }
 
-.select-icon svg {
+.form-group.is-done .select-icon,
+.form-group.is-done .input-icon {
+  color: var(--color-success);
+}
+
+.form-group.is-done .select-wrapper:focus-within .select-icon,
+.form-group.is-done .input-wrapper:focus-within .input-icon {
+  color: var(--color-primary);
+}
+
+.select-icon svg,
+.input-icon svg {
+  display: block;
   width: 100%;
   height: 100%;
 }
@@ -1049,7 +1064,7 @@ button {
   height: 18px;
   color: var(--color-primary-dark);
   pointer-events: none;
-  transition: transform var(--transition-fast);
+  transition: color var(--transition-fast), transform var(--transition-fast);
 }
 
 .select-wrapper:focus-within .select-caret {
@@ -1057,6 +1072,7 @@ button {
 }
 
 .select-caret svg {
+  display: block;
   width: 100%;
   height: 100%;
 }
@@ -1077,30 +1093,15 @@ button {
   box-shadow: 0 0 0 4px rgba(192, 57, 57, 0.12);
 }
 
+.form-select.has-value,
 .form-input.is-valid {
   border-color: var(--color-success);
   background: var(--color-white);
 }
 
-.input-icon {
-  position: absolute;
-  left: 16px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 18px;
-  height: 18px;
-  color: var(--color-text-muted);
-  pointer-events: none;
-  transition: color var(--transition-fast);
-}
-
-.input-wrapper:focus-within .input-icon {
-  color: var(--color-primary);
-}
-
-.input-icon svg {
-  width: 100%;
-  height: 100%;
+.form-select.has-value:focus,
+.form-input.is-valid:focus {
+  border-color: var(--color-primary);
 }
 
 .input-clear-btn {
@@ -4265,6 +4266,11 @@ button {
 }
 
 @media (max-width: 420px) {
+  .form-label-row {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
   .brand {
     gap: 8px;
   }
