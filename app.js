@@ -476,7 +476,7 @@
       if (!response.ok) {
         const errMsg =
           (parsed && parsed.error && parsed.error.message) ||
-          'Máy chủ tạm thời không phản hồi (mã ' + response.status + ').';
+          'Không thể xử lý yêu cầu tra cứu. Vui lòng thử lại sau.';
         const httpErr = new Error(errMsg);
         httpErr.code = 'E_HTTP';
         httpErr.httpStatus = response.status;
@@ -485,7 +485,7 @@
       }
 
       if (!parsed || typeof parsed !== 'object') {
-        const parseErr = new Error('Dữ liệu phản hồi từ hệ thống không đúng định dạng.');
+        const parseErr = new Error('Không thể xử lý yêu cầu tra cứu. Vui lòng thử lại sau.');
         parseErr.code = 'E_PARSE';
         throw parseErr;
       }
@@ -493,7 +493,7 @@
       return parsed;
     } catch (err) {
       if (didTimeout) {
-        const timeoutErr = new Error('Kết nối vượt quá thời gian chờ. Bạn vui lòng thử lại.');
+        const timeoutErr = new Error('Không thể tra cứu giấy chứng nhận. Vui lòng thử lại.');
         timeoutErr.code = 'E_TIMEOUT';
         throw timeoutErr;
       }
@@ -824,7 +824,7 @@
 
       const h3 = document.createElement('h3');
       h3.textContent = normQuery
-        ? 'Không tìm thấy chương trình khớp từ khóa "' + state.filterQuery.trim() + '"'
+        ? 'Không tìm thấy chương trình khớp từ khóa “' + state.filterQuery.trim() + '”'
         : 'Hiện chưa có chương trình nào trong danh mục';
 
       const p = document.createElement('p');
@@ -957,9 +957,7 @@
 
     if (els.statPrograms) {
       els.statPrograms.textContent =
-        state.programs.length > 0
-          ? String(state.programs.length).padStart(2, '0') + ' chương trình'
-          : '0 chương trình';
+        String(state.programs.length).padStart(2, '0') + ' chương trình có thể tra cứu';
     }
     setStatus('ready', 'Hệ thống đang hoạt động');
     updateSubmitAvailability();
@@ -976,8 +974,8 @@
     const endpoint = buildProgramsEndpoint(Boolean(forceRefresh));
     if (!endpoint) {
       state.programsLoaded = false;
-      state.programsError = 'Chưa cấu hình địa chỉ máy chủ tra cứu trong tệp config.js.';
-      setStatus('error', 'Thiếu cấu hình');
+      state.programsError = 'Hệ thống chưa sẵn sàng tra cứu. Vui lòng thử lại sau.';
+      setStatus('error', 'Hệ thống tạm thời gián đoạn');
       renderProgramsDirectory();
       updateSubmitAvailability();
       return;
@@ -1055,7 +1053,7 @@
         }
         if (els.statPrograms) els.statPrograms.textContent = '--';
         renderProgramsDirectory();
-        setStatus('error', 'Tạm thời gián đoạn');
+        setStatus('error', 'Hệ thống tạm thời gián đoạn');
       } else {
         state.programsError = null;
       }
@@ -1458,7 +1456,7 @@
           const labelEl = copyBtn.querySelector('.btn-result-copy__label');
           copyBtn.classList.add('is-copied');
           if (iconEl) iconEl.innerHTML = copiedIconSvg;
-          if (labelEl) labelEl.textContent = 'Đã sao chép';
+          if (labelEl) labelEl.textContent = 'Đã sao chép liên kết';
           const prevTimer = state.copyTimers.get(copyBtn);
           if (prevTimer) window.clearTimeout(prevTimer);
           const nextTimer = window.setTimeout(function () {
@@ -1472,7 +1470,7 @@
         showToast(
           ok
             ? 'Đã sao chép liên kết giấy chứng nhận.'
-            : 'Không thể sao chép tự động. Bạn vui lòng nhấn giữ nút Xem bản gốc để sao chép.',
+            : 'Không thể sao chép tự động. Vui lòng nhấn giữ nút Xem bản gốc để sao chép liên kết.',
           ok ? 'success' : 'error'
         );
       });
@@ -1488,7 +1486,7 @@
     const tip = document.createElement('p');
     tip.className = 'result-inapp-tip';
     tip.textContent =
-      'Mẹo khi dùng Zalo, Facebook hoặc Messenger: Nếu nút Tải xuống không phản hồi, bạn hãy chọn Sao chép liên kết rồi mở lại bằng trình duyệt Chrome hoặc Safari.';
+      'Nếu nút Tải xuống không phản hồi khi mở bằng Zalo, Facebook hoặc Messenger, bạn hãy chọn Sao chép liên kết rồi dán vào Chrome hoặc Safari để tải giấy chứng nhận.';
     return tip;
   }
 
@@ -1542,8 +1540,8 @@
       return;
     }
 
-    const statusText = formatFoundCountTitle(matches.length);
-    setModalHeader(statusText, 'success', 'Kết quả tra cứu');
+    const titleText = formatFoundCountTitle(matches.length);
+    setModalHeader('TRA CỨU THÀNH CÔNG', 'success', titleText);
     els.resultModalBody.innerHTML = '';
 
     els.resultModalBody.appendChild(buildResultSummary(programName, queriedName, 1));
@@ -1559,7 +1557,7 @@
     }
 
     renderModalFooter({
-      label: 'Tra cứu giấy chứng nhận khác',
+      label: 'Tiếp tục tra cứu',
       onClick: function () {
         if (els.fullnameInput) {
           els.fullnameInput.focus();
@@ -1567,7 +1565,7 @@
         }
       },
     });
-    announceLiveStatus(statusText);
+    announceLiveStatus(titleText);
     openModal(els.resultModal);
   }
 
@@ -1578,8 +1576,8 @@
       return;
     }
 
-    const statusText = formatFoundCountTitle(matches.length);
-    setModalHeader(statusText, 'success', 'Kết quả tra cứu');
+    const titleText = formatFoundCountTitle(matches.length);
+    setModalHeader('TRA CỨU THÀNH CÔNG', 'success', titleText);
     els.resultModalBody.innerHTML = '';
 
     els.resultModalBody.appendChild(buildResultSummary(programName, queriedName, matches.length));
@@ -1597,7 +1595,7 @@
     }
 
     renderModalFooter({
-      label: 'Tra cứu giấy chứng nhận khác',
+      label: 'Tiếp tục tra cứu',
       onClick: function () {
         if (els.fullnameInput) {
           els.fullnameInput.focus();
@@ -1605,23 +1603,23 @@
         }
       },
     });
-    announceLiveStatus(statusText);
+    announceLiveStatus(titleText);
     openModal(els.resultModal);
   }
 
   function renderNotFound(data, programName, queriedName) {
-    setModalHeader('Không tìm thấy giấy chứng nhận phù hợp', 'warning', 'Kết quả tra cứu');
+    setModalHeader('TRA CỨU THẤT BẠI', 'warning', 'Không tìm thấy giấy chứng nhận phù hợp');
     els.resultModalBody.innerHTML = '';
 
     const msg = document.createElement('p');
     msg.className = 'modal-message';
     msg.textContent =
       (data && data.message) ||
-      'Không tìm thấy giấy chứng nhận phù hợp cho "' +
+      'Không tìm thấy giấy chứng nhận phù hợp cho “' +
         queriedName +
-        '" trong chương trình "' +
+        '” trong chương trình “' +
         programName +
-        '".';
+        '”.';
 
     const hint = document.createElement('div');
     hint.className = 'modal-hint modal-hint--warning';
@@ -1653,7 +1651,7 @@
 
     renderModalFooter(
       {
-        label: 'Tra cứu lại',
+        label: 'Tiếp tục tra cứu',
         onClick: function () {
           if (els.fullnameInput) {
             els.fullnameInput.focus();
@@ -1681,11 +1679,31 @@
   function renderErrorModal(errObj) {
     const code = (errObj && errObj.code) || '';
     const isWarning = code === 'E_VALIDATION' || code === 'E_RATE_LIMIT' || code === 'E_BUSY';
+    const isConnectionError = code === 'E_NETWORK' || code === 'E_TIMEOUT';
     const badgeVariant = isWarning ? 'warning' : 'error';
-    const badgeLabel = isWarning ? 'Lưu ý thao tác' : 'Lỗi kết nối / hệ thống';
-    const title = (errObj && errObj.title) || 'Không thể tra cứu giấy chứng nhận';
-    const message =
+    const badgeLabel = isWarning
+      ? 'Lưu ý thao tác'
+      : isConnectionError
+        ? 'Lỗi kết nối'
+        : 'Lỗi hệ thống';
+
+    let title = (errObj && errObj.title) || 'Không thể hoàn tất tra cứu';
+    let message =
       (errObj && errObj.message) || 'Không thể tra cứu giấy chứng nhận. Vui lòng thử lại.';
+
+    if (code === 'E_VALIDATION' && (!errObj || !errObj.title)) {
+      title = 'Yêu cầu tra cứu không hợp lệ';
+    }
+    if (code === 'E_VALIDATION' && (!errObj || !errObj.message)) {
+      message = 'Yêu cầu tra cứu chưa hợp lệ. Vui lòng kiểm tra thông tin và thử lại.';
+    }
+    if (code === 'E_INTERNAL' && (!errObj || !errObj.title)) {
+      title = 'Hệ thống tạm thời gián đoạn';
+    }
+    if (code === 'E_INTERNAL' && (!errObj || !errObj.message)) {
+      message = 'Không thể xử lý yêu cầu vào lúc này. Vui lòng thử lại sau.';
+    }
+
     const actionHint = (errObj && errObj.actionHint) || '';
 
     setModalHeader(badgeLabel, badgeVariant, title);
@@ -1777,13 +1795,13 @@
     setFieldError('');
 
     if (!state.programsLoaded) {
-      showFormAlert('Danh sách chương trình đang được tải. Bạn vui lòng chờ trong giây lát.', 'warning');
+      showFormAlert('Danh sách chương trình đang được tải. Vui lòng chờ trong giây lát.', 'warning');
       return;
     }
 
     const endpoint = buildSearchEndpoint();
     if (!endpoint) {
-      showFormAlert('Chưa cấu hình địa chỉ máy chủ tra cứu trong tệp config.js.', 'error');
+      showFormAlert('Hệ thống chưa sẵn sàng tra cứu. Vui lòng thử lại sau.', 'error');
       return;
     }
 
@@ -1792,14 +1810,14 @@
 
     if (!programId) {
       setProgramFieldInvalid(true);
-      showFormAlert('Bạn vui lòng chọn chương trình tham gia trước khi tra cứu.', 'warning');
+      showFormAlert('Vui lòng chọn chương trình tham gia trước khi tra cứu.', 'warning');
       triggerShake(els.programSelect);
       if (els.programSelect) els.programSelect.focus();
       return;
     }
 
     if (fullName.length < 2) {
-      setFieldError('Bạn vui lòng nhập đầy đủ họ và tên (tối thiểu 2 ký tự).');
+      setFieldError('Vui lòng nhập đầy đủ họ và tên (tối thiểu 2 ký tự).');
       triggerShake(els.fullnameInput);
       if (els.fullnameInput) els.fullnameInput.focus();
       return;
@@ -1813,7 +1831,7 @@
     }
 
     if (!hasLetters(fullName)) {
-      setFieldError('Họ và tên phải chứa ít nhất một chữ cái hợp lệ.');
+      setFieldError('Vui lòng nhập họ và tên có ít nhất một chữ cái hợp lệ.');
       triggerShake(els.fullnameInput);
       if (els.fullnameInput) els.fullnameInput.focus();
       return;
@@ -1888,7 +1906,12 @@
 
       if (data.status === 'error') {
         renderErrorModal(
-          data.error || { message: 'Không thể tra cứu giấy chứng nhận. Vui lòng thử lại.' }
+          data.error || {
+            code: 'E_INTERNAL',
+            title: 'Hệ thống tạm thời gián đoạn',
+            message: 'Không thể xử lý yêu cầu tra cứu. Vui lòng thử lại sau.',
+            retryable: true,
+          }
         );
         return;
       }
@@ -1926,13 +1949,22 @@
       if (err && err.payload && err.payload.error) {
         renderErrorModal(err.payload.error);
       } else {
+        const errCode = (err && err.code) || 'E_NETWORK';
+        const isTimeout = errCode === 'E_TIMEOUT';
+        const isNetwork = errCode === 'E_NETWORK';
         renderErrorModal({
-          title:
-            err && err.code === 'E_TIMEOUT'
-              ? 'Hết thời gian chờ phản hồi'
-              : 'Không thể tra cứu giấy chứng nhận',
-          message: (err && err.message) || 'Không thể tra cứu giấy chứng nhận. Vui lòng thử lại.',
-          actionHint: 'Bạn vui lòng kiểm tra đường truyền mạng và nhấn Thử lại ngay.',
+          code: errCode,
+          title: isTimeout
+            ? 'Hết thời gian chờ phản hồi'
+            : isNetwork
+              ? 'Lỗi kết nối máy chủ'
+              : 'Hệ thống tạm thời gián đoạn',
+          message:
+            (err && err.message) ||
+            (isTimeout || isNetwork
+              ? 'Không thể tra cứu giấy chứng nhận. Vui lòng thử lại.'
+              : 'Không thể xử lý yêu cầu tra cứu. Vui lòng thử lại sau.'),
+          actionHint: 'Vui lòng kiểm tra đường truyền mạng và nhấn Thử lại ngay.',
           retryable: true,
         });
       }
