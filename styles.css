@@ -3587,7 +3587,7 @@ button {
 
 .result-summary__row {
   display: grid;
-  grid-template-columns: 176px minmax(0, 1fr);
+  grid-template-columns: 216px minmax(0, 1fr);
   align-items: baseline;
   gap: 12px;
   font-size: 0.85rem;
@@ -3602,6 +3602,7 @@ button {
 .result-summary__label {
   color: var(--color-text-muted);
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .result-summary__value {
@@ -4703,6 +4704,10 @@ button {
     gap: 3px;
   }
 
+  .result-summary__label {
+    white-space: normal;
+  }
+
   .result-item__head {
     align-items: center;
   }
@@ -4766,11 +4771,6 @@ button {
     gap: 10px;
   }
 
-  .result-note-box__icon {
-    width: 28px;
-    height: 28px;
-  }
-
-  .result-note-box__text {
- 
+  .result-note-
 Bản xem trước chỉ cho thấy phần đầu của tệp. Hãy tải tệp xuống để xem phần còn lại.
+Formatting cascading style sheets for pixel perfection
