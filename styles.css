@@ -17,7 +17,7 @@
   --color-navy-deep: #0c1b2a;
   --color-navy-soft: #223b54;
   --color-text-muted: #5b6d7c;
-  --color-text-subtle: #718393;
+  --color-text-subtle: #647482;
   --color-border: #d9e7ef;
   --color-border-strong: #bed5e2;
   --color-border-subtle: rgba(20, 40, 61, 0.08);
@@ -89,6 +89,7 @@ html {
   scroll-behavior: smooth;
   font-size: 16px;
   -webkit-text-size-adjust: 100%;
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -148,6 +149,32 @@ button {
 :focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
+}
+
+.inapp-banner :focus-visible,
+.contact-card--highlight :focus-visible,
+.site-footer :focus-visible {
+  outline-color: var(--color-primary-light);
+}
+
+/* Đồng bộ nét bo tròn thống nhất cho toàn bộ biểu tượng giao diện (trừ SVG trang trí nền) */
+.inapp-banner svg,
+.site-header svg,
+.lookup-card svg,
+.stat-card__icon svg,
+.directory-toolbar svg,
+.program-card svg,
+.guide-card svg,
+.faq-note-card svg,
+.faq-chevron svg,
+.contact-card__icon svg,
+.fanpage-item svg,
+.contact-hotline-actions svg,
+.modal svg,
+.toast svg,
+.back-to-top svg {
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .sr-only {
@@ -1252,8 +1279,12 @@ button {
 
 .form-select {
   appearance: none;
+  -webkit-appearance: none;
   padding: 12px 44px 12px 46px;
   cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .form-select.is-placeholder {
@@ -1969,7 +2000,8 @@ button {
 }
 
 .directory-search__input::placeholder {
-  color: #6f8293;
+  color: var(--color-text-subtle);
+  opacity: 1;
 }
 
 .directory-search__input:focus {
@@ -4288,7 +4320,7 @@ button {
 
   .site-nav {
     position: fixed;
-    top: var(--header-height);
+    top: var(--nav-drawer-top, var(--header-height));
     right: 0;
     bottom: 0;
     width: min(320px, 86vw);
@@ -4367,9 +4399,17 @@ button {
     height: 1px;
   }
 
-  .programs-grid,
-  .guide-grid {
+  .programs-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .guide-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .guide-card {
+    padding: 26px 20px 22px;
   }
 
   .contact-grid {
@@ -4396,6 +4436,13 @@ button {
 
   .footer-brand {
     grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 900px) {
+  .guide-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
   }
 }
 
@@ -4606,8 +4653,18 @@ button {
     align-items: flex-start;
   }
 
+  .form-control,
+  .directory-search__input {
+    font-size: 1rem;
+  }
+
   .modal {
     padding: 12px;
+  }
+
+  .modal-dialog {
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
   }
 
   .modal-header {
@@ -4634,6 +4691,12 @@ button {
   }
 }
 
+@media (max-width: 600px) {
+  .result-item__actions {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 540px) {
   .result-summary__row {
     grid-template-columns: 1fr;
@@ -4642,10 +4705,6 @@ button {
 
   .result-item__head {
     align-items: center;
-  }
-
-  .result-item__actions {
-    grid-template-columns: 1fr;
   }
 }
 
@@ -4713,63 +4772,5 @@ button {
   }
 
   .result-note-box__text {
-    font-size: 0.8rem;
-  }
-}
-
-@media (max-width: 420px) {
-  .brand {
-    gap: 8px;
-  }
-
-  .brand-logo {
-    height: 29px;
-  }
-
-  .brand-system {
-    font-size: 0.84rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-
-  .hero-title__accent {
-    animation: none;
-    background-position: 0% 50%;
-  }
-
-  .ambient-blob {
-    animation: none !important;
-    transform: none !important;
-  }
-
-  .modal-dialog {
-    transform: none;
-  }
-
-  .reveal {
-    opacity: 1;
-    transform: none;
-  }
-
-  .back-to-top {
-    transform: none;
-  }
-
-  .lookup-card.is-searching .lookup-card__progress::after {
-    animation: none;
-    left: 0;
-    width: 100%;
-  }
-}
+ 
+Bản xem trước chỉ cho thấy phần đầu của tệp. Hãy tải tệp xuống để xem phần còn lại.
