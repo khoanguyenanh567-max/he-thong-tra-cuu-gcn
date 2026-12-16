@@ -24,18 +24,24 @@
   const WARM_TIMEOUT_MS = 18000;
   const SEARCH_MAX_RETRIES = 1;
   const SEARCH_RETRY_DELAY_MS = 600;
+  const SEARCH_MEM_CACHE_TTL_MS = 90 * 1000;
+  const SEARCH_MEM_CACHE_MAX_ITEMS = 20;
   const DEFAULT_STORAGE_NOTICE_TEXT =
     'Vui lòng truy cập đường dẫn và tải giấy chứng nhận về thiết bị cá nhân để lưu trữ. Do thư mục lưu trữ dùng chung sẽ được Ban Tổ chức tiến hành xóa trong thời gian tới, đề nghị các cá nhân chủ động tải xuống trước khi thư mục ngừng hoạt động để tránh mất quyền truy cập và ảnh hưởng đến việc lưu trữ giấy chứng nhận.';
   const STORAGE_NOTICE_TEXT =
     typeof CONFIG.storageNoticeText === 'string' && CONFIG.storageNoticeText.trim()
       ? CONFIG.storageNoticeText.trim()
       : DEFAULT_STORAGE_NOTICE_TEXT;
+  const RESULT_NOTE_TEXT =
+    'Vui lòng kiểm tra thông tin cá nhân trên giấy chứng nhận, sau đó tải giấy chứng nhận về thiết bị để lưu trữ. Thư mục dùng chung sẽ được Ban Tổ chức xóa trong thời gian tới, vì vậy hãy chủ động tải xuống trước khi ngừng hoạt động để tránh mất quyền truy cập.';
 
   const state = {
     programs: [],
     programsLoaded: false,
     programsError: null,
     syncedAt: '',
+    lastProgramsFetchAt: 0,
+    searchMemCache: new Map(),
     selectedProgramId: '',
     filterQuery: '',
     showAllPrograms: false,
@@ -84,7 +90,6 @@
     submitLabel: document.querySelector('#submit-btn .btn-submit__label'),
 
     statPrograms: document.getElementById('stat-programs'),
-    statSynced: document.getElementById('stat-synced'),
     statStatusDot: document.getElementById('stat-status-dot'),
     statStatusText: document.getElementById('stat-status-text'),
 
@@ -372,6 +377,38 @@
     } catch (_) {
       // Bỏ qua
     }
+  }
+
+  function makeSearchCacheKey(programId, fullName) {
+    return programId + '::' + sanitizeInputName(fullName).normalize('NFC').toLowerCase();
+  }
+
+  function readSearchMemCache(programId, fullName) {
+    const key = makeSearchCacheKey(programId, fullName);
+    const entry = state.searchMemCache.get(key);
+    if (!entry) return null;
+    if (Date.now() - entry.savedAt > SEARCH_MEM_CACHE_TTL_MS) {
+      state.searchMemCache.delete(key);
+      return null;
+    }
+    return entry.data;
+  }
+
+  function writeSearchMemCache(programId, fullName, data) {
+    if (!data || (data.status !== 'ok' && data.status !== 'not_found')) return;
+    const key = makeSearchCacheKey(programId, fullName);
+    if (state.searchMemCache.size >= SEARCH_MEM_CACHE_MAX_ITEMS) {
+      const oldestKey = state.searchMemCache.keys().next().value;
+      if (oldestKey !== undefined) state.searchMemCache.delete(oldestKey);
+    }
+    state.searchMemCache.set(key, {
+      data: data,
+      savedAt: Date.now(),
+    });
+  }
+
+  function clearSearchMemCache() {
+    state.searchMemCache.clear();
   }
 
   /* ========================================================================
@@ -871,31 +908,6 @@
     }
   }
 
-  function formatSyncedTime(isoStr) {
-    if (!isoStr) return '';
-    try {
-      const date = new Date(isoStr);
-      if (Number.isNaN(date.getTime())) return '';
-      const pad = function (n) {
-        return String(n).padStart(2, '0');
-      };
-      return (
-        'Đồng bộ lúc ' +
-        pad(date.getHours()) +
-        ':' +
-        pad(date.getMinutes()) +
-        ' · ' +
-        pad(date.getDate()) +
-        '/' +
-        pad(date.getMonth() + 1) +
-        '/' +
-        date.getFullYear()
-      );
-    } catch (_) {
-      return '';
-    }
-  }
-
   function applyProgramsPayload(programs, syncedAt) {
     state.programs = programs;
     state.programsLoaded = true;
@@ -911,11 +923,6 @@
         state.programs.length > 0
           ? String(state.programs.length).padStart(2, '0') + ' chương trình'
           : '0 chương trình';
-    }
-    if (els.statSynced) {
-      const syncedLabel = formatSyncedTime(state.syncedAt);
-      els.statSynced.textContent = syncedLabel;
-      els.statSynced.hidden = !syncedLabel;
     }
     setStatus('ready', 'Hệ thống đang hoạt động');
     updateSubmitAvailability();
@@ -941,6 +948,7 @@
 
     if (forceRefresh) {
       clearProgramsSessionCache();
+      clearSearchMemCache();
       state.warmedPrograms = Object.create(null);
     } else if (!state.programsLoaded) {
       // Hiển thị tức thì từ cache phiên nếu còn hiệu lực (stale-while-revalidate)
@@ -989,6 +997,7 @@
         });
 
       const syncedAt = data.syncedAt ? String(data.syncedAt) : '';
+      state.lastProgramsFetchAt = Date.now();
       writeProgramsSessionCache(sanitizedList, syncedAt);
       applyProgramsPayload(sanitizedList, syncedAt);
 
@@ -1098,6 +1107,9 @@
 
   function openModal(modalEl) {
     if (!modalEl) return;
+    if (els.navMenu && els.navMenu.classList.contains('is-open')) {
+      setMobileNav(false, false);
+    }
     clearModalOpenFrame(modalEl);
     clearModalTimer(modalEl);
 
@@ -1289,7 +1301,7 @@
 
     const title = document.createElement('p');
     title.className = 'storage-notice__title';
-    title.textContent = 'Lưu ý quan trọng về việc tải và lưu trữ';
+    title.textContent = 'Thông báo tải và lưu trữ';
 
     const text = document.createElement('p');
     text.className = 'storage-notice__text';
@@ -1300,6 +1312,46 @@
     notice.appendChild(icon);
     notice.appendChild(body);
     return notice;
+  }
+
+  function buildResultNoteBox() {
+    const box = document.createElement('div');
+    box.className = 'result-note-box';
+    box.setAttribute('role', 'note');
+
+    const icon = document.createElement('span');
+    icon.className = 'result-note-box__icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' +
+      '<circle cx="12" cy="12" r="10"></circle>' +
+      '<line x1="12" y1="16" x2="12" y2="12"></line>' +
+      '<line x1="12" y1="8" x2="12.01" y2="8"></line>' +
+      '</svg>';
+
+    const text = document.createElement('p');
+    text.className = 'result-note-box__text';
+
+    const label = document.createElement('strong');
+    label.className = 'result-note-box__label';
+    label.textContent = 'Lưu ý: ';
+
+    text.appendChild(label);
+    text.appendChild(document.createTextNode(RESULT_NOTE_TEXT));
+
+    box.appendChild(icon);
+    box.appendChild(text);
+    return box;
+  }
+
+  function triggerButtonFeedback(el) {
+    if (!el || isReducedMotionPreferred()) return;
+    el.classList.remove('is-clicked');
+    void el.offsetWidth;
+    el.classList.add('is-clicked');
+    window.setTimeout(function () {
+      el.classList.remove('is-clicked');
+    }, 240);
   }
 
   function buildMatchCard(match, index) {
@@ -1329,31 +1381,7 @@
     nameEl.className = 'result-item__name';
     nameEl.textContent = match.fileName || match.name || 'Giấy chứng nhận điện tử';
 
-    const meta = document.createElement('div');
-    meta.className = 'result-item__meta';
-
-    const formatPill = document.createElement('span');
-    formatPill.className = 'result-pill';
-    formatPill.textContent = isPdf ? 'Định dạng PDF' : 'Định dạng hình ảnh';
-    meta.appendChild(formatPill);
-
-    if (typeof match.score === 'number') {
-      const scorePill = document.createElement('span');
-      if (match.score >= 0.995) {
-        scorePill.className = 'result-pill result-pill--exact';
-        scorePill.textContent = 'Khớp chính xác';
-      } else if (match.score >= 0.98) {
-        scorePill.className = 'result-pill result-pill--accentless';
-        scorePill.textContent = 'Khớp họ tên (không dấu)';
-      } else {
-        scorePill.className = 'result-pill';
-        scorePill.textContent = 'Độ khớp ~' + Math.round(match.score * 100) + '%';
-      }
-      meta.appendChild(scorePill);
-    }
-
     infoWrap.appendChild(nameEl);
-    infoWrap.appendChild(meta);
     head.appendChild(iconWrap);
     head.appendChild(infoWrap);
 
@@ -1372,6 +1400,7 @@
         '<circle cx="12" cy="12" r="3"></circle>' +
         '</svg><span>Xem bản gốc</span>';
       viewLink.addEventListener('click', function () {
+        triggerButtonFeedback(viewLink);
         showToast('Đang mở bản gốc giấy chứng nhận...');
       });
       actions.appendChild(viewLink);
@@ -1390,7 +1419,8 @@
         '<line x1="12" y1="15" x2="12" y2="3"></line>' +
         '</svg><span>Tải xuống</span>';
       downloadLink.addEventListener('click', function () {
-        showToast('Đang tải xuống...');
+        triggerButtonFeedback(downloadLink);
+        showToast('Đang tải giấy chứng nhận về thiết bị...');
       });
       actions.appendChild(downloadLink);
     }
@@ -1404,21 +1434,32 @@
       const copyBtn = document.createElement('button');
       copyBtn.type = 'button';
       copyBtn.className = 'btn-result-copy';
-      copyBtn.innerHTML =
+      const copyIconSvg =
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
         '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>' +
         '<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>' +
-        '</svg><span class="btn-result-copy__label">Sao chép liên kết</span>';
+        '</svg>';
+      const copiedIconSvg =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">' +
+        '<polyline points="20 6 9 17 4 12"></polyline>' +
+        '</svg>';
+      copyBtn.innerHTML =
+        '<span class="btn-result-copy__icon" aria-hidden="true">' +
+        copyIconSvg +
+        '</span><span class="btn-result-copy__label">Sao chép liên kết</span>';
       copyBtn.addEventListener('click', async function () {
         const ok = await copyText(shareUrl);
         if (ok) {
+          const iconEl = copyBtn.querySelector('.btn-result-copy__icon');
           const labelEl = copyBtn.querySelector('.btn-result-copy__label');
           copyBtn.classList.add('is-copied');
+          if (iconEl) iconEl.innerHTML = copiedIconSvg;
           if (labelEl) labelEl.textContent = 'Đã sao chép';
           const prevTimer = state.copyTimers.get(copyBtn);
           if (prevTimer) window.clearTimeout(prevTimer);
           const nextTimer = window.setTimeout(function () {
             copyBtn.classList.remove('is-copied');
+            if (iconEl) iconEl.innerHTML = copyIconSvg;
             if (labelEl) labelEl.textContent = 'Sao chép liên kết';
             state.copyTimers.delete(copyBtn);
           }, 1800);
@@ -1490,27 +1531,21 @@
       return;
     }
 
-    setModalHeader('TÌM THẤY GIẤY CHỨNG NHẬN', 'success', 'Tìm thấy giấy chứng nhận');
+    setModalHeader('KẾT QUẢ TRA CỨU', 'success', 'Tìm thấy giấy chứng nhận');
     els.resultModalBody.innerHTML = '';
 
     els.resultModalBody.appendChild(buildResultSummary(programName, queriedName, 1));
+    els.resultModalBody.appendChild(buildStorageNotice());
 
     const list = document.createElement('div');
     list.className = 'result-list';
     list.appendChild(buildMatchCard(matches[0], 0));
     els.resultModalBody.appendChild(list);
 
-    // Thông báo bắt buộc về lưu trữ cá nhân khi tìm thấy giấy chứng nhận hợp lệ
-    els.resultModalBody.appendChild(buildStorageNotice());
+    els.resultModalBody.appendChild(buildResultNoteBox());
     if (isInAppBrowser()) {
       els.resultModalBody.appendChild(buildInAppModalTip());
     }
-
-    const note = document.createElement('p');
-    note.className = 'modal-hint modal-hint--success result-note';
-    note.textContent =
-      'Lưu ý: Vui lòng chọn Xem bản gốc để đối chiếu thông tin cá nhân trước khi tải xuống.';
-    els.resultModalBody.appendChild(note);
 
     renderModalFooter({
       label: 'Tra cứu khác',
@@ -1533,13 +1568,14 @@
     }
 
     setModalHeader(
-      'TÌM THẤY GIẤY CHỨNG NHẬN',
+      'KẾT QUẢ TRA CỨU',
       'success',
       'Tìm thấy ' + matches.length + ' giấy chứng nhận phù hợp'
     );
     els.resultModalBody.innerHTML = '';
 
     els.resultModalBody.appendChild(buildResultSummary(programName, queriedName, matches.length));
+    els.resultModalBody.appendChild(buildStorageNotice());
 
     const list = document.createElement('div');
     list.className = 'result-list';
@@ -1548,8 +1584,7 @@
     });
     els.resultModalBody.appendChild(list);
 
-    // Thông báo bắt buộc về lưu trữ cá nhân khi tìm thấy giấy chứng nhận hợp lệ
-    els.resultModalBody.appendChild(buildStorageNotice());
+    els.resultModalBody.appendChild(buildResultNoteBox());
     if (isInAppBrowser()) {
       els.resultModalBody.appendChild(buildInAppModalTip());
     }
@@ -1568,7 +1603,7 @@
   }
 
   function renderNotFound(data, programName, queriedName) {
-    setModalHeader('KHÔNG TÌM THẤY KẾT QUẢ', 'warning', 'Không tìm thấy giấy chứng nhận phù hợp');
+    setModalHeader('KẾT QUẢ TRA CỨU', 'warning', 'Không tìm thấy giấy chứng nhận phù hợp');
     els.resultModalBody.innerHTML = '';
 
     const msg = document.createElement('p');
@@ -1776,6 +1811,27 @@
     });
     const programName = selectedProgram ? selectedProgram.name : 'Chương trình đã chọn';
 
+    const cachedSearchData = readSearchMemCache(programId, fullName);
+    if (cachedSearchData) {
+      state.activeSearchController = null;
+      setSearchLoading(false);
+      if (cachedSearchData.status === 'not_found') {
+        renderNotFound(cachedSearchData, cachedSearchData.programName || programName, fullName);
+        return;
+      }
+      const cachedMatches = Array.isArray(cachedSearchData.matches) ? cachedSearchData.matches : [];
+      if (!cachedMatches.length) {
+        renderNotFound(cachedSearchData, cachedSearchData.programName || programName, fullName);
+        return;
+      }
+      if (cachedMatches.length === 1) {
+        renderSuccess(cachedSearchData, cachedSearchData.programName || programName, fullName);
+      } else {
+        renderMulti(cachedSearchData, cachedSearchData.programName || programName, fullName);
+      }
+      return;
+    }
+
     try {
       const payload = {
         programId: programId,
@@ -1805,16 +1861,19 @@
       }
 
       if (data.status === 'not_found') {
+        writeSearchMemCache(programId, fullName, data);
         renderNotFound(data, data.programName || programName, fullName);
         return;
       }
 
       const matches = Array.isArray(data.matches) ? data.matches : [];
       if (!matches.length) {
+        writeSearchMemCache(programId, fullName, { status: 'not_found', programName: data.programName || programName });
         renderNotFound(data, data.programName || programName, fullName);
         return;
       }
 
+      writeSearchMemCache(programId, fullName, data);
       if (matches.length === 1) {
         renderSuccess(data, data.programName || programName, fullName);
       } else {
@@ -1892,6 +1951,15 @@
   }
 
   function initScrollAndReveal() {
+    const staggerGroups = ['.stats-grid .stat-card', '.guide-grid .guide-card', '.contact-grid .contact-card', '.faq-list .faq-item'];
+    staggerGroups.forEach(function (selector) {
+      document.querySelectorAll(selector).forEach(function (el, idx) {
+        if (!el.style.getPropertyValue('--reveal-delay')) {
+          el.style.setProperty('--reveal-delay', Math.min(idx * 55, 220) + 'ms');
+        }
+      });
+    });
+
     const revealEls = Array.from(document.querySelectorAll('.reveal'));
     if ('IntersectionObserver' in window) {
       const revealObserver = new IntersectionObserver(
@@ -2269,10 +2337,24 @@
       });
     }
 
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState !== 'visible') return;
+      if (
+        state.programsLoaded &&
+        !state.isSearching &&
+        !state.activeProgramsController &&
+        state.lastProgramsFetchAt > 0 &&
+        Date.now() - state.lastProgramsFetchAt > PROGRAMS_CACHE_TTL_MS
+      ) {
+        loadPrograms(false);
+      }
+    });
+
     window.addEventListener('beforeunload', function () {
       if (state.activeProgramsController) state.activeProgramsController.abort();
       if (state.activeSearchController) state.activeSearchController.abort();
       cancelPendingWarm();
+      clearSearchMemCache();
       if (state.highlightTimer) window.clearTimeout(state.highlightTimer);
       if (state.filterDebounceTimer) window.clearTimeout(state.filterDebounceTimer);
       if (state.layoutObserver) state.layoutObserver.disconnect();
