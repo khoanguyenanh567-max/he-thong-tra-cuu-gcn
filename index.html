@@ -16,7 +16,7 @@
     href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=20261216" />
 </head>
 <body>
   <a class="skip-link" href="#lookup">Chuyển nhanh đến khu vực tra cứu</a>
@@ -316,7 +316,7 @@
               </div>
               <div class="stat-card__body">
                 <span class="stat-card__label">Định dạng giấy chứng nhận</span>
-                <strong id="stat-scope" class="stat-card__value">PDF và PNG</strong>
+                <strong id="stat-scope" class="stat-card__value">PDF và Hình ảnh</strong>
                 <span class="stat-card__meta">Thuận tiện lưu trữ và sử dụng làm minh chứng</span>
               </div>
             </article>
@@ -465,7 +465,7 @@
             </div>
             <h3 class="guide-card__title">Nhập họ và tên</h3>
             <p class="guide-card__desc">
-              Nhập đầy đủ họ và tên theo thông tin đã đăng ký tham gia chương trình. Hệ thống hỗ trợ tìm kiếm với tên có dấu, không dấu và các trường hợp sai khác nhỏ trong cách nhập liệu.
+              Nhập đầy đủ họ và tên theo thông tin đã đăng ký tham gia chương trình. Hệ thống đối chiếu chính xác toàn bộ họ và tên (hỗ trợ có dấu hoặc không dấu, không phân biệt chữ hoa, chữ thường và khoảng trắng thừa).
             </p>
             <div class="guide-card__tag">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -821,6 +821,7 @@
     role="dialog"
     aria-modal="true"
     aria-labelledby="result-modal-title"
+    aria-describedby="result-modal-body"
     hidden
   >
     <div id="result-modal-backdrop" class="modal-backdrop"></div>
@@ -833,7 +834,7 @@
             <h2 id="result-modal-title" class="modal-title">Thông tin giấy chứng nhận</h2>
           </div>
         </div>
-        <button type="button" id="result-modal-close" class="modal-close" aria-label="Đóng hộp thoại">
+        <button type="button" id="result-modal-close" class="modal-close" aria-label="Đóng hộp thoại" tabindex="-1" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -856,7 +857,7 @@
     </svg>
   </button>
 
-  <script src="./config.js"></script>
-  <script src="./app.js"></script>
+  <script src="./config.js?v=20261216"></script>
+  <script src="./app.js?v=20261216"></script>
 </body>
 </html>
