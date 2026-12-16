@@ -187,11 +187,24 @@
                       <span class="step-pill">1</span>
                       <span>Chương trình tham gia</span>
                     </label>
-                    <a href="#programs" class="form-label-link">Xem tất cả chương trình</a>
+                    <a href="#programs" class="form-label-link">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                        <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                        <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                        <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                      </svg>
+                      <span>Xem tất cả chương trình</span>
+                    </a>
                   </div>
 
                   <div class="select-wrapper">
-                    <select id="program-select" name="programId" class="form-control form-select" required disabled>
+                    <span class="select-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                      </svg>
+                    </span>
+                    <select id="program-select" name="programId" class="form-control form-select is-placeholder" required disabled>
                       <option value="">Đang tải danh sách chương trình...</option>
                     </select>
                     <span class="select-caret" aria-hidden="true">
@@ -323,6 +336,15 @@
     <!-- Danh mục chương trình đang mở tra cứu -->
     <section id="programs" class="section section-soft section-programs">
       <div class="section-ambient-glow section-ambient-glow--tr" aria-hidden="true"></div>
+      <svg class="section-deco-rings section-deco-rings--programs" viewBox="0 0 420 420" fill="none" aria-hidden="true">
+        <circle cx="210" cy="210" r="196" stroke="currentColor" stroke-width="1" stroke-dasharray="6 9" opacity="0.18" />
+        <circle cx="210" cy="210" r="150" stroke="currentColor" stroke-width="1" opacity="0.11" />
+        <circle cx="210" cy="210" r="102" stroke="currentColor" stroke-width="1.1" stroke-dasharray="3 7" opacity="0.16" />
+      </svg>
+      <svg class="section-deco-contour section-deco-contour--programs" viewBox="0 0 1440 160" fill="none" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 112C260 54 480 146 780 90C1060 38 1250 118 1440 74" stroke="currentColor" stroke-width="1.1" opacity="0.14" />
+        <path d="M0 138C300 84 520 154 820 112C1100 72 1280 136 1440 102" stroke="currentColor" stroke-width="1" stroke-dasharray="5 8" opacity="0.11" />
+      </svg>
       <div class="container">
         <div class="section-header section-header--split reveal">
           <div class="section-header__copy">
@@ -392,10 +414,22 @@
 
     <!-- Hướng dẫn tra cứu -->
     <section id="guide" class="section section-white section-guide">
+      <div class="section-ambient-glow section-ambient-glow--tl" aria-hidden="true"></div>
+      <svg class="section-deco-orbit section-deco-orbit--guide" viewBox="0 0 380 380" fill="none" aria-hidden="true">
+        <circle cx="190" cy="190" r="172" stroke="currentColor" stroke-width="1" stroke-dasharray="4 9" opacity="0.16" />
+        <circle cx="190" cy="190" r="122" stroke="currentColor" stroke-width="1" opacity="0.11" />
+        <circle cx="312" cy="190" r="5" fill="currentColor" opacity="0.22" />
+        <circle cx="68" cy="190" r="3.5" fill="currentColor" opacity="0.18" />
+      </svg>
+      <svg class="section-deco-geo section-deco-geo--guide" viewBox="0 0 260 260" fill="none" aria-hidden="true">
+        <path d="M24 224C74 166 138 144 236 132" stroke="currentColor" stroke-width="1.1" opacity="0.16" />
+        <path d="M12 246C72 194 142 174 246 162" stroke="currentColor" stroke-width="1" stroke-dasharray="5 7" opacity="0.14" />
+        <circle cx="88" cy="166" r="42" stroke="currentColor" stroke-width="1" stroke-dasharray="3 6" opacity="0.14" />
+      </svg>
       <div class="container">
         <div class="section-header section-header--center reveal">
           <span class="section-eyebrow">QUY TRÌNH TRA CỨU</span>
-          <h2 class="section-title">Tra cứu giấy chứng nhận trong 3 bước</h2>
+          <h2 class="section-title">Tra cứu giấy chứng nhận trong 3&nbsp;bước</h2>
           <p class="section-subtitle">
             Thực hiện theo ba bước đơn giản để tìm kiếm, kiểm tra và tải giấy chứng nhận về thiết bị cá nhân.
           </p>
@@ -418,7 +452,12 @@
             <p class="guide-card__desc">
               Lựa chọn chương trình bạn đã tham gia trong danh sách thả xuống hoặc nhấn trực tiếp vào chương trình tương ứng tại mục <strong>Danh mục chương trình</strong>.
             </p>
-            <div class="guide-card__tag">Cập nhật lựa chọn tự động</div>
+            <div class="guide-card__tag">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>Cập nhật lựa chọn tự động</span>
+            </div>
           </li>
 
           <li class="guide-card">
@@ -436,7 +475,13 @@
             <p class="guide-card__desc">
               Nhập đầy đủ họ và tên theo thông tin đã đăng ký tham gia chương trình. Hệ thống hỗ trợ tìm kiếm với tên có dấu, không dấu và các trường hợp sai khác nhỏ trong cách nhập liệu.
             </p>
-            <div class="guide-card__tag">Hỗ trợ tìm kiếm linh hoạt</div>
+            <div class="guide-card__tag">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <span>Hỗ trợ tìm kiếm linh hoạt</span>
+            </div>
           </li>
 
           <li class="guide-card">
@@ -455,7 +500,13 @@
             <p class="guide-card__desc">
               Đối chiếu thông tin trên giấy chứng nhận với thông tin cá nhân. Sau khi xác nhận chính xác, chọn <strong>Xem bản gốc</strong> hoặc <strong>Tải xuống</strong> để lưu tệp về thiết bị.
             </p>
-            <div class="guide-card__tag">Hỗ trợ định dạng PDF và hình ảnh gốc</div>
+            <div class="guide-card__tag">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+              </svg>
+              <span>Hỗ trợ định dạng PDF và hình ảnh gốc</span>
+            </div>
           </li>
         </ol>
       </div>
@@ -468,6 +519,10 @@
         <circle cx="0" cy="360" r="320" stroke="currentColor" stroke-width="1" stroke-dasharray="6 8" opacity="0.16" />
         <circle cx="0" cy="360" r="240" stroke="currentColor" stroke-width="1" opacity="0.12" />
         <circle cx="0" cy="360" r="160" stroke="currentColor" stroke-width="1" stroke-dasharray="3 6" opacity="0.18" />
+      </svg>
+      <svg class="section-deco-rings section-deco-rings--faq" viewBox="0 0 320 320" fill="none" aria-hidden="true">
+        <circle cx="160" cy="160" r="144" stroke="currentColor" stroke-width="1" stroke-dasharray="5 9" opacity="0.15" />
+        <circle cx="160" cy="160" r="98" stroke="currentColor" stroke-width="1" opacity="0.1" />
       </svg>
 
       <div class="container">
@@ -580,6 +635,11 @@
 
     <!-- Thông tin liên hệ (2 khối tỷ lệ 2:1 trên desktop: Fanpage & Hotline) -->
     <section id="contact" class="section section-white section-contact">
+      <div class="section-ambient-glow section-ambient-glow--br" aria-hidden="true"></div>
+      <svg class="section-deco-wave section-deco-wave--contact" viewBox="0 0 1440 180" fill="none" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 124C240 62 490 156 760 98C1040 38 1240 126 1440 78" stroke="currentColor" stroke-width="1.1" opacity="0.14" />
+        <path d="M0 152C280 96 540 168 820 124C1080 82 1260 148 1440 112" stroke="currentColor" stroke-width="1" stroke-dasharray="6 8" opacity="0.11" />
+      </svg>
       <div class="container">
         <div class="section-header section-header--center reveal">
           <span class="section-eyebrow">ĐOÀN THANH NIÊN – HỘI SINH VIÊN TRƯỜNG ĐẠI HỌC TÂY NGUYÊN</span>
@@ -615,7 +675,16 @@
                   rel="noopener noreferrer"
                   class="fanpage-item__link"
                 >
-                  <span class="fanpage-item__name">Đoàn Thanh niên Trường ĐHTN</span>
+                  <span class="fanpage-item__main">
+                    <span class="fanpage-item__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <line x1="10" y1="14" x2="21" y2="3"></line>
+                      </svg>
+                    </span>
+                    <span class="fanpage-item__name">Đoàn Thanh niên Trường ĐHTN</span>
+                  </span>
                   <span class="fanpage-item__arrow" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                       <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -632,7 +701,16 @@
                   rel="noopener noreferrer"
                   class="fanpage-item__link"
                 >
-                  <span class="fanpage-item__name">Hội Sinh viên Trường ĐHTN</span>
+                  <span class="fanpage-item__main">
+                    <span class="fanpage-item__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <line x1="10" y1="14" x2="21" y2="3"></line>
+                      </svg>
+                    </span>
+                    <span class="fanpage-item__name">Hội Sinh viên Trường ĐHTN</span>
+                  </span>
                   <span class="fanpage-item__arrow" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                       <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -675,7 +753,11 @@
                 data-copy="0775108005"
                 aria-label="Sao chép số liên hệ 0775.108.005"
               >
-                Sao chép số liên hệ
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span class="btn-hotline-copy__label">Sao chép số liên hệ</span>
               </button>
             </div>
           </article>
