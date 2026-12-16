@@ -211,9 +211,12 @@
 
   function syncStepCompletionUI() {
     if (els.programSelect) {
+      const hasSelection = Boolean(els.programSelect.value);
+      els.programSelect.classList.toggle('is-placeholder', !hasSelection);
+      els.programSelect.classList.toggle('has-value', hasSelection);
       const group = els.programSelect.closest('.form-group');
       if (group) {
-        group.classList.toggle('is-done', Boolean(els.programSelect.value));
+        group.classList.toggle('is-done', hasSelection);
       }
     }
     if (els.fullnameInput) {
@@ -1470,7 +1473,7 @@
     msg.className = 'modal-message';
     msg.textContent =
       (data && data.message) ||
-      'Không tìm thấy giấy chứng nhận phù hợp cho "' +
+      'Không tìm thấy giấy chứng nhận cho "' +
         queriedName +
         '" trong chương trình "' +
         programName +
@@ -2046,14 +2049,15 @@
         if (!value) return;
         const ok = await copyText(value);
         if (ok) {
+          const labelEl = btn.querySelector('.btn-hotline-copy__label') || btn;
           if (!btn.dataset.originalLabel) {
-            btn.dataset.originalLabel = btn.textContent;
+            btn.dataset.originalLabel = labelEl.textContent;
           }
           const prevTimer = state.copyTimers.get(btn);
           if (prevTimer) window.clearTimeout(prevTimer);
-          btn.textContent = 'Đã sao chép';
+          labelEl.textContent = 'Đã sao chép';
           const nextTimer = window.setTimeout(function () {
-            btn.textContent = btn.dataset.originalLabel;
+            labelEl.textContent = btn.dataset.originalLabel;
             state.copyTimers.delete(btn);
           }, 1800);
           state.copyTimers.set(btn, nextTimer);
@@ -2107,8 +2111,172 @@
     });
   }
 
+  // =========================================================================
+  // Smooth Accordion cho khu vực Câu hỏi thường gặp (Web Animations API + CSS)
+  // =========================================================================
+  function initFaqAccordion() {
+    const items = Array.from(document.querySelectorAll('details.faq-item'));
+    if (!items.length) return;
+
+    const supportsWAAPI = typeof Element !== 'undefined' && typeof Element.prototype.animate === 'function';
+    if (!supportsWAAPI) return;
+
+    const animStateMap = new WeakMap();
+
+    function cleanupStyles(answer) {
+      answer.style.height = '';
+      answer.style.overflow = '';
+    }
+
+    function cancelRunning(item) {
+      const record = animStateMap.get(item);
+      if (!record) return null;
+      if (record.containerAnim) {
+        try {
+          record.containerAnim.cancel();
+        } catch (_err) {
+          // Bỏ qua nếu animation đã kết thúc
+        }
+      }
+      if (record.contentAnim) {
+        try {
+          record.contentAnim.cancel();
+        } catch (_err) {
+          // Bỏ qua nếu animation đã kết thúc
+        }
+      }
+      animStateMap.delete(item);
+      return record;
+    }
+
+    items.forEach(function (item) {
+      const summary = item.querySelector('summary.faq-question');
+      const answer = item.querySelector('.faq-answer');
+      if (!summary || !answer) return;
+
+      summary.addEventListener('click', function (e) {
+        // Khi người dùng bật giảm chuyển động, để trình duyệt chuyển trạng thái tức thời
+        if (isReducedMotionPreferred()) {
+          cancelRunning(item);
+          item.classList.remove('is-opening', 'is-closing');
+          cleanupStyles(answer);
+          return;
+        }
+
+        e.preventDefault();
+
+        const answerContent = answer.firstElementChild || answer;
+        const currentHeight = item.open ? answer.getBoundingClientRect().height : 0;
+        const currentOpacity = item.open
+          ? parseFloat(window.getComputedStyle(answerContent).opacity || '1')
+          : 0;
+        const prevRecord = cancelRunning(item);
+
+        // Nếu đang mở (và không ở trạng thái đang đóng dở) -> thực hiện thu gọn
+        const shouldClose = item.open && (!prevRecord || prevRecord.mode !== 'closing');
+
+        if (shouldClose) {
+          item.classList.remove('is-opening');
+          item.classList.add('is-closing');
+
+          answer.style.overflow = 'hidden';
+
+          const containerAnim = answer.animate(
+            [{ height: currentHeight + 'px' }, { height: '0px' }],
+            {
+              duration: 220,
+              easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+            }
+          );
+
+          const contentAnim = answerContent.animate(
+            [
+              { opacity: Number.isFinite(currentOpacity) ? currentOpacity : 1, transform: 'translateY(0)' },
+              { opacity: 0, transform: 'translateY(-4px)' },
+            ],
+            {
+              duration: 160,
+              easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+              fill: 'forwards',
+            }
+          );
+
+          const record = {
+            mode: 'closing',
+            containerAnim: containerAnim,
+            contentAnim: contentAnim,
+          };
+          animStateMap.set(item, record);
+
+          containerAnim.onfinish = function () {
+            if (animStateMap.get(item) !== record) return;
+            item.open = false;
+            item.classList.remove('is-closing');
+            try {
+              contentAnim.cancel();
+            } catch (_err) {
+              // Bỏ qua
+            }
+            cleanupStyles(answer);
+            animStateMap.delete(item);
+          };
+
+          return;
+        }
+
+        // Mở rộng từ chiều cao hiện tại (0 hoặc điểm dừng giữa chừng) tới chiều cao thực tế
+        item.classList.remove('is-closing');
+        item.classList.add('is-opening');
+        if (!item.open) {
+          item.open = true;
+        }
+
+        cleanupStyles(answer);
+        const targetHeight = answer.scrollHeight;
+        answer.style.overflow = 'hidden';
+
+        const startHeight = prevRecord ? currentHeight : 0;
+        const startOpacity = prevRecord && Number.isFinite(currentOpacity) ? currentOpacity : 0;
+
+        const containerAnim = answer.animate(
+          [{ height: startHeight + 'px' }, { height: targetHeight + 'px' }],
+          {
+            duration: 280,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          }
+        );
+
+        const contentAnim = answerContent.animate(
+          [
+            { opacity: startOpacity, transform: 'translateY(-6px)' },
+            { opacity: 1, transform: 'translateY(0)' },
+          ],
+          {
+            duration: 280,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          }
+        );
+
+        const record = {
+          mode: 'opening',
+          containerAnim: containerAnim,
+          contentAnim: contentAnim,
+        };
+        animStateMap.set(item, record);
+
+        containerAnim.onfinish = function () {
+          if (animStateMap.get(item) !== record) return;
+          item.classList.remove('is-opening');
+          cleanupStyles(answer);
+          animStateMap.delete(item);
+        };
+      });
+    });
+  }
+
   function init() {
     bindEvents();
+    initFaqAccordion();
     initScrollAndReveal();
     syncStepCompletionUI();
     loadPrograms(false);
