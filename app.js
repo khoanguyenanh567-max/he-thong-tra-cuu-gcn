@@ -957,9 +957,9 @@
 
     if (els.statPrograms) {
       els.statPrograms.textContent =
-        String(state.programs.length).padStart(2, '0') + ' chương trình có thể tra cứu';
+        String(state.programs.length).padStart(2, '0') + ' chương trình';
     }
-    setStatus('ready', 'Hệ thống đang hoạt động');
+    setStatus('ready', 'Đang hoạt động');
     updateSubmitAvailability();
     if (typeof state.recalcLayout === 'function') {
       window.requestAnimationFrame(state.recalcLayout);
