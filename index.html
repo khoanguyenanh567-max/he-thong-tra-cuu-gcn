@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#14283D" />
   <meta
     name="description"
-    content="Tra cứu và tải giấy chứng nhận tham gia các chương trình, hoạt động do Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên tổ chức."
+    content="Hệ thống hỗ trợ tra cứu, xem và tải giấy chứng nhận tham gia các chương trình, hoạt động do Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên tổ chức."
   />
   <title>Hệ thống Tra cứu Giấy chứng nhận Điện tử | Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên</title>
 
@@ -33,7 +33,7 @@
           </svg>
         </span>
         <span>
-          Bạn đang mở trang bằng trình duyệt tích hợp của ứng dụng. Nếu gặp khó khăn khi tải tệp, hãy sao chép đường dẫn và mở lại trên <strong>Chrome</strong> hoặc <strong>Safari</strong>.
+          Bạn đang mở trang bằng trình duyệt tích hợp của ứng dụng. Nếu gặp khó khăn khi tải xuống, hãy sao chép liên kết và mở lại trên <strong>Chrome</strong> hoặc <strong>Safari</strong>.
         </span>
       </div>
       <div class="inapp-banner__actions">
@@ -135,10 +135,10 @@
 
           <div class="hero-description">
             <p class="hero-lead">
-              Tra cứu và tải giấy chứng nhận tham gia các chương trình, hoạt động do Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên tổ chức.
+              Hệ thống hỗ trợ tra cứu, xem và tải giấy chứng nhận tham gia các chương trình, hoạt động do Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên tổ chức.
             </p>
             <p class="hero-sublead">
-              Hệ thống được quản lý và vận hành bởi Ban Tuyên giáo – Truyền thông, Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên.
+              Được quản lý và vận hành bởi Ban Tuyên giáo – Truyền thông, Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên.
             </p>
           </div>
         </div>
@@ -149,6 +149,8 @@
           <div class="lookup-frame__aura" aria-hidden="true"></div>
 
           <div id="lookup-card" class="lookup-card">
+            <div class="lookup-card__progress" aria-hidden="true"></div>
+            <span id="lookup-status-live" class="sr-only" aria-live="polite" aria-atomic="true"></span>
             <span class="lookup-card__corner lookup-card__corner--tl" aria-hidden="true"></span>
             <span class="lookup-card__corner lookup-card__corner--tr" aria-hidden="true"></span>
             <span class="lookup-card__corner lookup-card__corner--bl" aria-hidden="true"></span>
@@ -158,16 +160,16 @@
               <div class="lookup-card__title-wrap">
                 <span class="lookup-card__kicker">
                   <span class="lookup-card__kicker-dot" aria-hidden="true"></span>
-                  KHU VỰC TRA CỨU NHANH
+                  TRA CỨU GIẤY CHỨNG NHẬN
                 </span>
-                <h2 class="lookup-card__title">Nhập thông tin để tra cứu giấy chứng nhận</h2>
+                <h2 class="lookup-card__title">Thông tin tra cứu</h2>
               </div>
               <button
                 type="button"
                 id="program-refresh-btn"
                 class="btn-icon-subtle"
-                title="Làm mới danh sách chương trình"
-                aria-label="Làm mới danh sách chương trình"
+                title="Làm mới danh sách"
+                aria-label="Làm mới danh sách"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <polyline points="23 4 23 10 17 10"></polyline>
@@ -183,9 +185,9 @@
                   <div class="form-label-row">
                     <label for="program-select" class="form-label">
                       <span class="step-pill">1</span>
-                      <span>Chọn chương trình cần tra cứu</span>
+                      <span>Chương trình tham gia</span>
                     </label>
-                    <a href="#programs" class="form-label-link">Xem danh sách</a>
+                    <a href="#programs" class="form-label-link">Xem tất cả chương trình</a>
                   </div>
 
                   <div class="select-wrapper">
@@ -203,7 +205,7 @@
                 <div class="form-group">
                   <label for="fullname-input" class="form-label">
                     <span class="step-pill">2</span>
-                    <span>Nhập họ và tên</span>
+                    <span>Họ và tên người tham gia</span>
                   </label>
 
                   <div class="input-wrapper">
@@ -218,7 +220,7 @@
                       id="fullname-input"
                       name="fullName"
                       class="form-control form-input"
-                      placeholder="Ví dụ: Nguyễn Văn An"
+                      placeholder="Nhập đầy đủ họ và tên của bạn"
                       autocomplete="name"
                       maxlength="100"
                       aria-describedby="fullname-error"
@@ -252,7 +254,7 @@
                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                   </svg>
                 </span>
-                <span class="btn-submit__label">TRA CỨU</span>
+                <span class="btn-submit__label">Tra cứu giấy chứng nhận</span>
               </button>
             </form>
           </div>
@@ -276,9 +278,9 @@
                 </svg>
               </div>
               <div class="stat-card__body">
-                <span class="stat-card__label">Chương trình đang mở</span>
+                <span class="stat-card__label">Chương trình có thể tra cứu</span>
                 <strong id="stat-programs" class="stat-card__value">--</strong>
-                <span id="stat-synced" class="stat-card__meta">Cập nhật trực tiếp từ kho lưu trữ</span>
+                <span id="stat-synced" class="stat-card__meta" hidden></span>
               </div>
             </article>
 
@@ -289,12 +291,12 @@
                 </svg>
               </div>
               <div class="stat-card__body">
-                <span class="stat-card__label">Trạng thái hệ thống</span>
+                <span class="stat-card__label">Tình trạng hoạt động</span>
                 <strong class="stat-card__value stat-card__value--status">
                   <span id="stat-status-dot" class="status-dot status-dot--loading" aria-hidden="true"></span>
                   <span id="stat-status-text">Đang kết nối...</span>
                 </strong>
-                <span class="stat-card__meta">Tra cứu nhanh chóng, không cần đăng nhập</span>
+                <span class="stat-card__meta">Tra cứu trực tuyến, không cần đăng nhập</span>
               </div>
             </article>
 
@@ -308,9 +310,9 @@
                 </svg>
               </div>
               <div class="stat-card__body">
-                <span class="stat-card__label">Định dạng tệp</span>
-                <strong id="stat-scope" class="stat-card__value">PDF &amp; Ảnh gốc</strong>
-                <span class="stat-card__meta">Đầy đủ giá trị lưu trữ và nộp minh chứng</span>
+                <span class="stat-card__label">Định dạng giấy chứng nhận</span>
+                <strong id="stat-scope" class="stat-card__value">PDF và PNG</strong>
+                <span class="stat-card__meta">Thuận tiện lưu trữ và sử dụng làm minh chứng</span>
               </div>
             </article>
           </div>
@@ -324,10 +326,10 @@
       <div class="container">
         <div class="section-header section-header--split reveal">
           <div class="section-header__copy">
-            <span class="section-eyebrow">DANH MỤC CHƯƠNG TRÌNH</span>
-            <h2 class="section-title">Các chương trình đang mở tra cứu</h2>
+            <span class="section-eyebrow">DANH MỤC TRA CỨU</span>
+            <h2 class="section-title">Các chương trình hiện có</h2>
             <p class="section-subtitle">
-              Nhấn trực tiếp vào chương trình bạn đã tham gia để hệ thống tự động chọn sẵn trong khung tra cứu.
+              Danh sách các chương trình đã được cập nhật giấy chứng nhận trên hệ thống. Chọn chương trình bạn đã tham gia để bắt đầu tra cứu.
             </p>
           </div>
 
@@ -364,14 +366,14 @@
               type="button"
               id="programs-directory-refresh"
               class="btn-outline-sm"
-              aria-label="Làm mới danh mục chương trình"
+              aria-label="Làm mới danh sách"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <polyline points="23 4 23 10 17 10"></polyline>
                 <polyline points="1 20 1 14 7 14"></polyline>
                 <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
               </svg>
-              <span>Làm mới</span>
+              <span>Làm mới danh sách</span>
             </button>
           </div>
         </div>
@@ -392,10 +394,10 @@
     <section id="guide" class="section section-white section-guide">
       <div class="container">
         <div class="section-header section-header--center reveal">
-          <span class="section-eyebrow">QUY TRÌNH 3 BƯỚC</span>
-          <h2 class="section-title">Hướng dẫn tra cứu nhanh</h2>
+          <span class="section-eyebrow">QUY TRÌNH TRA CỨU</span>
+          <h2 class="section-title">Tra cứu giấy chứng nhận trong 3 bước</h2>
           <p class="section-subtitle">
-            Chỉ với vài thao tác đơn giản, bạn có thể kiểm tra và tải giấy chứng nhận về thiết bị ngay lập tức.
+            Thực hiện theo ba bước đơn giản để tìm kiếm, kiểm tra và tải giấy chứng nhận về thiết bị cá nhân.
           </p>
         </div>
 
@@ -414,9 +416,9 @@
             </div>
             <h3 class="guide-card__title">Chọn chương trình</h3>
             <p class="guide-card__desc">
-              Chọn đúng chương trình bạn đã tham gia trong danh sách thả xuống hoặc nhấn trực tiếp vào thẻ tương ứng ở mục <strong>Các chương trình đang mở tra cứu</strong>.
+              Lựa chọn chương trình bạn đã tham gia trong danh sách thả xuống hoặc nhấn trực tiếp vào chương trình tương ứng tại mục <strong>Danh mục chương trình</strong>.
             </p>
-            <div class="guide-card__tag">Cập nhật tự động</div>
+            <div class="guide-card__tag">Cập nhật lựa chọn tự động</div>
           </li>
 
           <li class="guide-card">
@@ -432,9 +434,9 @@
             </div>
             <h3 class="guide-card__title">Nhập họ và tên</h3>
             <p class="guide-card__desc">
-              Điền đầy đủ họ và tên như khi đăng ký tham gia chương trình. Hệ thống hỗ trợ nhận diện cả chữ có dấu, không dấu và đối chiếu gần đúng.
+              Nhập đầy đủ họ và tên theo thông tin đã đăng ký tham gia chương trình. Hệ thống hỗ trợ tìm kiếm với tên có dấu, không dấu và các trường hợp sai khác nhỏ trong cách nhập liệu.
             </p>
-            <div class="guide-card__tag">Hỗ trợ tiếng Việt linh hoạt</div>
+            <div class="guide-card__tag">Hỗ trợ tìm kiếm linh hoạt</div>
           </li>
 
           <li class="guide-card">
@@ -449,11 +451,11 @@
                 </svg>
               </span>
             </div>
-            <h3 class="guide-card__title">Kiểm tra &amp; tải bản gốc</h3>
+            <h3 class="guide-card__title">Kiểm tra và tải giấy chứng nhận</h3>
             <p class="guide-card__desc">
-              Xem lại thông tin trên tệp giấy chứng nhận của bạn, sau đó chọn <strong>Xem bản gốc</strong> hoặc <strong>Tải xuống ngay</strong> để lưu về máy.
+              Đối chiếu thông tin trên giấy chứng nhận với thông tin cá nhân. Sau khi xác nhận chính xác, chọn <strong>Xem bản gốc</strong> hoặc <strong>Tải xuống</strong> để lưu tệp về thiết bị.
             </p>
-            <div class="guide-card__tag">Tệp PDF &amp; ảnh chất lượng cao</div>
+            <div class="guide-card__tag">Hỗ trợ định dạng PDF và hình ảnh gốc</div>
           </li>
         </ol>
       </div>
@@ -471,10 +473,10 @@
       <div class="container">
         <div class="faq-layout">
           <aside class="faq-sidebar reveal">
-            <span class="section-eyebrow">CÂU HỎI THƯỜNG GẶP</span>
-            <h2 class="section-title">Giải đáp thắc mắc</h2>
+            <span class="section-eyebrow">HỖ TRỢ NGƯỜI DÙNG</span>
+            <h2 class="section-title">Câu hỏi thường gặp</h2>
             <p class="section-subtitle">
-              Một số lưu ý phổ biến giúp bạn tra cứu và tải xuống giấy chứng nhận thuận tiện hơn.
+              Giải đáp những thắc mắc phổ biến trong quá trình tra cứu, kiểm tra và tải giấy chứng nhận.
             </p>
 
             <div class="faq-note-card">
@@ -486,8 +488,8 @@
                 </svg>
               </div>
               <div class="faq-note-card__body">
-                <h3>Cần hỗ trợ thêm?</h3>
-                <p>Liên hệ Ban Tuyên giáo – Truyền thông để được kiểm tra danh sách và hỗ trợ điều chỉnh thông tin khi cần.</p>
+                <h3>Bạn cần hỗ trợ thêm?</h3>
+                <p>Nếu không tìm thấy giấy chứng nhận hoặc cần kiểm tra, điều chỉnh thông tin cá nhân, vui lòng liên hệ Ban Tuyên giáo – Truyền thông để được hỗ trợ.</p>
                 <a href="#contact" class="faq-note-card__link">
                   <span>Xem thông tin liên hệ</span>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
@@ -502,7 +504,7 @@
           <div class="faq-list reveal" style="--reveal-delay: 80ms;">
             <details class="faq-item" open>
               <summary class="faq-question">
-                <span class="faq-question__text">Vì sao tôi nhập đúng họ và tên nhưng chưa thấy kết quả?</span>
+                <span class="faq-question__text">Vì sao tôi đã nhập đúng họ và tên nhưng không tìm thấy kết quả?</span>
                 <span class="faq-chevron" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <polyline points="6 9 12 15 18 9"></polyline>
@@ -511,14 +513,18 @@
               </summary>
               <div class="faq-answer">
                 <p>
-                  Bạn có thể kiểm tra lại 3 điểm sau: (1) Đã chọn đúng tên chương trình đã tham gia hay chưa; (2) Kiểm tra lại chính tả họ và tên đệm; (3) Danh sách đợt cấp bổ sung có thể đang được cập nhật lên hệ thống. Nếu vẫn chưa tìm thấy, bạn vui lòng liên hệ qua mục Thông tin liên hệ bên dưới để được hỗ trợ.
+                  Bạn vui lòng kiểm tra lại các thông tin sau:<br />
+                  - Đã chọn đúng chương trình đã tham gia hay chưa.<br />
+                  - Họ và tên đã được nhập đầy đủ, chính xác theo thông tin đăng ký hay chưa.<br />
+                  - Giấy chứng nhận có thể chưa được cập nhật nếu thuộc đợt cấp bổ sung.<br />
+                  Nếu đã kiểm tra nhưng vẫn chưa tìm thấy kết quả, vui lòng liên hệ Ban Tuyên giáo – Truyền thông tại mục Thông tin liên hệ để được kiểm tra danh sách và hỗ trợ.
                 </p>
               </div>
             </details>
 
             <details class="faq-item">
               <summary class="faq-question">
-                <span class="faq-question__text">Nếu có nhiều kết quả trùng họ và tên thì tôi nên chọn bản nào?</span>
+                <span class="faq-question__text">Nếu có nhiều kết quả trùng họ và tên, tôi nên chọn giấy chứng nhận nào?</span>
                 <span class="faq-chevron" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <polyline points="6 9 12 15 18 9"></polyline>
@@ -527,14 +533,14 @@
               </summary>
               <div class="faq-answer">
                 <p>
-                  Khi có nhiều sinh viên trùng họ và tên trong cùng chương trình, hệ thống sẽ hiển thị đầy đủ các tệp phù hợp. Bạn chỉ cần nhấn <strong>Xem bản gốc</strong> ở từng mục để đối chiếu thông tin khoa, lớp hoặc mã số sinh viên trước khi tải về.
+                  Trường hợp có nhiều người trùng họ và tên trong cùng một chương trình, hệ thống sẽ hiển thị các kết quả phù hợp. Bạn hãy chọn <strong>Xem bản gốc</strong> tại từng kết quả để đối chiếu thông tin cá nhân, khoa, lớp hoặc mã số sinh viên trước khi tải xuống.
                 </p>
               </div>
             </details>
 
             <details class="faq-item">
               <summary class="faq-question">
-                <span class="faq-question__text">Vì sao tôi nhấn tải xuống trên Zalo hoặc Facebook nhưng tệp không lưu được?</span>
+                <span class="faq-question__text">Vì sao tôi không tải được giấy chứng nhận khi truy cập bằng Zalo hoặc Facebook?</span>
                 <span class="faq-chevron" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <polyline points="6 9 12 15 18 9"></polyline>
@@ -543,14 +549,17 @@
               </summary>
               <div class="faq-answer">
                 <p>
-                  Trình duyệt tích hợp trong Facebook, Messenger hoặc Zalo thường hạn chế tải tệp trực tiếp. Bạn hãy nhấn biểu tượng dấu ba chấm ở góc màn hình và chọn <strong>Mở bằng trình duyệt ngoài (Chrome hoặc Safari)</strong> để tải xuống thuận lợi nhất.
+                  Trình duyệt tích hợp trong Zalo, Facebook hoặc Messenger có thể hạn chế một số thao tác tải tệp. Bạn nên mở đường dẫn bằng trình duyệt bên ngoài để thực hiện thuận tiện hơn:<br />
+                  1. Nhấn biểu tượng dấu ba chấm ở góc màn hình.<br />
+                  2. Chọn <strong>Mở bằng trình duyệt</strong> hoặc <strong>Mở trong Chrome/Safari</strong>.<br />
+                  3. Truy cập lại giấy chứng nhận và chọn <strong>Tải xuống</strong>.
                 </p>
               </div>
             </details>
 
             <details class="faq-item">
               <summary class="faq-question">
-                <span class="faq-question__text">Giấy chứng nhận tải từ hệ thống có thể dùng để nộp minh chứng không?</span>
+                <span class="faq-question__text">Giấy chứng nhận tải từ hệ thống có thể sử dụng để nộp minh chứng không?</span>
                 <span class="faq-chevron" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <polyline points="6 9 12 15 18 9"></polyline>
@@ -559,7 +568,8 @@
               </summary>
               <div class="faq-answer">
                 <p>
-                  Có. Toàn bộ tệp trên hệ thống đều là bản gốc điện tử do Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên phát hành, sử dụng hợp lệ cho việc lưu trữ cá nhân, xét điểm rèn luyện, danh hiệu Sinh viên 5 tốt và các hồ sơ liên quan.
+                  Có. Giấy chứng nhận được cung cấp trên hệ thống là tệp điện tử do Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên phát hành. Bạn có thể sử dụng để lưu trữ cá nhân, bổ sung minh chứng xét điểm rèn luyện, xét danh hiệu Sinh viên 5 tốt và các hồ sơ liên quan theo yêu cầu của đơn vị tiếp nhận.<br />
+                  <strong>Lưu ý:</strong> Bạn nên tải và lưu giấy chứng nhận về thiết bị cá nhân để chủ động quản lý, tránh trường hợp đường dẫn lưu trữ được thay đổi hoặc ngừng hoạt động.
                 </p>
               </div>
             </details>
@@ -573,9 +583,9 @@
       <div class="container">
         <div class="section-header section-header--center reveal">
           <span class="section-eyebrow">ĐOÀN THANH NIÊN – HỘI SINH VIÊN TRƯỜNG ĐẠI HỌC TÂY NGUYÊN</span>
-          <h2 class="section-title">THÔNG TIN LIÊN HỆ</h2>
+          <h2 class="section-title">Thông tin liên hệ</h2>
           <p class="section-subtitle">
-            Khi cần hỗ trợ tra cứu hoặc điều chỉnh thông tin giấy chứng nhận, bạn vui lòng liên hệ qua các kênh chính thức dưới đây.
+            Khi cần hỗ trợ tra cứu, kiểm tra danh sách hoặc điều chỉnh thông tin giấy chứng nhận, bạn có thể liên hệ Ban Tuyên giáo – Truyền thông qua các kênh thông tin chính thức dưới đây.
           </p>
         </div>
 
@@ -590,11 +600,11 @@
                   <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
                 </svg>
               </div>
-              <span class="contact-card__tag">Kênh thông tin chính thức</span>
+              <span class="contact-card__tag">KÊNH THÔNG TIN CHÍNH THỨC</span>
             </div>
             <h3 class="contact-card__title">FANPAGE</h3>
             <p class="contact-card__desc">
-              Theo dõi thông báo phát hành giấy chứng nhận và các chương trình, hoạt động mới nhất của Đoàn Thanh niên – Hội Sinh viên Trường.
+              Theo dõi các thông báo về giấy chứng nhận, chương trình và hoạt động mới nhất của Đoàn Thanh niên – Hội Sinh viên Trường.
             </p>
 
             <ul class="fanpage-list">
@@ -646,14 +656,14 @@
                   <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
                 </svg>
               </div>
-              <span class="contact-card__tag">Số điện thoại/Zalo</span>
+              <span class="contact-card__tag">Điện thoại / Zalo</span>
             </div>
-            <h3 class="contact-card__title">HOTLINE</h3>
+            <h3 class="contact-card__title">HOTLINE HỖ TRỢ</h3>
             <p class="contact-card__desc">
-              <strong>Anh Khoa</strong> – Trưởng Ban Tuyên giáo – Truyền thông, Đoàn Thanh niên – Hội Sinh viên Trường.
+              <strong>Nguyễn Anh Khoa</strong> – Trưởng Ban Tuyên giáo – Truyền thông, Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên.
             </p>
             <div class="contact-hotline-actions">
-              <a href="tel:0775108005" class="btn-hotline-call" aria-label="Gọi số điện thoại/Zalo 0775.108.005">
+              <a href="tel:0775108005" class="btn-hotline-call" aria-label="Gọi hotline hỗ trợ 0775.108.005">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                   <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
                 </svg>
@@ -663,9 +673,9 @@
                 type="button"
                 class="btn-hotline-copy"
                 data-copy="0775108005"
-                aria-label="Sao chép số điện thoại/Zalo 0775.108.005"
+                aria-label="Sao chép số liên hệ 0775.108.005"
               >
-                Sao chép số điện thoại/Zalo
+                Sao chép số liên hệ
               </button>
             </div>
           </article>
@@ -689,7 +699,7 @@
         />
         <p class="footer-org">Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên</p>
         <p class="footer-desc">
-          Hệ thống được quản lý và vận hành bởi Ban Tuyên giáo – Truyền thông, Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên.
+          Được quản lý và vận hành bởi Ban Tuyên giáo – Truyền thông, Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên.
         </p>
       </div>
 
@@ -697,9 +707,9 @@
         <h3 class="footer-heading">Điều hướng nhanh</h3>
         <ul>
           <li><a href="#lookup">Tra cứu giấy chứng nhận</a></li>
-          <li><a href="#programs">Chương trình đang mở</a></li>
-          <li><a href="#guide">Hướng dẫn tra cứu</a></li>
-          <li><a href="#faq">Giải đáp thắc mắc</a></li>
+          <li><a href="#programs">Danh mục chương trình</a></li>
+          <li><a href="#guide">Quy trình tra cứu</a></li>
+          <li><a href="#faq">Câu hỏi thường gặp</a></li>
           <li><a href="#contact">Thông tin liên hệ</a></li>
         </ul>
       </div>
@@ -718,7 +728,7 @@
             </a>
           </li>
           <li>
-            <a href="tel:0775108005">Số điện thoại/Zalo: 0775.108.005</a>
+            <a href="tel:0775108005">Điện thoại / Zalo: 0775.108.005</a>
           </li>
         </ul>
       </div>
