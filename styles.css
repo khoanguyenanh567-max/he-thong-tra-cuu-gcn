@@ -3677,6 +3677,316 @@ button {
   }
 }
 
+/* ==========================================================================
+   Nâng cấp Animation, Micro-interactions, Trạng thái Loading & Thông báo lưu trữ
+   ========================================================================== */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.inapp-banner {
+  animation: bannerSlideDown 240ms var(--ease-out) both;
+}
+
+/* Thanh tiến trình trạng thái đang xử lý trên thẻ tra cứu */
+.lookup-card__progress {
+  position: absolute;
+  top: 0;
+  left: 32px;
+  right: 32px;
+  height: 4px;
+  border-radius: 0 0 6px 6px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+  transition: opacity 200ms var(--ease-out);
+}
+
+.lookup-card__progress::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(22, 138, 155, 0.16);
+}
+
+.lookup-card__progress::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -42%;
+  width: 42%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent 0%, #168a9b 35%, #7fc9d6 70%, transparent 100%);
+}
+
+.lookup-card.is-searching {
+  border-color: var(--color-primary-light);
+  box-shadow: 0 8px 26px rgba(22, 138, 155, 0.14), var(--shadow-md);
+}
+
+.lookup-card.is-searching .lookup-card__progress {
+  opacity: 1;
+}
+
+.lookup-card.is-searching .lookup-card__progress::after {
+  animation: lookupProgressSlide 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Micro-interactions cho biểu mẫu, cảnh báo & bước hoàn tất */
+.form-group.is-done .step-pill {
+  animation: stepPop 260ms var(--ease-out);
+}
+
+.form-control.is-shaking {
+  animation: inputShake 280ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.form-alert:not([hidden]),
+.form-error:not([hidden]) {
+  animation: alertSlideIn 200ms var(--ease-out) both;
+}
+
+/* Hiệu ứng mở rộng mượt cho mục Giải đáp thắc mắc */
+.faq-item[open] .faq-answer {
+  animation: faqReveal 220ms var(--ease-out) both;
+}
+
+/* Hiệu ứng có thứ bậc cho icon & danh sách kết quả trong modal */
+.modal.is-open .modal-status-icon {
+  animation: modalIconPop 280ms var(--ease-out) both;
+}
+
+.modal.is-open .result-item {
+  animation: resultItemIn 240ms var(--ease-out) both;
+  animation-delay: calc(var(--item-index, 0) * 45ms + 40ms);
+}
+
+/* Khối thông báo bắt buộc sau khi tìm thấy giấy chứng nhận hợp lệ */
+.storage-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 15px 16px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(180deg, #fffbf2 0%, #fff6e4 100%);
+  border: 1px solid rgba(173, 104, 0, 0.28);
+  border-left: 4px solid var(--color-warning);
+  box-shadow: 0 2px 10px rgba(173, 104, 0, 0.06);
+  animation: resultItemIn 260ms var(--ease-out) 90ms both;
+}
+
+.storage-notice__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(173, 104, 0, 0.12);
+  border: 1px solid rgba(173, 104, 0, 0.22);
+  color: var(--color-warning);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.storage-notice__icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.storage-notice__body {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.storage-notice__title {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-warning);
+  line-height: 1.35;
+}
+
+.storage-notice__text {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--color-navy);
+  line-height: 1.62;
+}
+
+/* Chuyển trạng thái mượt cho Toast & nút Back-to-top */
+.toast.is-leaving {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.back-to-top {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0) scale(0.94);
+  pointer-events: none;
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out),
+    background var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.back-to-top.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  pointer-events: auto;
+}
+
+.back-to-top.is-visible:hover {
+  transform: translate3d(0, -2px, 0) scale(1);
+}
+
+.back-to-top.is-visible:active {
+  transform: translate3d(0, 0, 0) scale(0.95);
+}
+
+@keyframes lookupProgressSlide {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(340%);
+  }
+}
+
+@keyframes inputShake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-5px);
+  }
+  45% {
+    transform: translateX(5px);
+  }
+  70% {
+    transform: translateX(-3px);
+  }
+  88% {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes stepPop {
+  0% {
+    transform: scale(0.88);
+  }
+  55% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes alertSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bannerSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes faqReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalIconPop {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes resultItemIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 767px) {
+  .lookup-card__progress {
+    left: 20px;
+    right: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .storage-notice {
+    padding: 13px 14px;
+    gap: 11px;
+  }
+
+  .storage-notice__icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .storage-notice__icon svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .storage-notice__text {
+    font-size: 0.82rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -3697,5 +4007,15 @@ button {
   .reveal {
     opacity: 1;
     transform: none;
+  }
+
+  .back-to-top {
+    transform: none;
+  }
+
+  .lookup-card.is-searching .lookup-card__progress::after {
+    animation: none;
+    left: 0;
+    width: 100%;
   }
 }
