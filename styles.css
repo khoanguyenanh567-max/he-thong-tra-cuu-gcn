@@ -2191,7 +2191,6 @@ button {
   line-height: 1.72;
   flex: 1;
 }
-
 .guide-card__tag {
   position: relative;
   z-index: 1;
@@ -4091,50 +4090,42 @@ button {
   animation: resultItemIn 220ms var(--ease-out) 30ms both;
 }
 
-.modal.is-open .storage-notice {
-  animation: resultItemIn 240ms var(--ease-out) 65ms both;
-}
-
 .modal.is-open .result-item {
   animation: resultItemIn 250ms var(--ease-out) both;
-  animation-delay: calc(var(--item-index, 0) * 50ms + 95ms);
+  animation-delay: calc(var(--item-index, 0) * 50ms + 65ms);
 }
 
 .modal.is-open .result-note-box {
-  animation: resultItemIn 240ms var(--ease-out) 130ms both;
+  animation: resultItemIn 240ms var(--ease-out) 105ms both;
 }
 
-/* Khối thông báo nhắc nhở tải và lưu trữ sau khi tìm thấy giấy chứng nhận */
-.storage-notice {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 13px 15px;
-  border-radius: var(--radius-sm);
-  background: linear-gradient(180deg, #fffcf5 0%, #fff7e8 100%);
-  border: 1px solid rgba(173, 104, 0, 0.24);
-  border-left: 3.5px solid var(--color-warning);
-  box-shadow: 0 2px 8px rgba(173, 104, 0, 0.05);
-}
-
-/* Khối Lưu ý duy nhất bên dưới khu vực kết quả (phân biệt rõ với thông báo nhắc nhở ở trên) */
+/* Khối Lưu ý duy nhất bên dưới khu vực kết quả */
 .result-note-box {
   display: flex;
   align-items: flex-start;
   gap: 11px;
-  padding: 12px 14px;
+  padding: 13px 15px;
   border-radius: var(--radius-sm);
-  background: var(--color-surface-tint);
-  border: 1px solid var(--color-border);
-  border-left: 3.5px solid var(--color-primary);
+  background: linear-gradient(180deg, #fffcf5 0%, #fff8eb 100%);
+  border: 1px solid rgba(173, 104, 0, 0.22);
+  border-left: 3.5px solid var(--color-warning);
+}
+
+.modal-checklist {
+  margin: 6px 0 8px;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .result-note-box__icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: rgba(22, 138, 155, 0.1);
-  color: var(--color-primary-dark);
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: rgba(173, 104, 0, 0.12);
+  border: 1px solid rgba(173, 104, 0, 0.2);
+  color: var(--color-warning);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -4143,66 +4134,21 @@ button {
 }
 
 .result-note-box__icon svg {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
 }
 
 .result-note-box__text {
   margin: 0;
-  font-size: 0.825rem;
+  font-size: 0.83rem;
   font-weight: 450;
-  color: var(--color-navy-soft);
+  color: var(--color-navy);
   line-height: 1.58;
 }
 
 .result-note-box__label {
-  color: var(--color-primary-dark);
-  font-weight: 800;
-}
-
-.storage-notice__icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: rgba(173, 104, 0, 0.12);
-  border: 1px solid rgba(173, 104, 0, 0.22);
   color: var(--color-warning);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  margin-top: 1px;
-}
-
-.storage-notice__icon svg {
-  width: 19px;
-  height: 19px;
-}
-
-.storage-notice__body {
-  min-width: 0;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.storage-notice__title {
-  margin: 0;
-  font-size: 0.78rem;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-warning);
-  line-height: 1.35;
-}
-
-.storage-notice__text {
-  margin: 0;
-  font-size: 0.84rem;
-  font-weight: 500;
-  color: var(--color-navy);
-  line-height: 1.62;
 }
 
 /* Chuyển trạng thái mượt cho Toast & nút Back-to-top */
@@ -4412,28 +4358,14 @@ button {
 }
 
 @media (max-width: 480px) {
-  .storage-notice {
-    padding: 13px 14px;
-    gap: 11px;
-  }
-
-  .storage-notice__icon {
-    width: 32px;
-    height: 32px;
-  }
-
-  .storage-notice__icon svg {
-    width: 17px;
-    height: 17px;
-  }
-
-  .storage-notice__text {
-    font-size: 0.81rem;
-  }
-
   .result-note-box {
-    padding: 11px 12px;
+    padding: 11px 13px;
     gap: 10px;
+  }
+
+  .result-note-box__icon {
+    width: 28px;
+    height: 28px;
   }
 
   .result-note-box__text {
