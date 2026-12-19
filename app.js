@@ -462,7 +462,8 @@
   }
 
   function writeSearchMemCache(programId, fullName, data) {
-    if (!data || (data.status !== 'ok' && data.status !== 'not_found')) return;
+    // Không lưu cache kết quả not_found để người dùng có thể tra ngay giấy chứng nhận vừa được tải lên Drive
+    if (!data || data.status !== 'ok' || !Array.isArray(data.matches) || !data.matches.length) return;
     const key = makeSearchCacheKey(programId, fullName);
     if (state.searchMemCache.size >= SEARCH_MEM_CACHE_MAX_ITEMS) {
       const oldestKey = state.searchMemCache.keys().next().value;
@@ -2044,17 +2045,12 @@
       }
 
       if (data.status === 'not_found') {
-        writeSearchMemCache(programId, fullName, data);
         renderNotFound(data, data.programName || programName, fullName);
         return;
       }
 
       const matches = Array.isArray(data.matches) ? data.matches : [];
       if (!matches.length) {
-        writeSearchMemCache(programId, fullName, {
-          status: 'not_found',
-          programName: data.programName || programName,
-        });
         renderNotFound(data, data.programName || programName, fullName);
         return;
       }
