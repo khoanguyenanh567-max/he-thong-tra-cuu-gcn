@@ -262,7 +262,7 @@ button {
 }
 
 .btn-banner-copy {
-  min-height: 36px;
+  min-height: 44px;
   padding: 6px 14px;
   border-radius: var(--radius-pill);
   border: 1px solid rgba(127, 201, 214, 0.42);
@@ -280,29 +280,6 @@ button {
 
 .btn-banner-copy:active {
   transform: scale(0.98);
-}
-
-.btn-banner-close {
-  width: 34px;
-  height: 34px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.78);
-  transition: background var(--transition-fast), color var(--transition-fast);
-}
-
-.btn-banner-close:hover {
-  background: rgba(255, 255, 255, 0.14);
-  color: var(--color-white);
-}
-
-.btn-banner-close svg {
-  width: 16px;
-  height: 16px;
 }
 
 /* ==========================================================================
@@ -432,7 +409,7 @@ button {
   position: relative;
   display: inline-flex;
   align-items: center;
-  min-height: 34px;
+  min-height: 36px;
   padding: 6px 14px;
   border-radius: var(--radius-pill);
   font-size: 0.82rem;
@@ -460,7 +437,7 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 42px;
+  min-height: 44px;
   padding: 8px 18px;
   border-radius: var(--radius-pill);
   background: var(--gradient-brand);
@@ -1116,8 +1093,8 @@ button {
 }
 
 .btn-icon-subtle {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1395,11 +1372,11 @@ button {
 
 .input-clear-btn {
   position: absolute;
-  right: 10px;
+  right: 4px;
   top: 50%;
   transform: translateY(-50%);
-  width: 30px;
-  height: 30px;
+  width: 44px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2012,11 +1989,11 @@ button {
 
 .directory-search__clear {
   position: absolute;
-  right: 9px;
+  right: 3px;
   top: 50%;
   transform: translateY(-50%);
-  width: 30px;
-  height: 30px;
+  width: 44px;
+  height: 44px;
   border: none;
   border-radius: 50%;
   background: var(--color-surface-soft);
@@ -3566,7 +3543,7 @@ button {
 .modal-footer .btn-result-primary,
 .modal-footer .btn-result-secondary {
   width: auto;
-  min-height: 42px;
+  min-height: 44px;
   min-width: 104px;
   padding: 9px 18px;
 }
@@ -3862,7 +3839,7 @@ button {
 
 .modal.is-open .result-item {
   animation: resultItemIn 250ms var(--ease-out) both;
-  animation-delay: calc(var(--item-indexndex, 0) * 50ms + 65ms);
+  animation-delay: calc(var(--item-index, 0) * 50ms + 65ms);
 }
 
 .modal.is-open .result-note-box {
@@ -4652,7 +4629,8 @@ button {
   }
 
   .form-control,
-  .directory-search__input {
+  .directory-search__input,
+  .faq-search__input {
     font-size: 1rem;
   }
 
@@ -4772,4 +4750,856 @@ button {
     font-size: 0.8rem;
   }
 }
-Bản xem trước chỉ cho thấy phần đầu của tệp. Hãy tải tệp xuống để xem phần còn lại.
+
+
+/* Thông báo khi kết quả bị giới hạn hoặc khớp không dấu nhiều kết quả */
+.result-truncation-notice {
+  margin: 0;
+  padding: 12px 15px;
+  border-radius: var(--radius-sm);
+  background: var(--color-warning-bg);
+  border: 1px solid rgba(173, 104, 0, 0.28);
+  border-left: 3.5px solid var(--color-warning);
+  color: var(--color-navy);
+  font-size: 0.83rem;
+  font-weight: 500;
+  line-height: 1.58;
+}
+
+.result-truncation-notice strong {
+  color: var(--color-warning);
+  font-weight: 800;
+}
+
+/* ============================================================================
+   NÂNG CẤP UX/UI – MICRO-INTERACTION – TRANSITION – SECTION (MODERN CORPORATE)
+   Dùng nguyên vẹn bảng màu, font Montserrat & design tokens hiện hữu
+   ============================================================================ */
+
+:root {
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-exit: ease-in;
+  --dur-enter: 240ms;
+  --dur-exit: 180ms;
+  --dur-backdrop: 180ms;
+  --dur-reveal: 500ms;
+}
+
+/* 6.1 Page load gentle fade (không chặn LCP) */
+body.is-page-entering {
+  animation: pageGentleFade 240ms var(--ease-enter) both;
+}
+
+@keyframes pageGentleFade {
+  from { opacity: 0.92; }
+  to { opacity: 1; }
+}
+
+/* 2.4 Scroll margin offset cho anchor navigation */
+section[id],
+.section[id] {
+  scroll-margin-top: 88px;
+}
+
+/* 2.2 Bảo toàn nền trang trí (.section-white::before / .section-soft::before) & chấm tròn .section-eyebrow::before */
+.section {
+  position: relative;
+}
+
+/* 2.1 Section reveal cải tiến (500ms ease-enter, translateY 12px) */
+.reveal {
+  transition:
+    opacity var(--dur-reveal) var(--ease-enter) var(--reveal-delay, 0ms),
+    transform var(--dur-reveal) var(--ease-enter) var(--reveal-delay, 0ms);
+}
+
+.reveal.is-revealed,
+.reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* 2.3 Header compact khi cuộn (> 80px) & tự ẩn mượt trên mobile */
+.site-header {
+  transition:
+    background-color 240ms var(--ease-enter),
+    box-shadow 240ms var(--ease-enter),
+    transform 240ms var(--ease-enter);
+}
+
+.site-header .header-inner {
+  transition: min-height 240ms var(--ease-enter), padding 240ms var(--ease-enter);
+}
+
+.site-header .brand-logo {
+  transition: transform 240ms var(--ease-enter);
+  transform-origin: left center;
+}
+
+.site-header.is-compact .header-inner {
+  min-height: 64px;
+}
+
+.site-header.is-compact .brand-logo {
+  transform: scale(0.95);
+}
+
+.site-header.is-compact .nav-link {
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+
+@media (max-width: 767px) {
+  .site-header.is-hidden-mobile {
+    transform: translateY(-100%);
+  }
+}
+
+/* 2.3 & 5.6 Thanh tiến trình đọc đổi màu teal đậm khi > 90% */
+.header-progress {
+  transition: background-color 240ms ease-out;
+}
+
+.header-progress.is-near-end {
+  background: var(--color-primary-dark);
+}
+
+/* 2.4 Underline trượt cho thanh điều hướng desktop */
+.nav-list {
+  position: relative;
+}
+
+.nav-indicator {
+  display: none;
+  list-style: none;
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  height: 2.5px;
+  width: 32px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: left center;
+  transition:
+    transform 280ms ease-out,
+    width 280ms ease-out,
+    opacity 180ms ease-out;
+}
+
+@media (min-width: 992px) {
+  .nav-indicator.is-ready {
+    display: block;
+    opacity: 1;
+  }
+}
+
+/* 1.1 Ripple + hover lift cho nút CTA chính & pulse sẵn sàng */
+.btn-primary,
+.btn-nav-cta {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 180ms ease-out,
+    box-shadow 180ms ease-out,
+    background-color 180ms ease-out,
+    opacity 180ms ease-out;
+}
+
+.btn-primary:not(:disabled):hover,
+.btn-nav-cta:hover {
+  transform: translateY(-1px);
+}
+
+.btn-primary:not(:disabled):active,
+.btn-nav-cta:active {
+  transform: translateY(0);
+}
+
+.btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.38);
+  transform: scale(0);
+  opacity: 0.35;
+  pointer-events: none;
+  animation: btnRippleExpand 420ms var(--ease-enter) forwards;
+}
+
+@keyframes btnRippleExpand {
+  to {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+.btn-submit.is-ready-pulse {
+  animation: btnReadyPulse 600ms var(--ease-enter) 1;
+}
+
+@keyframes btnReadyPulse {
+  0% { box-shadow: 0 0 0 0 rgba(22, 138, 155, 0.38); }
+  70% { box-shadow: 0 0 0 10px rgba(22, 138, 155, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(22, 138, 155, 0); }
+}
+
+/* 1.1 Icon xoay 180° khi bấm nút phụ (Làm mới) */
+.btn-icon-subtle svg,
+.btn-outline-sm svg {
+  transition: transform 300ms ease-in-out;
+}
+
+.btn-icon-subtle.is-clicked-spin svg,
+.btn-outline-sm.is-clicked-spin svg {
+  transform: rotate(180deg);
+}
+
+/* 1.2 Focus ring mềm & validation inline cho ô nhập liệu */
+.form-control,
+.directory-search__input,
+.faq-search__input {
+  transition:
+    border-color 180ms ease-out,
+    box-shadow 180ms ease-out,
+    background-color 180ms ease-out;
+}
+
+.form-control:focus,
+.directory-search__input:focus,
+.faq-search__input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(22, 138, 155, 0.18);
+  outline: none;
+}
+
+.form-control.is-invalid {
+  border-color: rgba(192, 57, 57, 0.65);
+  box-shadow: 0 0 0 3px rgba(192, 57, 57, 0.12);
+}
+
+.input-status-icon {
+  position: absolute;
+  right: 40px;
+  top: 50%;
+  transform: translateY(-50%) scale(0.85);
+  width: 18px;
+  height: 18px;
+  color: var(--color-danger);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease-out, transform 200ms var(--ease-enter);
+}
+
+.input-status-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.input-wrapper.has-error .input-status-icon {
+  opacity: 1;
+  transform: translateY(-50%) scale(1);
+}
+
+/* 1.2 Debounce spinner 12px cạnh icon search của danh mục chương trình */
+.directory-search__spinner {
+  position: absolute;
+  left: 36px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  border-radius: 50%;
+  border: 2px solid rgba(22, 138, 155, 0.22);
+  border-top-color: var(--color-primary);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease-out;
+  animation: uxSpin 650ms linear infinite;
+}
+
+.directory-search.is-debouncing .directory-search__spinner {
+  opacity: 1;
+}
+
+.directory-search.is-debouncing .directory-search__input {
+  padding-left: 54px;
+}
+
+@keyframes uxSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* 3.2 Thanh tiến trình tra cứu dùng lớp .lookup-card.is-searching từ hệ thống nền */
+
+/* 3.3 Warm index dot cạnh hộp chọn chương trình */
+.select-warm-dot {
+  position: absolute;
+  right: 38px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+  transition: opacity 200ms ease-out, transform 200ms var(--ease-enter);
+}
+
+.select-warm-dot.is-warming {
+  opacity: 0.9;
+  transform: scale(1);
+  animation: warmPulse 1.2s ease-in-out infinite;
+}
+
+.select-warm-dot.is-warmed {
+  opacity: 0.85;
+  transform: scale(1);
+  background: var(--color-success);
+  animation: none;
+}
+
+@keyframes warmPulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.82); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+/* 5.1 Dòng trạng thái chi tiết mở rộng trong #overview (chỉ hiện khi degraded) */
+.overview-health-notice {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--color-warning-bg);
+  border: 1px solid rgba(173, 104, 0, 0.28);
+  color: var(--color-navy);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.48;
+  animation: fadeSlideIn 240ms var(--ease-enter) both;
+}
+
+.overview-health-notice[hidden] {
+  display: none;
+}
+
+.overview-health-notice__icon {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  color: var(--color-warning);
+}
+
+.overview-health-notice__icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 1.3 & 5.2 Program card hover, active, focus-visible & badge "Mới" */
+.program-card {
+  transition:
+    transform 220ms ease-out,
+    box-shadow 220ms ease-out,
+    border-color 180ms ease-out,
+    background-color 180ms ease-out;
+}
+
+.program-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+.program-card:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.program-card__badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.program-card__new-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(22, 138, 155, 0.12);
+  border: 1px solid rgba(22, 138, 155, 0.28);
+  color: var(--color-primary-dark);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.program-card.is-selected .program-card__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.program-card.is-selected .program-card__badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.program-card.is-just-selected .program-card__badge::before {
+  animation: selectedDotPulse 550ms var(--ease-enter) 1;
+}
+
+@keyframes selectedDotPulse {
+  0% { transform: scale(0.6); box-shadow: 0 0 0 0 rgba(22, 138, 155, 0.5); }
+  70% { transform: scale(1.15); box-shadow: 0 0 0 6px rgba(22, 138, 155, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(22, 138, 155, 0); }
+}
+
+/* 5.5 Quy trình 3 bước — progress indicator chuyển teal theo tiến độ */
+.guide-card {
+  transition:
+    border-color 240ms ease-out,
+    box-shadow 240ms ease-out,
+    transform 240ms var(--ease-enter);
+}
+
+.guide-card.is-step-done {
+  border-color: rgba(22, 138, 155, 0.42);
+}
+
+.guide-card.is-step-done .guide-step-num {
+  background: var(--color-primary);
+  color: var(--color-white);
+  border-color: var(--color-primary);
+  transition: background-color 240ms ease-out, color 240ms ease-out, border-color 240ms ease-out;
+}
+
+.guide-grid.has-step-1 .guide-card:nth-child(1)::after,
+.guide-grid.has-step-2 .guide-card:nth-child(2)::after {
+  border-color: var(--color-primary);
+  opacity: 0.9;
+  transition: border-color 320ms ease-out, opacity 320ms ease-out;
+}
+
+/* 1.6 & 5.3 FAQ: ô tìm kiếm nhanh, số thứ tự 01-04 & highlight mục đang mở */
+.faq-search {
+  position: relative;
+  margin-bottom: 14px;
+}
+
+.faq-search__icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.faq-search__icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.faq-search__input {
+  width: 100%;
+  height: 44px;
+  padding: 0 48px 0 40px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-white);
+  color: var(--color-navy);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.faq-search__input::placeholder {
+  color: var(--color-text-subtle);
+}
+
+.faq-search__clear {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 160ms ease-out, color 160ms ease-out;
+}
+
+.faq-search__clear[hidden] {
+  display: none;
+}
+
+.faq-search__clear:hover {
+  background: var(--color-surface-soft);
+  color: var(--color-navy);
+}
+
+.faq-search__clear svg {
+  width: 14px;
+  height: 14px;
+}
+
+.faq-empty-state {
+  padding: 18px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--color-white);
+  border: 1px dashed var(--color-border-strong);
+  color: var(--color-text-muted);
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-align: center;
+  line-height: 1.55;
+}
+
+.faq-empty-state[hidden] {
+  display: none;
+}
+
+.faq-item {
+  transition:
+    background-color 200ms ease-out,
+    border-color 200ms ease-out,
+    box-shadow 200ms ease-out;
+}
+
+.faq-item[open]:not(.is-closing),
+.faq-item.is-opening {
+  background: var(--color-surface-tint);
+}
+
+.faq-item .faq-chevron {
+  transition: transform 280ms var(--ease-enter);
+}
+
+.faq-item.is-closing .faq-chevron {
+  transition-duration: 220ms;
+}
+
+/* 5.4 Hotline copy floating mini tooltip */
+.btn-hotline-copy {
+  position: relative;
+}
+
+.hotline-copy-tooltip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translate(-50%, 4px);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--color-navy-deep);
+  color: var(--color-white);
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  transition: opacity 180ms ease-out, transform 180ms var(--ease-enter);
+  z-index: 10;
+}
+
+.hotline-copy-tooltip.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* 5.7 In-App Browser banner slide-down + nút "Đã hiểu" + check feedback */
+.inapp-banner:not([hidden]) {
+  animation: bannerSlideDown 280ms var(--ease-enter) both;
+}
+
+@keyframes bannerSlideDown {
+  from { opacity: 0; transform: translateY(-100%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.btn-banner-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-banner-copy__icon {
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 200ms var(--ease-enter);
+}
+
+.btn-banner-copy__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.btn-banner-copy.is-copied {
+  background: var(--color-success);
+  color: var(--color-white);
+  border-color: var(--color-success);
+}
+
+.btn-banner-dismiss {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--color-white);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 180ms ease-out, border-color 180ms ease-out;
+}
+
+.btn-banner-dismiss:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+/* 1.4 & 4.2 Modal thống nhất easing, cross-fade body & stagger danh sách kết quả */
+.modal-backdrop {
+  transition: opacity var(--dur-backdrop) ease-out;
+}
+
+.modal-dialog {
+  transition:
+    opacity var(--dur-enter) var(--ease-enter),
+    transform var(--dur-enter) var(--ease-enter);
+}
+
+.modal.is-closing .modal-dialog {
+  transition:
+    opacity var(--dur-exit) var(--ease-exit),
+    transform var(--dur-exit) var(--ease-exit);
+}
+
+.modal-body.is-swapped-in {
+  animation: modalContentFade 200ms var(--ease-enter) both;
+}
+
+@keyframes modalContentFade {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.result-list .result-item {
+  animation: matchItemReveal 240ms var(--ease-enter) both;
+  animation-delay: calc(var(--item-index, 0) * 30ms);
+  transition: transform 180ms ease-out, box-shadow 180ms ease-out, border-color 180ms ease-out;
+}
+
+.result-list .result-item:hover {
+  transform: translateY(-2px);
+}
+
+.result-list .result-item[aria-selected='true'] {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(22, 138, 155, 0.16);
+}
+
+@keyframes matchItemReveal {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 1.5 Toast progress bar 2px, nút đóng & vị trí mobile */
+.toast {
+  position: relative;
+  overflow: hidden;
+  padding-right: 44px;
+  animation: toastSlideIn 220ms var(--ease-enter) both;
+}
+
+.toast.is-leaving {
+  animation: toastSlideOut 180ms var(--ease-exit) forwards;
+}
+
+@keyframes toastSlideIn {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes toastSlideOut {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(16px); }
+}
+
+.toast__close {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: currentColor;
+  opacity: 0.65;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: opacity 150ms ease-out, background-color 150ms ease-out;
+}
+
+.toast__close:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.toast__close svg {
+  width: 13px;
+  height: 13px;
+}
+
+.toast__progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: currentColor;
+  opacity: 0.45;
+  transform-origin: left center;
+  animation: toastProgressDrain 3200ms linear forwards;
+}
+
+@keyframes toastProgressDrain {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+@media (max-width: 640px) {
+  .toast-container {
+    left: 12px;
+    right: 12px;
+    bottom: 76px;
+    max-width: none;
+  }
+  .toast {
+    width: 100%;
+  }
+}
+
+/* 2.3 & 5.6 Back-to-top vòng tròn tiến trình cuộn */
+.back-to-top__ring {
+  position: absolute;
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.back-to-top__ring-track {
+  stroke: rgba(22, 138, 155, 0.16);
+}
+
+.back-to-top__ring-fill {
+  stroke: var(--color-primary);
+  stroke-linecap: round;
+  stroke-dasharray: 131.95;
+  stroke-dashoffset: 131.95;
+  transition: stroke-dashoffset 120ms linear, stroke 240ms ease-out;
+}
+
+.back-to-top.is-at-bottom .back-to-top__ring-fill {
+  stroke: var(--color-primary-dark);
+}
+
+.back-to-top__arrow {
+  position: relative;
+  z-index: 1;
+}
+
+/* 7. Focus-visible rõ ràng cho mọi phần tử tương tác */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+
+
+/* Mã tra soát lỗi (correlationId) trong hộp thoại lỗi */
+.error-correlation-id {
+  margin: 4px 0 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* 6.4 Tôn trọng tùy chọn giảm chuyển động của người dùng (WCAG 2.1 / 2.2) */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 120ms !important;
+  }
+
+  .reveal,
+  .result-list .result-item {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .program-skeleton,
+  .skeleton-line,
+  .select-warm-dot.is-warming,
+  .lookup-card.is-searching .lookup-card__progress::after,
+  .toast__progress {
+    animation: none !important;
+  }
+}

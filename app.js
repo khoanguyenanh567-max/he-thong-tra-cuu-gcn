@@ -189,7 +189,11 @@
       const parsed = new URL(url);
       if (parsed.protocol !== 'https:') return false;
       const host = parsed.hostname.toLowerCase();
-      return host === 'drive.google.com' || host === 'docs.google.com';
+      return (
+        host === 'drive.google.com' ||
+        host === 'docs.google.com' ||
+        host === 'lh3.googleusercontent.com'
+      );
     } catch (_) {
       return false;
     }
@@ -1120,17 +1124,62 @@
     state.urlParamApplied = true;
     try {
       const params = new URLSearchParams(window.location.search);
-      const target = (params.get('program') || params.get('programId') || '').trim();
-      if (!target || !state.programs.length) return;
+      const rawId = (params.get('programId') || '').trim();
+      const rawName = (params.get('program') || '').trim();
+      if ((!rawId && !rawName) || !state.programs.length) return;
 
-      const normTarget = normalizeText(target);
-      const matched = state.programs.find(function (p) {
-        return p.id === target || normalizeText(p.name) === normTarget;
+      // Ưu tiên khớp chính xác theo programId trước
+      if (rawId) {
+        const byId = state.programs.find(function (p) {
+          return p.id === rawId;
+        });
+        if (byId) {
+          state.selectedProgramId = byId.id;
+          if (els.programSelect) els.programSelect.value = byId.id;
+          scheduleProgramPrewarm(byId.id);
+          return;
+        }
+      }
+
+      if (!rawName) return;
+
+      // Hỗ trợ trường hợp truyền ID vào tham số program
+      const exactIdMatch = state.programs.find(function (p) {
+        return p.id === rawName;
       });
-      if (matched) {
-        state.selectedProgramId = matched.id;
-        if (els.programSelect) els.programSelect.value = matched.id;
-        scheduleProgramPrewarm(matched.id);
+      if (exactIdMatch) {
+        state.selectedProgramId = exactIdMatch.id;
+        if (els.programSelect) els.programSelect.value = exactIdMatch.id;
+        scheduleProgramPrewarm(exactIdMatch.id);
+        return;
+      }
+
+      // Khớp theo tên chương trình: chỉ tự chọn nếu duy nhất, tránh chọn nhầm khi trùng tên
+      const normTarget = normalizeText(rawName);
+      const nameMatches = state.programs.filter(function (p) {
+        return normalizeText(p.name) === normTarget;
+      });
+
+      if (nameMatches.length === 1) {
+        state.selectedProgramId = nameMatches[0].id;
+        if (els.programSelect) els.programSelect.value = nameMatches[0].id;
+        scheduleProgramPrewarm(nameMatches[0].id);
+      } else if (nameMatches.length > 1) {
+        state.filterQuery = rawName;
+        if (els.programFilterInput) {
+          els.programFilterInput.value = rawName;
+        }
+        if (els.programFilterClear) {
+          els.programFilterClear.hidden = !rawName;
+        }
+        showFormAlert(
+          'Có ' +
+            nameMatches.length +
+            ' chương trình trùng tên "' +
+            rawName +
+            '". Bạn vui lòng chọn chính xác chương trình trong danh sách trước khi tra cứu.',
+          'warning'
+        );
       }
     } catch (_) {
       // Bỏ qua nếu tham số URL không hợp lệ
@@ -1862,6 +1911,8 @@
         }
       },
     });
+    state.hasCompletedSearch = true;
+    syncStepCompletionUI();
     announceLiveStatus(titleText);
     openModal(els.resultModal);
   }
@@ -1995,6 +2046,13 @@
           performSearch();
         },
       };
+    }
+
+    if (errObj && errObj.correlationId) {
+      const cidEl = document.createElement('p');
+      cidEl.className = 'error-correlation-id';
+      cidEl.textContent = 'Mã tra soát: ' + String(errObj.correlationId);
+      els.resultModalBody.appendChild(cidEl);
     }
 
     renderModalFooter(primaryAction);
