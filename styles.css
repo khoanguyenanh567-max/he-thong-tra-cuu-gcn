@@ -3542,9 +3542,6 @@ button {
   letter-spacing: -0.015em;
 }
 
-.modal-close {
-  display: none !important;
-}
 
 .modal-body {
   display: flex;
@@ -4771,6 +4768,47 @@ button {
     gap: 10px;
   }
 
-  .result-note-
-Bản xem trước chỉ cho thấy phần đầu của tệp. Hãy tải tệp xuống để xem phần còn lại.
-Formatting cascading style sheets for pixel perfection
+  .result-note-box__text {
+    font-size: 0.8rem;
+  }
+}
+
+/* Thông báo khi kết quả bị giới hạn hoặc khớp không dấu nhiều kết quả */
+.result-truncation-notice {
+  margin: 0;
+  padding: 12px 15px;
+  border-radius: var(--radius-sm);
+  background: var(--color-warning-bg);
+  border: 1px solid rgba(173, 104, 0, 0.28);
+  border-left: 3.5px solid var(--color-warning);
+  color: var(--color-navy);
+  font-size: 0.83rem;
+  font-weight: 500;
+  line-height: 1.58;
+}
+
+.result-truncation-notice strong {
+  color: var(--color-warning);
+  font-weight: 800;
+}
+
+/* Tôn trọng tùy chọn giảm chuyển động của người dùng (WCAG 2.1 / 2.2) */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+

@@ -38,6 +38,7 @@
     programsLoaded: false,
     programsError: null,
     syncedAt: '',
+    cacheVersion: '',
     lastProgramsFetchAt: 0,
     searchMemCache: new Map(),
     selectedProgramId: '',
@@ -50,6 +51,7 @@
     activeWarmController: null,
     warmDebounceTimer: null,
     warmedPrograms: Object.create(null),
+    warmInFlight: Object.create(null),
     recalcLayout: null,
     layoutObserver: null,
     modalOpenFrames: new WeakMap(),
@@ -102,7 +104,6 @@
 
     resultModal: document.getElementById('result-modal'),
     resultModalBackdrop: document.getElementById('result-modal-backdrop'),
-    resultModalClose: document.getElementById('result-modal-close'),
     resultModalIcon: document.getElementById('result-modal-icon'),
     resultModalBadge: document.getElementById('result-modal-badge'),
     resultModalTitle: document.getElementById('result-modal-title'),
@@ -165,6 +166,18 @@
     }
   }
 
+  function isSafeCertificateUrl(url) {
+    if (typeof url !== 'string' || !url.trim()) return false;
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== 'https:') return false;
+      const host = parsed.hostname.toLowerCase();
+      return host === 'drive.google.com' || host === 'docs.google.com';
+    } catch (_) {
+      return false;
+    }
+  }
+
   function formatDateVi(isoString, includeTime) {
     if (!isoString) return '';
     const date = new Date(isoString);
@@ -191,7 +204,7 @@
 
   function isInAppBrowser() {
     const ua = navigator.userAgent || navigator.vendor || window.opera || '';
-    return /FBAN|FBAV|Instagram|Zalo|Line|BytedanceWebview|TikTok|Messenger/i.test(ua);
+    return /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Zalo|Line\/|BytedanceWebview|TikTok|Musical_ly|Messenger|;\s*wv\)/i.test(ua);
   }
 
   function isReducedMotionPreferred() {
@@ -465,6 +478,16 @@
     state.searchMemCache.clear();
   }
 
+  function syncServerCacheVersion(nextVersion) {
+    const ver = typeof nextVersion === 'string' ? nextVersion.trim() : '';
+    if (!ver) return;
+    if (state.cacheVersion && state.cacheVersion !== ver) {
+      clearSearchMemCache();
+      state.warmedPrograms = Object.create(null);
+    }
+    state.cacheVersion = ver;
+  }
+
   /* ========================================================================
      Fetch có kiểm soát timeout & phân loại lỗi rõ ràng
      ======================================================================== */
@@ -575,12 +598,12 @@
     return API_BASE_URL + '/api/search';
   }
 
-  function cancelPendingWarm() {
+  function cancelPendingWarm(abortRunning) {
     if (state.warmDebounceTimer) {
       window.clearTimeout(state.warmDebounceTimer);
       state.warmDebounceTimer = null;
     }
-    if (state.activeWarmController) {
+    if (abortRunning && state.activeWarmController) {
       state.activeWarmController.abort();
       state.activeWarmController = null;
     }
@@ -590,32 +613,40 @@
     if (API_MODE !== 'gas' || !programId || state.isSearching) return;
 
     const lastWarmed = state.warmedPrograms[programId] || 0;
-    if (Date.now() - lastWarmed < WARM_TTL_MS) {
+    if (Date.now() - lastWarmed < WARM_TTL_MS || state.warmInFlight[programId]) {
       return;
     }
 
-    cancelPendingWarm();
+    // Chỉ hủy bộ hẹn giờ chưa gửi; không hủy ngang yêu cầu warm đã gửi lên GAS
+    cancelPendingWarm(false);
     const endpoint = buildWarmEndpoint(programId);
     if (!endpoint) return;
 
     state.warmDebounceTimer = window.setTimeout(function () {
       state.warmDebounceTimer = null;
-      if (state.isSearching || state.selectedProgramId !== programId) return;
+      if (state.isSearching || state.selectedProgramId !== programId || state.warmInFlight[programId]) {
+        return;
+      }
 
       const controller = new AbortController();
       state.activeWarmController = controller;
-      state.warmedPrograms[programId] = Date.now();
+      state.warmInFlight[programId] = true;
 
       fetchJsonWithTimeout(endpoint, { method: 'GET' }, WARM_TIMEOUT_MS, controller)
         .then(function (res) {
-          if (!res || res.warmed === false) {
+          if (res && res.warmed === true) {
+            state.warmedPrograms[programId] = Date.now();
+          } else {
             delete state.warmedPrograms[programId];
           }
         })
-        .catch(function () {
-          delete state.warmedPrograms[programId];
+        .catch(function (err) {
+          if (!err || err.code !== 'E_ABORTED') {
+            delete state.warmedPrograms[programId];
+          }
         })
         .finally(function () {
+          delete state.warmInFlight[programId];
           if (state.activeWarmController === controller) {
             state.activeWarmController = null;
           }
@@ -1055,6 +1086,7 @@
         });
 
       const syncedAt = data.syncedAt ? String(data.syncedAt) : '';
+      syncServerCacheVersion(data.cacheVersion);
       state.lastProgramsFetchAt = Date.now();
       writeProgramsSessionCache(sanitizedList, syncedAt);
       applyProgramsPayload(sanitizedList, syncedAt);
@@ -1158,10 +1190,6 @@
 
   function focusModalInitialElement(modalEl) {
     if (!modalEl) return;
-    if (els.resultModalClose && els.resultModalClose.offsetParent !== null) {
-      els.resultModalClose.focus({ preventScroll: true });
-      return;
-    }
     const dialog = modalEl.querySelector('.modal-dialog');
     const focusables = getFocusableElements(dialog);
     if (focusables.length) {
@@ -1427,7 +1455,7 @@
     const actions = document.createElement('div');
     actions.className = 'result-item__actions';
 
-    if (isSafeHttpUrl(match.viewUrl)) {
+    if (isSafeCertificateUrl(match.viewUrl)) {
       const viewLink = document.createElement('a');
       viewLink.href = match.viewUrl;
       viewLink.target = '_blank';
@@ -1445,7 +1473,7 @@
       actions.appendChild(viewLink);
     }
 
-    if (isSafeHttpUrl(match.downloadUrl)) {
+    if (isSafeCertificateUrl(match.downloadUrl)) {
       const downloadLink = document.createElement('a');
       downloadLink.href = match.downloadUrl;
       downloadLink.target = '_blank';
@@ -1464,9 +1492,9 @@
       actions.appendChild(downloadLink);
     }
 
-    const shareUrl = isSafeHttpUrl(match.viewUrl)
+    const shareUrl = isSafeCertificateUrl(match.viewUrl)
       ? match.viewUrl
-      : isSafeHttpUrl(match.downloadUrl)
+      : isSafeCertificateUrl(match.downloadUrl)
         ? match.downloadUrl
         : '';
     if (shareUrl) {
@@ -1613,11 +1641,40 @@
       return;
     }
 
-    const titleText = formatFoundCountTitle(matches.length);
+    const totalMatches =
+      typeof data.totalMatches === 'number' && data.totalMatches >= matches.length
+        ? data.totalMatches
+        : matches.length;
+    const hasMore = Boolean(data.hasMore) || totalMatches > matches.length;
+
+    const titleText = hasMore
+      ? 'Tìm thấy ' + totalMatches + ' kết quả (hiển thị ' + matches.length + ' kết quả đầu tiên)'
+      : formatFoundCountTitle(matches.length);
     setModalHeader('TRA CỨU THÀNH CÔNG', 'success', titleText);
     els.resultModalBody.innerHTML = '';
 
-    els.resultModalBody.appendChild(buildResultSummary(programName, queriedName, matches.length));
+    els.resultModalBody.appendChild(buildResultSummary(programName, queriedName, totalMatches));
+
+    if (hasMore || data.matchedBy === 'accentless_query') {
+      const notice = document.createElement('div');
+      notice.className = 'result-truncation-notice';
+      notice.setAttribute('role', 'status');
+      const strong = document.createElement('strong');
+      strong.textContent = hasMore ? 'Danh sách đang được giới hạn hiển thị: ' : 'Lưu ý đối chiếu: ';
+      notice.appendChild(strong);
+      notice.appendChild(
+        document.createTextNode(
+          hasMore
+            ? 'Có tất cả ' +
+                totalMatches +
+                ' tệp trùng khớp, hệ thống chỉ hiển thị ' +
+                matches.length +
+                ' kết quả đầu tiên. Bạn hãy nhập đầy đủ họ và tên có dấu hoặc liên hệ Ban Tuyên giáo – Truyền thông nếu chưa thấy giấy chứng nhận của mình.'
+            : 'Bạn đang tra cứu bằng tên không dấu nên hệ thống hiển thị tất cả các họ tên gần giống nhau. Bạn hãy mở Xem bản gốc để đối chiếu chính xác thông tin cá nhân hoặc nhập lại họ tên có dấu.'
+        )
+      );
+      els.resultModalBody.appendChild(notice);
+    }
 
     const list = document.createElement('div');
     list.className = 'result-list';
@@ -1715,7 +1772,7 @@
 
   function renderErrorModal(errObj) {
     const code = (errObj && errObj.code) || '';
-    const isWarning = code === 'E_VALIDATION' || code === 'E_RATE_LIMIT' || code === 'E_BUSY';
+    const isWarning = code === 'E_VALIDATION' || code === 'E_RATE_LIMIT' || code === 'E_BUSY' || code === 'E_INCOMPLETE_INDEX';
     const isConnectionError = code === 'E_NETWORK' || code === 'E_TIMEOUT';
     const badgeVariant = isWarning ? 'warning' : 'error';
     const badgeLabel = isWarning
@@ -1806,12 +1863,33 @@
     let attempt = 0;
     while (true) {
       try {
-        return await fetchJsonWithTimeout(
+        const res = await fetchJsonWithTimeout(
           endpoint,
           fetchOptions,
           REQUEST_TIMEOUT_MS,
           controller
         );
+        // GAS luôn trả HTTP 200 kể cả khi E_BUSY -> thử lại có kiểm soát 1 lần kèm jitter
+        if (
+          res &&
+          res.status === 'error' &&
+          res.error &&
+          res.error.code === 'E_BUSY' &&
+          attempt < SEARCH_MAX_RETRIES &&
+          searchSeq === state.searchRequestSeq &&
+          !controller.signal.aborted
+        ) {
+          attempt += 1;
+          const jitter = Math.floor(Math.random() * 450);
+          await waitMs(1100 + jitter);
+          if (searchSeq !== state.searchRequestSeq || controller.signal.aborted) {
+            const abortErr = new Error('Yêu cầu đã được hủy do có thao tác mới hơn.');
+            abortErr.code = 'E_ABORTED';
+            throw abortErr;
+          }
+          continue;
+        }
+        return res;
       } catch (err) {
         if (
           attempt >= SEARCH_MAX_RETRIES ||
@@ -1822,7 +1900,8 @@
           throw err;
         }
         attempt += 1;
-        await waitMs(SEARCH_RETRY_DELAY_MS);
+        const jitter = Math.floor(Math.random() * 350);
+        await waitMs(SEARCH_RETRY_DELAY_MS + jitter);
         if (searchSeq !== state.searchRequestSeq || controller.signal.aborted) {
           const abortErr = new Error('Yêu cầu đã được hủy do có thao tác mới hơn.');
           abortErr.code = 'E_ABORTED';
@@ -1888,7 +1967,7 @@
     syncStepCompletionUI();
 
     // Hủy tác vụ làm ấm nền (nếu đang chạy) để ưu tiên toàn bộ băng thông cho yêu cầu tra cứu
-    cancelPendingWarm();
+    cancelPendingWarm(false);
 
     if (state.activeSearchController) {
       state.activeSearchController.abort();
@@ -1946,8 +2025,11 @@
         return;
       }
 
+      syncServerCacheVersion(data.cacheVersion);
       // Đánh dấu chương trình đã được lập chỉ mục trên máy chủ
-      state.warmedPrograms[programId] = Date.now();
+      if (data.status !== 'error') {
+        state.warmedPrograms[programId] = Date.now();
+      }
 
       if (data.status === 'error') {
         renderErrorModal(
@@ -2308,7 +2390,7 @@
         if (state.selectedProgramId) {
           scheduleProgramPrewarm(state.selectedProgramId);
         } else {
-          cancelPendingWarm();
+          cancelPendingWarm(true);
         }
       });
     }
@@ -2382,12 +2464,6 @@
       els.programsToggleMore.addEventListener('click', function () {
         state.showAllPrograms = !state.showAllPrograms;
         renderProgramsDirectory();
-      });
-    }
-
-    if (els.resultModalClose) {
-      els.resultModalClose.addEventListener('click', function () {
-        closeModalElement(els.resultModal);
       });
     }
 
