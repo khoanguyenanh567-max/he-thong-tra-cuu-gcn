@@ -14,18 +14,29 @@
   const REQUEST_TIMEOUT_MS = Number(CONFIG.timeoutMs) > 0 ? Number(CONFIG.timeoutMs) : 25000;
   const INITIAL_VISIBLE_PROGRAMS = 6;
   const FILTER_DEBOUNCE_MS = 120;
-  const MODAL_CLOSE_DURATION_MS = 190;
+  const MODAL_CLOSE_DURATION_MS = 220;
 
-  // Cấu hình tối ưu nền (cache danh mục công khai, làm ấm chỉ mục & retry lỗi tạm thời)
+  // Cấu hình tối ưu nền (cache danh mục công khai, làm ấm chỉ mục, kiểm tra sức khỏe & retry lỗi tạm thời)
   const PROGRAMS_SESSION_CACHE_KEY = 'ttn_cert_programs_cache_v1';
   const PROGRAMS_CACHE_TTL_MS = 5 * 60 * 1000;
   const WARM_TTL_MS = 5 * 60 * 1000;
   const WARM_DEBOUNCE_MS = 220;
   const WARM_TIMEOUT_MS = 18000;
+  const HEALTH_POLL_INTERVAL_MS = 60 * 1000;
+  const HEALTH_TIMEOUT_MS = 8000;
   const SEARCH_MAX_RETRIES = 1;
   const SEARCH_RETRY_DELAY_MS = 600;
   const SEARCH_MEM_CACHE_TTL_MS = 90 * 1000;
   const SEARCH_MEM_CACHE_MAX_ITEMS = 20;
+  const ALLOWED_CERTIFICATE_HOSTS = Object.freeze({
+    'drive.google.com': true,
+    'docs.google.com': true,
+    'drive.usercontent.google.com': true,
+    'lh3.googleusercontent.com': true,
+    'lh4.googleusercontent.com': true,
+    'lh5.googleusercontent.com': true,
+    'lh6.googleusercontent.com': true,
+  });
   const DEFAULT_RESULT_NOTE_TEXT =
     'Bạn vui lòng kiểm tra thông tin cá nhân trên giấy chứng nhận, sau đó chọn Tải xuống để lưu về thiết bị cá nhân. Đường dẫn lưu trữ có thể thay đổi hoặc ngừng hoạt động sau thời gian triển khai.';
   const RESULT_NOTE_TEXT =
@@ -49,6 +60,9 @@
     activeProgramsController: null,
     activeSearchController: null,
     activeWarmController: null,
+    activeHealthController: null,
+    healthPollTimer: null,
+    healthInitialTimer: null,
     warmDebounceTimer: null,
     warmedPrograms: Object.create(null),
     warmInFlight: Object.create(null),
@@ -164,6 +178,11 @@
       .toLowerCase();
   }
 
+  function hasVietnameseDiacritics(value) {
+    const cleaned = sanitizeInputName(value).normalize('NFC').toLowerCase();
+    return cleaned !== normalizeText(cleaned);
+  }
+
   function hasLetters(value) {
     const str = sanitizeInputName(value);
     try {
@@ -173,27 +192,13 @@
     }
   }
 
-  function isSafeHttpUrl(url) {
-    if (typeof url !== 'string' || !url.trim()) return false;
-    try {
-      const parsed = new URL(url, window.location.origin);
-      return parsed.protocol === 'https:' || parsed.protocol === 'http:';
-    } catch (_) {
-      return false;
-    }
-  }
-
   function isSafeCertificateUrl(url) {
     if (typeof url !== 'string' || !url.trim()) return false;
     try {
       const parsed = new URL(url);
       if (parsed.protocol !== 'https:') return false;
       const host = parsed.hostname.toLowerCase();
-      return (
-        host === 'drive.google.com' ||
-        host === 'docs.google.com' ||
-        host === 'lh3.googleusercontent.com'
-      );
+      return Boolean(ALLOWED_CERTIFICATE_HOSTS[host]);
     } catch (_) {
       return false;
     }
@@ -402,7 +407,7 @@
     els.overviewHealthNotice.hidden = false;
   }
 
-  function setStatus(status, label) {
+  function setStatus(status, label, customNotice) {
     if (els.statStatusDot) {
       els.statStatusDot.className = 'status-dot status-dot--' + status;
     }
@@ -411,11 +416,13 @@
     }
     if (status === 'error') {
       setOverviewHealthNotice(
-        'Hệ thống đang tạm gián đoạn kết nối danh mục chương trình — vui lòng thử làm mới sau ít giây.'
+        customNotice ||
+          'Hệ thống đang tạm gián đoạn kết nối danh mục chương trình — vui lòng thử làm mới sau ít giây.'
       );
     } else if (status === 'degraded') {
       setOverviewHealthNotice(
-        'Một số chương trình đang được cập nhật chỉ mục — bạn vẫn có thể tra cứu hoặc thử lại sau ít phút.'
+        customNotice ||
+          'Một số chương trình đang được cập nhật chỉ mục — bạn vẫn có thể tra cứu hoặc thử lại sau ít phút.'
       );
     } else {
       setOverviewHealthNotice('');
@@ -668,7 +675,7 @@
   }
 
   /* ========================================================================
-     Tải danh mục chương trình, làm ấm chỉ mục nền & Render Dropdown + Directory
+     Tải danh mục chương trình, kiểm tra sức khỏe nền & làm ấm chỉ mục
      ======================================================================== */
   function buildProgramsEndpoint(forceRefresh) {
     if (API_MODE === 'gas') {
@@ -684,6 +691,15 @@
     return API_BASE_URL + '/api/programs' + (forceRefresh ? '?refresh=1&_t=' + Date.now() : '');
   }
 
+  function buildHealthEndpoint() {
+    if (API_MODE === 'gas') {
+      if (!GAS_URL) return '';
+      const sep = GAS_URL.indexOf('?') === -1 ? '?' : '&';
+      return GAS_URL + sep + 'action=health';
+    }
+    return API_BASE_URL + '/api/health';
+  }
+
   function buildWarmEndpoint(programId) {
     if (API_MODE !== 'gas' || !GAS_URL || !programId) return '';
     const sep = GAS_URL.indexOf('?') === -1 ? '?' : '&';
@@ -695,6 +711,58 @@
       return GAS_URL;
     }
     return API_BASE_URL + '/api/search';
+  }
+
+  async function checkSystemHealth() {
+    if (document.visibilityState === 'hidden') return;
+    const endpoint = buildHealthEndpoint();
+    if (!endpoint) return;
+
+    if (state.activeHealthController) {
+      state.activeHealthController.abort();
+    }
+    const controller = new AbortController();
+    state.activeHealthController = controller;
+
+    try {
+      const data = await fetchJsonWithTimeout(
+        endpoint,
+        { method: 'GET' },
+        HEALTH_TIMEOUT_MS,
+        controller
+      );
+      if (state.activeHealthController !== controller || !data) return;
+
+      if (data.status === 'degraded') {
+        setStatus(
+          'degraded',
+          'Đang bảo trì một phần',
+          data.message ||
+            'Một số dịch vụ lưu trữ đang suy giảm tạm thời — bạn vẫn có thể tra cứu hoặc thử lại sau ít phút.'
+        );
+      } else if (data.status === 'ok' && state.programsLoaded && !state.programsError) {
+        setStatus('ready', 'Đang hoạt động');
+      }
+    } catch (_) {
+      // Bỏ qua lỗi mạng tạm thời trong kiểm tra sức khỏe nền để tránh làm phiền người dùng
+    } finally {
+      if (state.activeHealthController === controller) {
+        state.activeHealthController = null;
+      }
+    }
+  }
+
+  function initHealthPolling() {
+    if (!buildHealthEndpoint()) return;
+    state.healthInitialTimer = window.setTimeout(function () {
+      state.healthInitialTimer = null;
+      checkSystemHealth();
+    }, 1500);
+    state.healthPollTimer = window.setInterval(function () {
+      if (document.visibilityState === 'visible') {
+        checkSystemHealth();
+      }
+    }, HEALTH_POLL_INTERVAL_MS);
   }
 
   function cancelPendingWarm(abortRunning) {
@@ -785,9 +853,22 @@
       skel.className = 'program-skeleton';
       skel.setAttribute('aria-hidden', 'true');
       skel.innerHTML =
-        '<div class="skeleton-line skeleton-line--sm"></div>' +
-        '<div class="skeleton-line skeleton-line--lg"></div>' +
-        '<div class="skeleton-line skeleton-line--md"></div>';
+        '<div class="program-skeleton__top">' +
+        '  <div class="program-skeleton__icon-group">' +
+        '    <div class="skeleton-block program-skeleton__icon"></div>' +
+        '    <div class="skeleton-block program-skeleton__index"></div>' +
+        '  </div>' +
+        '  <div class="skeleton-block program-skeleton__badge"></div>' +
+        '</div>' +
+        '<div class="program-skeleton__body">' +
+        '  <div class="skeleton-line skeleton-line--lg"></div>' +
+        '  <div class="skeleton-line skeleton-line--md"></div>' +
+        '  <div class="skeleton-line skeleton-line--sm"></div>' +
+        '</div>' +
+        '<div class="program-skeleton__footer">' +
+        '  <div class="skeleton-line program-skeleton__cta"></div>' +
+        '  <div class="skeleton-block program-skeleton__arrow"></div>' +
+        '</div>';
       els.programsDirectoryGrid.appendChild(skel);
     }
     if (els.programsDirectoryFooter) {
@@ -1031,6 +1112,13 @@
       if (normQuery) {
         actionBtn.textContent = 'Xóa từ khóa tìm kiếm';
         actionBtn.addEventListener('click', function () {
+          if (state.filterDebounceTimer) {
+            window.clearTimeout(state.filterDebounceTimer);
+            state.filterDebounceTimer = null;
+          }
+          if (els.directorySearch) {
+            els.directorySearch.classList.remove('is-debouncing');
+          }
           state.filterQuery = '';
           if (els.programFilterInput) els.programFilterInput.value = '';
           if (els.programFilterClear) els.programFilterClear.hidden = true;
@@ -1119,14 +1207,26 @@
     }
   }
 
-  function applyProgramFromUrlParam() {
+  function applyProgramFromUrlParam(isFreshNetwork) {
     if (state.urlParamApplied) return;
-    state.urlParamApplied = true;
     try {
       const params = new URLSearchParams(window.location.search);
       const rawId = (params.get('programId') || '').trim();
       const rawName = (params.get('program') || '').trim();
-      if ((!rawId && !rawName) || !state.programs.length) return;
+      if (!rawId && !rawName) {
+        state.urlParamApplied = true;
+        return;
+      }
+      if (!state.programs.length) {
+        if (isFreshNetwork) {
+          state.urlParamApplied = true;
+          showFormAlert(
+            'Chương trình trong đường dẫn không tồn tại hoặc đã kết thúc. Bạn vui lòng chọn chương trình khác trong danh sách.',
+            'warning'
+          );
+        }
+        return;
+      }
 
       // Ưu tiên khớp chính xác theo programId trước
       if (rawId) {
@@ -1134,6 +1234,7 @@
           return p.id === rawId;
         });
         if (byId) {
+          state.urlParamApplied = true;
           state.selectedProgramId = byId.id;
           if (els.programSelect) els.programSelect.value = byId.id;
           scheduleProgramPrewarm(byId.id);
@@ -1141,52 +1242,67 @@
         }
       }
 
-      if (!rawName) return;
+      if (rawName) {
+        // Hỗ trợ trường hợp truyền ID vào tham số program
+        const exactIdMatch = state.programs.find(function (p) {
+          return p.id === rawName;
+        });
+        if (exactIdMatch) {
+          state.urlParamApplied = true;
+          state.selectedProgramId = exactIdMatch.id;
+          if (els.programSelect) els.programSelect.value = exactIdMatch.id;
+          scheduleProgramPrewarm(exactIdMatch.id);
+          return;
+        }
 
-      // Hỗ trợ trường hợp truyền ID vào tham số program
-      const exactIdMatch = state.programs.find(function (p) {
-        return p.id === rawName;
-      });
-      if (exactIdMatch) {
-        state.selectedProgramId = exactIdMatch.id;
-        if (els.programSelect) els.programSelect.value = exactIdMatch.id;
-        scheduleProgramPrewarm(exactIdMatch.id);
-        return;
+        // Khớp theo tên chương trình: chỉ tự chọn nếu duy nhất, tránh chọn nhầm khi trùng tên
+        const normTarget = normalizeText(rawName);
+        const nameMatches = state.programs.filter(function (p) {
+          return normalizeText(p.name) === normTarget;
+        });
+
+        if (nameMatches.length === 1) {
+          state.urlParamApplied = true;
+          state.selectedProgramId = nameMatches[0].id;
+          if (els.programSelect) els.programSelect.value = nameMatches[0].id;
+          scheduleProgramPrewarm(nameMatches[0].id);
+          return;
+        }
+        if (nameMatches.length > 1) {
+          state.urlParamApplied = true;
+          state.filterQuery = rawName;
+          if (els.programFilterInput) {
+            els.programFilterInput.value = rawName;
+          }
+          if (els.programFilterClear) {
+            els.programFilterClear.hidden = !rawName;
+          }
+          showFormAlert(
+            'Có ' +
+              nameMatches.length +
+              ' chương trình trùng tên "' +
+              rawName +
+              '". Bạn vui lòng chọn chính xác chương trình trong danh sách trước khi tra cứu.',
+            'warning'
+          );
+          return;
+        }
       }
 
-      // Khớp theo tên chương trình: chỉ tự chọn nếu duy nhất, tránh chọn nhầm khi trùng tên
-      const normTarget = normalizeText(rawName);
-      const nameMatches = state.programs.filter(function (p) {
-        return normalizeText(p.name) === normTarget;
-      });
-
-      if (nameMatches.length === 1) {
-        state.selectedProgramId = nameMatches[0].id;
-        if (els.programSelect) els.programSelect.value = nameMatches[0].id;
-        scheduleProgramPrewarm(nameMatches[0].id);
-      } else if (nameMatches.length > 1) {
-        state.filterQuery = rawName;
-        if (els.programFilterInput) {
-          els.programFilterInput.value = rawName;
-        }
-        if (els.programFilterClear) {
-          els.programFilterClear.hidden = !rawName;
-        }
+      // Chỉ báo không tồn tại sau khi đã nhận dữ liệu mới nhất từ máy chủ (tránh báo nhầm từ cache phiên cũ)
+      if (isFreshNetwork) {
+        state.urlParamApplied = true;
         showFormAlert(
-          'Có ' +
-            nameMatches.length +
-            ' chương trình trùng tên "' +
-            rawName +
-            '". Bạn vui lòng chọn chính xác chương trình trong danh sách trước khi tra cứu.',
+          'Chương trình trong đường dẫn không tồn tại hoặc đã kết thúc. Bạn vui lòng chọn chương trình khác trong danh sách.',
           'warning'
         );
       }
     } catch (_) {
-      // Bỏ qua nếu tham số URL không hợp lệ
+      state.urlParamApplied = true;
     }
   }
 
-  function applyProgramsPayload(programs, syncedAt) {
+  function applyProgramsPayload(programs, syncedAt, isFreshNetwork) {
     const nextSyncedAt = syncedAt || '';
     if (state.syncedAt && nextSyncedAt && state.syncedAt !== nextSyncedAt) {
       clearSearchMemCache();
@@ -1196,7 +1312,7 @@
     state.programsError = null;
     state.syncedAt = nextSyncedAt;
 
-    applyProgramFromUrlParam();
+    applyProgramFromUrlParam(Boolean(isFreshNetwork));
     renderProgramsSelect();
     renderProgramsDirectory();
 
@@ -1234,7 +1350,7 @@
       // Hiển thị tức thì từ cache phiên nếu còn hiệu lực (stale-while-revalidate)
       const cachedPayload = readProgramsSessionCache();
       if (cachedPayload) {
-        applyProgramsPayload(cachedPayload.programs, cachedPayload.syncedAt);
+        applyProgramsPayload(cachedPayload.programs, cachedPayload.syncedAt, false);
       }
     }
 
@@ -1280,10 +1396,14 @@
       syncServerCacheVersion(data.cacheVersion);
       state.lastProgramsFetchAt = Date.now();
       writeProgramsSessionCache(sanitizedList, syncedAt);
-      applyProgramsPayload(sanitizedList, syncedAt);
+      applyProgramsPayload(sanitizedList, syncedAt, true);
 
       if (forceRefresh) {
-        showToast('Đã làm mới danh sách chương trình.');
+        if (data.cached === true) {
+          showToast('Danh sách vừa được đồng bộ cách đây ít giây.');
+        } else {
+          showToast('Đã làm mới danh sách chương trình.');
+        }
       }
     } catch (err) {
       if (state.activeProgramsController !== controller || (err && err.code === 'E_ABORTED')) {
@@ -1484,16 +1604,27 @@
   /* ========================================================================
      Render Kết quả tra cứu trong Modal
      ======================================================================== */
-  function getModalStatusIconSvg(variant) {
-    if (variant === 'success') {
+  function getModalStatusIconSvg(iconType) {
+    if (iconType === 'loading') {
+      return '<span class="modal-loading-spinner" aria-hidden="true"></span>';
+    }
+    if (iconType === 'success') {
       return (
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
-        '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>' +
-        '<polyline points="22 4 12 14.01 9 11.01"></polyline>' +
+        '<circle class="svg-check-circle" cx="12" cy="12" r="9.5"></circle>' +
+        '<polyline class="svg-check-mark" points="7.8 12.3 10.7 15.2 16.4 9.2"></polyline>' +
         '</svg>'
       );
     }
-    if (variant === 'warning') {
+    if (iconType === 'not_found') {
+      return (
+        '<svg class="svg-notfound-loupe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' +
+        '<circle cx="11" cy="11" r="7"></circle>' +
+        '<line x1="20" y1="20" x2="16.2" y2="16.2"></line>' +
+        '</svg>'
+      );
+    }
+    if (iconType === 'warning') {
       return (
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' +
         '<circle cx="12" cy="12" r="10"></circle>' +
@@ -1502,7 +1633,7 @@
         '</svg>'
       );
     }
-    if (variant === 'error') {
+    if (iconType === 'error') {
       return (
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' +
         '<circle cx="12" cy="12" r="10"></circle>' +
@@ -1520,20 +1651,75 @@
     );
   }
 
-  function setModalHeader(badgeText, badgeVariant, titleText) {
+  function triggerModalErrorShake() {
+    if (!els.resultModal || isReducedMotionPreferred()) return;
+    const dialog = els.resultModal.querySelector('.modal-dialog');
+    if (!dialog) return;
+    dialog.classList.remove('is-error-shaking');
+    void dialog.offsetWidth;
+    dialog.classList.add('is-error-shaking');
+    window.setTimeout(function () {
+      dialog.classList.remove('is-error-shaking');
+    }, 320);
+  }
+
+  function swapModalBodySmoothly(renderFn) {
+    if (!els.resultModalBody) {
+      renderFn();
+      return;
+    }
+    const isAlreadyOpen =
+      els.resultModal && !els.resultModal.hidden && els.resultModal.classList.contains('is-open');
+    if (!isAlreadyOpen || isReducedMotionPreferred()) {
+      els.resultModalBody.classList.remove('is-retrying', 'is-height-animating');
+      els.resultModalBody.style.height = '';
+      renderFn();
+      return;
+    }
+
+    const startHeight = els.resultModalBody.offsetHeight;
+    renderFn();
+    els.resultModalBody.classList.remove('is-retrying');
+    els.resultModalBody.style.height = 'auto';
+    const targetHeight = els.resultModalBody.offsetHeight;
+
+    if (Math.abs(targetHeight - startHeight) < 4) {
+      els.resultModalBody.style.height = '';
+      return;
+    }
+
+    els.resultModalBody.style.height = startHeight + 'px';
+    els.resultModalBody.classList.add('is-height-animating');
+    void els.resultModalBody.offsetHeight;
+
+    window.requestAnimationFrame(function () {
+      if (!els.resultModalBody) return;
+      els.resultModalBody.style.height = targetHeight + 'px';
+    });
+
+    window.setTimeout(function () {
+      if (!els.resultModalBody) return;
+      els.resultModalBody.classList.remove('is-height-animating');
+      els.resultModalBody.style.height = '';
+    }, 280);
+  }
+
+  function setModalHeader(badgeText, badgeVariant, titleText, iconTypeOverride) {
     const variant = badgeVariant || 'info';
+    const iconType = iconTypeOverride || variant;
     if (els.resultModal) {
       els.resultModal.classList.remove(
         'modal--success',
         'modal--warning',
         'modal--error',
-        'modal--info'
+        'modal--info',
+        'modal--loading'
       );
       els.resultModal.classList.add('modal--' + variant);
     }
     if (els.resultModalIcon) {
       els.resultModalIcon.className = 'modal-status-icon modal-status-icon--' + variant;
-      els.resultModalIcon.innerHTML = getModalStatusIconSvg(variant);
+      els.resultModalIcon.innerHTML = getModalStatusIconSvg(iconType);
     }
     if (els.resultModalBadge) {
       els.resultModalBadge.textContent = badgeText || '';
@@ -1542,6 +1728,64 @@
     if (els.resultModalTitle) {
       els.resultModalTitle.textContent = titleText || 'Kết quả tra cứu';
     }
+  }
+
+  function renderSearchSkeletonModal(programName, queriedName) {
+    setModalHeader('ĐANG TRA CỨU', 'loading', 'Đang tìm kiếm giấy chứng nhận...', 'loading');
+    swapModalBodySmoothly(function () {
+      els.resultModalBody.innerHTML = '';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'modal-skeleton';
+      wrap.setAttribute('aria-busy', 'true');
+      wrap.setAttribute('aria-label', 'Đang tải kết quả tra cứu cho ' + queriedName);
+
+      wrap.innerHTML =
+        '<div class="modal-skeleton__summary">' +
+        '  <div class="modal-skeleton__row">' +
+        '    <div class="skeleton-line skeleton-line--sm" style="width: 78%;"></div>' +
+        '    <div class="skeleton-line skeleton-line--md" style="width: 86%;"></div>' +
+        '  </div>' +
+        '  <div class="modal-skeleton__row">' +
+        '    <div class="skeleton-line skeleton-line--sm" style="width: 70%;"></div>' +
+        '    <div class="skeleton-line skeleton-line--md" style="width: 62%;"></div>' +
+        '  </div>' +
+        '</div>' +
+        '<div class="modal-skeleton__card">' +
+        '  <div class="modal-skeleton__head">' +
+        '    <div class="skeleton-block modal-skeleton__file-icon"></div>' +
+        '    <div class="modal-skeleton__file-lines">' +
+        '      <div class="skeleton-line skeleton-line--lg" style="width: 78%;"></div>' +
+        '      <div class="skeleton-line skeleton-line--sm" style="width: 48%;"></div>' +
+        '    </div>' +
+        '  </div>' +
+        '  <div class="modal-skeleton__actions">' +
+        '    <div class="skeleton-block modal-skeleton__btn"></div>' +
+        '    <div class="skeleton-block modal-skeleton__btn"></div>' +
+        '    <div class="skeleton-block modal-skeleton__btn"></div>' +
+        '  </div>' +
+        '</div>' +
+        '<div class="skeleton-block modal-skeleton__note"></div>';
+
+      els.resultModalBody.appendChild(wrap);
+    });
+
+    if (els.resultModalFooter) {
+      els.resultModalFooter.innerHTML = '';
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'btn-result-secondary';
+      cancelBtn.textContent = 'Hủy tra cứu';
+      cancelBtn.addEventListener('click', function () {
+        if (state.activeSearchController) {
+          state.activeSearchController.abort();
+        }
+        closeModalElement(els.resultModal);
+      });
+      els.resultModalFooter.appendChild(cancelBtn);
+    }
+
+    openModal(els.resultModal);
   }
 
   function buildResultSummary(programName, queriedName, matchCount) {
@@ -1609,6 +1853,23 @@
     return box;
   }
 
+  function buildAccentlessNotice(isMultiple) {
+    const notice = document.createElement('div');
+    notice.className = 'result-truncation-notice';
+    notice.setAttribute('role', 'status');
+    const strong = document.createElement('strong');
+    strong.textContent = 'Lưu ý đối chiếu tên không dấu: ';
+    notice.appendChild(strong);
+    notice.appendChild(
+      document.createTextNode(
+        isMultiple
+          ? 'Bạn đang tra cứu bằng tên không dấu nên hệ thống hiển thị tất cả các họ tên gần giống nhau. Bạn hãy mở Xem bản gốc để đối chiếu chính xác thông tin cá nhân hoặc nhập lại họ tên có dấu.'
+          : 'Kết quả này khớp theo tên không dấu (có thể khác dấu thanh/nguyên âm). Bạn vui lòng mở Xem bản gốc để kiểm tra chính xác họ tên và thông tin cá nhân trước khi tải xuống.'
+      )
+    );
+    return notice;
+  }
+
   function triggerButtonFeedback(el) {
     if (!el || isReducedMotionPreferred()) return;
     const prevTimer = state.clickFeedbackTimers.get(el);
@@ -1628,7 +1889,7 @@
     item.className = 'result-item';
     item.setAttribute('aria-selected', 'false');
     if (typeof index === 'number') {
-      item.style.setProperty('--item-index', String(Math.min(index, 10)));
+      item.style.setProperty('--item-index', String(Math.min(index, 4)));
     }
     item.addEventListener('click', function () {
       const parentList = item.parentElement;
@@ -1797,7 +2058,13 @@
       actBtn.className = 'btn-result-primary';
       actBtn.textContent = primaryAction.label;
       actBtn.addEventListener('click', function () {
-        closeModalElement(els.resultModal, primaryAction.onClick);
+        if (primaryAction.keepOpen) {
+          if (typeof primaryAction.onClick === 'function') {
+            primaryAction.onClick(actBtn);
+          }
+        } else {
+          closeModalElement(els.resultModal, primaryAction.onClick);
+        }
       });
       els.resultModalFooter.appendChild(actBtn);
     }
@@ -1818,20 +2085,26 @@
     }
 
     const titleText = formatFoundCountTitle(matches.length);
-    setModalHeader('TRA CỨU THÀNH CÔNG', 'success', titleText);
-    els.resultModalBody.innerHTML = '';
+    setModalHeader('TRA CỨU THÀNH CÔNG', 'success', titleText, 'success');
+    swapModalBodySmoothly(function () {
+      els.resultModalBody.innerHTML = '';
 
-    els.resultModalBody.appendChild(buildResultSummary(programName, queriedName, 1));
+      els.resultModalBody.appendChild(buildResultSummary(programName, queriedName, 1));
 
-    const list = document.createElement('div');
-    list.className = 'result-list';
-    list.appendChild(buildMatchCard(matches[0], 0));
-    els.resultModalBody.appendChild(list);
+      if (data.matchedBy === 'accentless_query') {
+        els.resultModalBody.appendChild(buildAccentlessNotice(false));
+      }
 
-    els.resultModalBody.appendChild(buildResultNoteBox());
-    if (isInAppBrowser()) {
-      els.resultModalBody.appendChild(buildInAppModalTip());
-    }
+      const list = document.createElement('div');
+      list.className = 'result-list';
+      list.appendChild(buildMatchCard(matches[0], 0));
+      els.resultModalBody.appendChild(list);
+
+      els.resultModalBody.appendChild(buildResultNoteBox());
+      if (isInAppBrowser()) {
+        els.resultModalBody.appendChild(buildInAppModalTip());
+      }
+    });
 
     renderModalFooter({
       label: 'Tiếp tục tra cứu',
@@ -1864,43 +2137,45 @@
     const titleText = hasMore
       ? 'Tìm thấy ' + totalMatches + ' kết quả (hiển thị ' + matches.length + ' kết quả đầu tiên)'
       : formatFoundCountTitle(matches.length);
-    setModalHeader('TRA CỨU THÀNH CÔNG', 'success', titleText);
-    els.resultModalBody.innerHTML = '';
+    setModalHeader('TRA CỨU THÀNH CÔNG', 'success', titleText, 'success');
+    swapModalBodySmoothly(function () {
+      els.resultModalBody.innerHTML = '';
 
-    els.resultModalBody.appendChild(buildResultSummary(programName, queriedName, totalMatches));
+      els.resultModalBody.appendChild(buildResultSummary(programName, queriedName, totalMatches));
 
-    if (hasMore || data.matchedBy === 'accentless_query') {
-      const notice = document.createElement('div');
-      notice.className = 'result-truncation-notice';
-      notice.setAttribute('role', 'status');
-      const strong = document.createElement('strong');
-      strong.textContent = hasMore ? 'Danh sách đang được giới hạn hiển thị: ' : 'Lưu ý đối chiếu: ';
-      notice.appendChild(strong);
-      notice.appendChild(
-        document.createTextNode(
-          hasMore
-            ? 'Có tất cả ' +
-                totalMatches +
-                ' tệp trùng khớp, hệ thống chỉ hiển thị ' +
-                matches.length +
-                ' kết quả đầu tiên. Bạn hãy nhập đầy đủ họ và tên có dấu hoặc liên hệ Ban Tuyên giáo – Truyền thông nếu chưa thấy giấy chứng nhận của mình.'
-            : 'Bạn đang tra cứu bằng tên không dấu nên hệ thống hiển thị tất cả các họ tên gần giống nhau. Bạn hãy mở Xem bản gốc để đối chiếu chính xác thông tin cá nhân hoặc nhập lại họ tên có dấu.'
-        )
-      );
-      els.resultModalBody.appendChild(notice);
-    }
+      if (hasMore) {
+        const notice = document.createElement('div');
+        notice.className = 'result-truncation-notice';
+        notice.setAttribute('role', 'status');
+        const strong = document.createElement('strong');
+        strong.textContent = 'Danh sách đang được giới hạn hiển thị: ';
+        notice.appendChild(strong);
+        notice.appendChild(
+          document.createTextNode(
+            'Có tất cả ' +
+              totalMatches +
+              ' tệp trùng khớp, hệ thống chỉ hiển thị ' +
+              matches.length +
+              ' kết quả đầu tiên. Bạn hãy nhập đầy đủ họ và tên có dấu hoặc liên hệ Ban Tuyên giáo – Truyền thông nếu chưa thấy giấy chứng nhận của mình.'
+          )
+        );
+        els.resultModalBody.appendChild(notice);
+      } else if (data.matchedBy === 'accentless_query') {
+        els.resultModalBody.appendChild(buildAccentlessNotice(true));
+      }
 
-    const list = document.createElement('div');
-    list.className = 'result-list';
-    matches.forEach(function (match, idx) {
-      list.appendChild(buildMatchCard(match, idx));
+      const list = document.createElement('div');
+      list.className = 'result-list';
+      matches.forEach(function (match, idx) {
+        list.appendChild(buildMatchCard(match, idx));
+      });
+      els.resultModalBody.appendChild(list);
+
+      els.resultModalBody.appendChild(buildResultNoteBox());
+      if (isInAppBrowser()) {
+        els.resultModalBody.appendChild(buildInAppModalTip());
+      }
     });
-    els.resultModalBody.appendChild(list);
-
-    els.resultModalBody.appendChild(buildResultNoteBox());
-    if (isInAppBrowser()) {
-      els.resultModalBody.appendChild(buildInAppModalTip());
-    }
 
     renderModalFooter({
       label: 'Tiếp tục tra cứu',
@@ -1918,46 +2193,52 @@
   }
 
   function renderNotFound(data, programName, queriedName) {
-    setModalHeader('TRA CỨU THẤT BẠI', 'warning', 'Không tìm thấy giấy chứng nhận phù hợp');
-    els.resultModalBody.innerHTML = '';
+    setModalHeader('TRA CỨU THẤT BẠI', 'warning', 'Không tìm thấy giấy chứng nhận phù hợp', 'not_found');
+    swapModalBodySmoothly(function () {
+      els.resultModalBody.innerHTML = '';
 
-    const msg = document.createElement('p');
-    msg.className = 'modal-message';
-    msg.textContent =
-      (data && data.message) ||
-      'Không tìm thấy giấy chứng nhận phù hợp cho “' +
-        queriedName +
-        '” trong chương trình “' +
-        programName +
-        '”.';
+      const msg = document.createElement('p');
+      msg.className = 'modal-message';
+      msg.textContent =
+        (data && data.message) ||
+        'Không tìm thấy giấy chứng nhận phù hợp cho “' +
+          queriedName +
+          '” trong chương trình “' +
+          programName +
+          '”.';
 
-    const hint = document.createElement('div');
-    hint.className = 'modal-hint modal-hint--warning';
+      const hint = document.createElement('div');
+      hint.className = 'modal-hint modal-hint--warning';
 
-    const hintIntro = document.createElement('strong');
-    hintIntro.textContent = 'Bạn vui lòng kiểm tra lại:';
-    hint.appendChild(hintIntro);
+      const hintIntro = document.createElement('strong');
+      hintIntro.textContent = 'Bạn vui lòng kiểm tra lại:';
+      hint.appendChild(hintIntro);
 
-    const checklist = document.createElement('ul');
-    checklist.className = 'modal-checklist';
-    [
-      'Đã chọn đúng chương trình tham gia chưa.',
-      'Họ và tên đã nhập đầy đủ, chính xác chưa.',
-      'Giấy chứng nhận có thể chưa được cập nhật nếu thuộc đợt cấp bổ sung.',
-    ].forEach(function (itemText) {
-      const li = document.createElement('li');
-      li.textContent = itemText;
-      checklist.appendChild(li);
+      const checklist = document.createElement('ul');
+      checklist.className = 'modal-checklist';
+      const items = [
+        'Đã chọn đúng chương trình tham gia chưa.',
+        'Họ và tên đã nhập đầy đủ, chính xác chưa.',
+        'Giấy chứng nhận có thể chưa được cập nhật nếu thuộc đợt cấp bổ sung.',
+      ];
+      if (!hasVietnameseDiacritics(queriedName)) {
+        items.splice(2, 0, 'Thử nhập đầy đủ họ và tên có dấu tiếng Việt để đối chiếu chính xác hơn.');
+      }
+      items.forEach(function (itemText) {
+        const li = document.createElement('li');
+        li.textContent = itemText;
+        checklist.appendChild(li);
+      });
+      hint.appendChild(checklist);
+
+      const hintFooter = document.createElement('span');
+      hintFooter.textContent =
+        'Nếu vẫn không tìm thấy, bạn vui lòng liên hệ Ban Tuyên giáo – Truyền thông để được hỗ trợ.';
+      hint.appendChild(hintFooter);
+
+      els.resultModalBody.appendChild(msg);
+      els.resultModalBody.appendChild(hint);
     });
-    hint.appendChild(checklist);
-
-    const hintFooter = document.createElement('span');
-    hintFooter.textContent =
-      'Nếu vẫn không tìm thấy, bạn vui lòng liên hệ Ban Tuyên giáo – Truyền thông để được hỗ trợ.';
-    hint.appendChild(hintFooter);
-
-    els.resultModalBody.appendChild(msg);
-    els.resultModalBody.appendChild(hint);
 
     renderModalFooter(
       {
@@ -1988,7 +2269,12 @@
 
   function renderErrorModal(errObj) {
     const code = (errObj && errObj.code) || '';
-    const isWarning = code === 'E_VALIDATION' || code === 'E_RATE_LIMIT' || code === 'E_BUSY' || code === 'E_INCOMPLETE_INDEX';
+    const isWarning =
+      code === 'E_VALIDATION' ||
+      code === 'E_PAYLOAD_TOO_LARGE' ||
+      code === 'E_RATE_LIMIT' ||
+      code === 'E_BUSY' ||
+      code === 'E_INCOMPLETE_INDEX';
     const isConnectionError = code === 'E_NETWORK' || code === 'E_TIMEOUT';
     const badgeVariant = isWarning ? 'warning' : 'error';
     const badgeLabel = isWarning
@@ -2016,20 +2302,29 @@
 
     const actionHint = (errObj && errObj.actionHint) || '';
 
-    setModalHeader(badgeLabel, badgeVariant, title);
-    els.resultModalBody.innerHTML = '';
+    setModalHeader(badgeLabel, badgeVariant, title, badgeVariant);
+    swapModalBodySmoothly(function () {
+      els.resultModalBody.innerHTML = '';
 
-    const msg = document.createElement('p');
-    msg.className = 'modal-message';
-    msg.textContent = message;
-    els.resultModalBody.appendChild(msg);
+      const msg = document.createElement('p');
+      msg.className = 'modal-message';
+      msg.textContent = message;
+      els.resultModalBody.appendChild(msg);
 
-    if (actionHint) {
-      const hint = document.createElement('p');
-      hint.className = 'modal-hint modal-hint--' + badgeVariant;
-      hint.textContent = actionHint;
-      els.resultModalBody.appendChild(hint);
-    }
+      if (actionHint) {
+        const hint = document.createElement('p');
+        hint.className = 'modal-hint modal-hint--' + badgeVariant;
+        hint.textContent = actionHint;
+        els.resultModalBody.appendChild(hint);
+      }
+
+      if (errObj && errObj.correlationId) {
+        const cidEl = document.createElement('p');
+        cidEl.className = 'error-correlation-id';
+        cidEl.textContent = 'Mã tra soát: ' + String(errObj.correlationId);
+        els.resultModalBody.appendChild(cidEl);
+      }
+    });
 
     let primaryAction = null;
     if (code === 'E_NOT_FOUND_PROGRAM') {
@@ -2042,22 +2337,25 @@
     } else if (errObj && errObj.retryable) {
       primaryAction = {
         label: 'Thử lại ngay',
-        onClick: function () {
-          performSearch();
+        keepOpen: true,
+        onClick: function (btnEl) {
+          if (btnEl) {
+            btnEl.disabled = true;
+            btnEl.textContent = 'Đang thử lại...';
+          }
+          performSearch({ fromModalRetry: true });
         },
       };
-    }
-
-    if (errObj && errObj.correlationId) {
-      const cidEl = document.createElement('p');
-      cidEl.className = 'error-correlation-id';
-      cidEl.textContent = 'Mã tra soát: ' + String(errObj.correlationId);
-      els.resultModalBody.appendChild(cidEl);
     }
 
     renderModalFooter(primaryAction);
     announceLiveStatus(title);
     openModal(els.resultModal);
+
+    // Rung nhẹ hộp thoại khi lỗi hệ thống hoặc quá tải
+    if (badgeVariant === 'error' || code === 'E_RATE_LIMIT' || code === 'E_BUSY') {
+      window.setTimeout(triggerModalErrorShake, 260);
+    }
   }
 
   /* ========================================================================
@@ -2134,8 +2432,9 @@
     }
   }
 
-  async function performSearch() {
+  async function performSearch(options) {
     if (state.isSearching) return;
+    const fromModalRetry = Boolean(options && options.fromModalRetry);
 
     showFormAlert('');
     setProgramFieldInvalid(false);
@@ -2189,28 +2488,14 @@
     }
     syncStepCompletionUI();
 
-    // Hủy tác vụ làm ấm nền (nếu đang chạy) để ưu tiên toàn bộ băng thông cho yêu cầu tra cứu
-    cancelPendingWarm(false);
-
-    if (state.activeSearchController) {
-      state.activeSearchController.abort();
-    }
-
-    const searchSeq = ++state.searchRequestSeq;
-    const controller = new AbortController();
-    state.activeSearchController = controller;
-    setSearchLoading(true);
-    forceHideModalImmediate(els.resultModal);
-
     const selectedProgram = state.programs.find(function (p) {
       return p.id === programId;
     });
     const programName = selectedProgram ? selectedProgram.name : 'Chương trình đã chọn';
 
+    // Kiểm tra bộ nhớ đệm phiên trước khi ẩn modal / gọi mạng để chuyển đổi tức thì không giật
     const cachedSearchData = readSearchMemCache(programId, fullName);
     if (cachedSearchData) {
-      state.activeSearchController = null;
-      setSearchLoading(false);
       if (cachedSearchData.status === 'not_found') {
         renderNotFound(cachedSearchData, cachedSearchData.programName || programName, fullName);
         return;
@@ -2226,6 +2511,26 @@
         renderMulti(cachedSearchData, cachedSearchData.programName || programName, fullName);
       }
       return;
+    }
+
+    // Hủy tác vụ làm ấm nền (nếu đang chờ) để ưu tiên toàn bộ băng thông cho yêu cầu tra cứu
+    cancelPendingWarm(false);
+
+    if (state.activeSearchController) {
+      state.activeSearchController.abort();
+    }
+
+    const searchSeq = ++state.searchRequestSeq;
+    const controller = new AbortController();
+    state.activeSearchController = controller;
+    setSearchLoading(true);
+
+    const modalIsOpenNow =
+      els.resultModal && !els.resultModal.hidden && els.resultModal.classList.contains('is-open');
+    if (fromModalRetry && modalIsOpenNow && els.resultModalBody) {
+      els.resultModalBody.classList.add('is-retrying');
+    } else {
+      renderSearchSkeletonModal(programName, fullName);
     }
 
     try {
@@ -2535,34 +2840,45 @@
         }
       });
 
-      if (els.navIndicator && activeLinkEl && window.innerWidth >= 992) {
-        const navList = activeLinkEl.closest('.nav-list');
-        if (navList) {
-          const listRect = navList.getBoundingClientRect();
-          const linkRect = activeLinkEl.getBoundingClientRect();
-          const offsetLeft = Math.round(linkRect.left - listRect.left + 10);
-          const barWidth = Math.max(18, Math.round(linkRect.width - 20));
-          els.navIndicator.style.transform = 'translateX(' + offsetLeft + 'px)';
-          els.navIndicator.style.width = barWidth + 'px';
-          els.navIndicator.classList.add('is-ready');
+      if (els.navIndicator) {
+        if (activeLinkEl && window.innerWidth >= 1201) {
+          const navList = activeLinkEl.closest('.nav-list');
+          if (navList) {
+            const listRect = navList.getBoundingClientRect();
+            const linkRect = activeLinkEl.getBoundingClientRect();
+            const offsetLeft = Math.round(linkRect.left - listRect.left + 10);
+            const barWidth = Math.max(18, Math.round(linkRect.width - 20));
+            els.navIndicator.style.transform = 'translateX(' + offsetLeft + 'px)';
+            els.navIndicator.style.width = barWidth + 'px';
+            els.navIndicator.classList.add('is-ready');
+          }
+        } else {
+          els.navIndicator.classList.remove('is-ready');
+          els.navIndicator.style.transform = '';
+          els.navIndicator.style.width = '';
         }
       }
 
-      if (
-        currentId &&
-        currentId !== state.lastActiveSectionId &&
-        scrollY > 40 &&
-        window.history &&
-        typeof window.history.replaceState === 'function'
-      ) {
-        state.lastActiveSectionId = currentId;
-        try {
-          const nextHash = '#' + currentId;
-          if (window.location.hash !== nextHash) {
-            window.history.replaceState(null, '', window.location.pathname + window.location.search + nextHash);
+      if (window.history && typeof window.history.replaceState === 'function') {
+        if (scrollY <= 40) {
+          state.lastActiveSectionId = 'lookup';
+          if (window.location.hash && window.location.hash !== '#lookup') {
+            try {
+              window.history.replaceState(null, '', window.location.pathname + window.location.search);
+            } catch (_) {
+              // Bỏ qua nếu trình duyệt hạn chế replaceState
+            }
           }
-        } catch (_) {
-          // Bỏ qua nếu trình duyệt hạn chế replaceState
+        } else if (currentId && currentId !== state.lastActiveSectionId) {
+          state.lastActiveSectionId = currentId;
+          try {
+            const nextHash = '#' + currentId;
+            if (window.location.hash !== nextHash) {
+              window.history.replaceState(null, '', window.location.pathname + window.location.search + nextHash);
+            }
+          } catch (_) {
+            // Bỏ qua nếu trình duyệt hạn chế replaceState
+          }
         }
       }
     }
@@ -2716,11 +3032,13 @@
         }
         if (state.filterDebounceTimer) {
           window.clearTimeout(state.filterDebounceTimer);
+          state.filterDebounceTimer = null;
         }
-        if (els.directorySearch && nextVal.trim().length > 0) {
-          els.directorySearch.classList.add('is-debouncing');
+        if (els.directorySearch) {
+          els.directorySearch.classList.toggle('is-debouncing', nextVal.trim().length > 0);
         }
         state.filterDebounceTimer = window.setTimeout(function () {
+          state.filterDebounceTimer = null;
           if (els.directorySearch) {
             els.directorySearch.classList.remove('is-debouncing');
           }
@@ -2734,6 +3052,10 @@
       els.programFilterClear.addEventListener('click', function () {
         if (state.filterDebounceTimer) {
           window.clearTimeout(state.filterDebounceTimer);
+          state.filterDebounceTimer = null;
+        }
+        if (els.directorySearch) {
+          els.directorySearch.classList.remove('is-debouncing');
         }
         state.filterQuery = '';
         els.programFilterInput.value = '';
@@ -2752,6 +3074,9 @@
 
     if (els.resultModalBackdrop) {
       els.resultModalBackdrop.addEventListener('click', function () {
+        if (state.isSearching && state.activeSearchController) {
+          state.activeSearchController.abort();
+        }
         closeModalElement(els.resultModal);
       });
     }
@@ -2767,6 +3092,9 @@
       }
       if (e.key !== 'Escape') return;
       if (els.resultModal && !els.resultModal.hidden) {
+        if (state.isSearching && state.activeSearchController) {
+          state.activeSearchController.abort();
+        }
         closeModalElement(els.resultModal);
         return;
       }
@@ -2915,11 +3243,15 @@
     window.addEventListener('beforeunload', function () {
       if (state.activeProgramsController) state.activeProgramsController.abort();
       if (state.activeSearchController) state.activeSearchController.abort();
-      cancelPendingWarm();
+      if (state.activeHealthController) state.activeHealthController.abort();
+      cancelPendingWarm(true);
       clearSearchMemCache();
+      if (state.healthInitialTimer) window.clearTimeout(state.healthInitialTimer);
+      if (state.healthPollTimer) window.clearInterval(state.healthPollTimer);
       if (state.highlightTimer) window.clearTimeout(state.highlightTimer);
       if (state.focusTimer) window.clearTimeout(state.focusTimer);
       if (state.filterDebounceTimer) window.clearTimeout(state.filterDebounceTimer);
+      if (state.warmFeedbackTimer) window.clearTimeout(state.warmFeedbackTimer);
       if (state.layoutObserver) state.layoutObserver.disconnect();
       clearModalOpenFrame(els.resultModal);
       clearModalTimer(els.resultModal);
@@ -3180,18 +3512,6 @@
       });
     });
 
-    // Icon xoay 180° khi nhấn nút Làm mới
-    [els.programRefreshBtn, els.programsDirectoryRefresh].forEach(function (btn) {
-      if (!btn) return;
-      btn.addEventListener('click', function () {
-        if (isReducedMotionPreferred()) return;
-        btn.classList.add('is-clicked-spin');
-        window.setTimeout(function () {
-          btn.classList.remove('is-clicked-spin');
-        }, 320);
-      });
-    });
-
     // Inline validation khi blur ô nhập họ tên
     if (els.fullnameInput) {
       els.fullnameInput.addEventListener('blur', function () {
@@ -3228,6 +3548,7 @@
     }
     syncStepCompletionUI();
     loadPrograms(false);
+    initHealthPolling();
   }
 
   if (document.readyState === 'loading') {
