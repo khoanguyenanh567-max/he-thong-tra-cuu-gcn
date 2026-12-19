@@ -5674,6 +5674,66 @@ select:focus-visible {
   outline-offset: 2px;
 }
 
+/* Hình minh họa Fanpage (điện thoại + laptop) trong thẻ Kênh thông tin chính thức */
+.contact-card--fanpage {
+  position: relative;
+}
+
+.contact-fanpage-visual {
+  margin: 14px auto -12px;
+  width: min(100%, 340px);
+  pointer-events: none;
+  user-select: none;
+  position: relative;
+  z-index: 2;
+}
+
+.contact-fanpage-visual__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 12px 24px rgba(12, 27, 42, 0.14));
+  transition: transform 280ms var(--ease-enter);
+}
+
+@media (min-width: 1024px) {
+  .contact-card--fanpage {
+    overflow: visible;
+  }
+
+  .contact-card--fanpage .fanpage-item__link {
+    padding-right: 256px;
+  }
+
+  .contact-card--fanpage .fanpage-item__arrow {
+    display: none;
+  }
+
+  .contact-fanpage-visual {
+    position: absolute;
+    right: -28px;
+    bottom: -18px;
+    margin: 0;
+    width: clamp(275px, 27vw, 355px);
+  }
+
+  .contact-card--fanpage:hover .contact-fanpage-visual__img {
+    transform: translateY(-4px);
+  }
+}
+
+@media (min-width: 1280px) {
+  .contact-card--fanpage .fanpage-item__link {
+    padding-right: 290px;
+  }
+
+  .contact-fanpage-visual {
+    right: -34px;
+    bottom: -22px;
+    width: 370px;
+  }
+}
+
 /* 6.4 Tôn trọng tùy chọn giảm chuyển động của người dùng (WCAG 2.1 / 2.2) */
 @media (prefers-reduced-motion: reduce) {
   html {
