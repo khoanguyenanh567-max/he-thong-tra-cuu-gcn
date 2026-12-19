@@ -16,7 +16,7 @@
    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap"
    rel="stylesheet"
  />
- <link rel="stylesheet" href="./styles.css?v=20261219" />
+ <link rel="stylesheet" href="./styles.css?v=20261219-ux" />
 </head>
 <body>
  <a class="skip-link" href="#lookup">Chuyển nhanh đến khu vực tra cứu</a>
@@ -37,13 +37,16 @@
        </span>
      </div>
      <div class="inapp-banner__actions">
-       <button type="button" id="inapp-copy-btn" class="btn-banner-copy">Sao chép liên kết</button>
-       <button type="button" id="inapp-dismiss-btn" class="btn-banner-close" aria-label="Đóng thông báo">
-         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-           <line x1="18" y1="6" x2="6" y2="18"></line>
-           <line x1="6" y1="6" x2="18" y2="18"></line>
-         </svg>
+       <button type="button" id="inapp-copy-btn" class="btn-banner-copy">
+         <span class="btn-banner-copy__icon" aria-hidden="true">
+           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+           </svg>
+         </span>
+         <span class="btn-banner-copy__label">Sao chép liên kết</span>
        </button>
+       <button type="button" id="inapp-dismiss-btn" class="btn-banner-dismiss" aria-label="Đã hiểu, ẩn thông báo trong phiên này">Đã hiểu</button>
      </div>
    </div>
  </div>
@@ -75,6 +78,7 @@
          <li><a class="nav-link" href="#guide">Quy trình</a></li>
          <li><a class="nav-link" href="#faq">Giải đáp</a></li>
          <li><a class="nav-link" href="#contact">Liên hệ</a></li>
+                <li class="nav-indicator" id="nav-indicator" aria-hidden="true"></li>
        </ul>
        <a class="btn-nav-cta" href="#lookup">
          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
@@ -147,7 +151,7 @@
        </div>
 
        <!-- SEARCH SECTION – KHU VỰC TRA CỨU TRUNG TÂM -->
-       <div class="lookup-frame reveal" style="--reveal-delay: 80ms;">
+       <div class="lookup-frame">
          <div class="lookup-frame__backdrop" aria-hidden="true"></div>
          <div class="lookup-frame__aura" aria-hidden="true"></div>
 
@@ -202,6 +206,7 @@
                    <select id="program-select" name="programId" class="form-control form-select is-placeholder" required disabled>
                      <option value="">Đang tải danh sách chương trình...</option>
                    </select>
+                   <span id="program-warm-dot" class="select-warm-dot" aria-hidden="true" title="Đang chuẩn bị dữ liệu chương trình"></span>
                    <span class="select-caret" aria-hidden="true">
                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                        <polyline points="6 9 12 15 18 9"></polyline>
@@ -236,6 +241,13 @@
                      aria-describedby="fullname-error"
                      required
                    />
+                   <span class="input-status-icon" aria-hidden="true">
+                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                       <circle cx="12" cy="12" r="10"></circle>
+                       <line x1="12" y1="8" x2="12" y2="12"></line>
+                       <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                     </svg>
+                   </span>
                    <button
                      type="button"
                      id="fullname-clear-btn"
@@ -323,6 +335,16 @@
              </div>
            </article>
          </div>
+         <div id="overview-health-notice" class="overview-health-notice" role="status" aria-live="polite" hidden>
+           <span class="overview-health-notice__icon" aria-hidden="true">
+             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+               <circle cx="12" cy="12" r="10"></circle>
+               <line x1="12" y1="8" x2="12" y2="12"></line>
+               <line x1="12" y1="16" x2="12.01" y2="16"></line>
+             </svg>
+           </span>
+           <span id="overview-health-notice-text" class="overview-health-notice__text"></span>
+         </div>
        </div>
      </div>
    </section>
@@ -359,6 +381,7 @@
                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                </svg>
              </span>
+             <span class="directory-search__spinner" aria-hidden="true"></span>
              <input
                type="search"
                id="program-filter-input"
@@ -434,7 +457,7 @@
          </p>
        </div>
 
-       <ol class="guide-grid reveal">
+       <ol id="guide-grid" class="guide-grid reveal">
          <li class="guide-card">
            <span class="guide-watermark" aria-hidden="true">01</span>
            <div class="guide-card__top">
@@ -558,8 +581,41 @@
          </aside>
 
          <div class="faq-list reveal" style="--reveal-delay: 80ms;">
+           <div class="faq-search" role="search" aria-label="Tìm kiếm nhanh câu hỏi thường gặp">
+             <span class="faq-search__icon" aria-hidden="true">
+               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                 <circle cx="11" cy="11" r="7"></circle>
+                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+               </svg>
+             </span>
+             <input
+               type="search"
+               id="faq-search-input"
+               class="faq-search__input"
+               placeholder="Tìm nhanh câu hỏi (VD: Zalo, trùng tên, tải xuống...)"
+               aria-label="Tìm nhanh câu hỏi thường gặp"
+             />
+             <button
+               type="button"
+               id="faq-search-clear"
+               class="faq-search__clear"
+               aria-label="Xóa từ khóa tìm câu hỏi"
+               hidden
+             >
+               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                 <line x1="18" y1="6" x2="6" y2="18"></line>
+                 <line x1="6" y1="6" x2="18" y2="18"></line>
+               </svg>
+             </button>
+           </div>
+
+           <div id="faq-empty-state" class="faq-empty-state" role="status" hidden>
+             Không tìm thấy câu hỏi phù hợp — thử từ khóa khác hoặc <a href="#contact" class="faq-inline-link">liên hệ hỗ trợ</a>.
+           </div>
+
            <details class="faq-item" open>
              <summary class="faq-question">
+               <span class="faq-question__num" aria-hidden="true">01</span>
                <span class="faq-question__text">Vì sao tôi đã nhập đúng họ và tên nhưng không tìm thấy kết quả?</span>
                <span class="faq-chevron" aria-hidden="true">
                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -582,6 +638,7 @@
 
            <details class="faq-item">
              <summary class="faq-question">
+               <span class="faq-question__num" aria-hidden="true">02</span>
                <span class="faq-question__text">Nếu có nhiều kết quả trùng họ và tên, tôi nên chọn giấy chứng nhận nào?</span>
                <span class="faq-chevron" aria-hidden="true">
                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -600,6 +657,7 @@
 
            <details class="faq-item">
              <summary class="faq-question">
+               <span class="faq-question__num" aria-hidden="true">03</span>
                <span class="faq-question__text">Vì sao tôi không tải được giấy chứng nhận khi truy cập bằng Zalo hoặc Facebook?</span>
                <span class="faq-chevron" aria-hidden="true">
                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -621,6 +679,7 @@
 
            <details class="faq-item">
              <summary class="faq-question">
+               <span class="faq-question__num" aria-hidden="true">04</span>
                <span class="faq-question__text">Giấy chứng nhận tải từ hệ thống có thể dùng để nộp minh chứng không?</span>
                <span class="faq-chevron" aria-hidden="true">
                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -868,12 +927,16 @@
 
  <!-- Nút cuộn về đầu trang -->
  <button type="button" id="back-to-top" class="back-to-top" aria-label="Cuộn lên đầu trang" hidden>
-   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+   <svg class="back-to-top__ring" viewBox="0 0 48 48" aria-hidden="true">
+     <circle class="back-to-top__ring-track" cx="24" cy="24" r="21" fill="none" stroke-width="2.4"></circle>
+     <circle id="back-to-top-ring-fill" class="back-to-top__ring-fill" cx="24" cy="24" r="21" fill="none" stroke-width="2.4"></circle>
+   </svg>
+   <svg class="back-to-top__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
      <polyline points="18 15 12 9 6 15"></polyline>
    </svg>
  </button>
 
  <script src="./config.js?v=20261216"></script>
- <script src="./app.js?v=20261219"></script>
+ <script src="./app.js?v=20261219-ux"></script>
 </body>
 </html>

@@ -64,6 +64,12 @@
     clickFeedbackTimers: new WeakMap(),
     urlParamApplied: false,
     copyTimers: new WeakMap(),
+    hotlineTooltipTimers: new WeakMap(),
+    hasCompletedSearch: false,
+    prevSubmitCanRun: false,
+    lastActiveSectionId: 'lookup',
+    lastScrollY: 0,
+    warmFeedbackTimer: null,
     sessionId: getOrCreateSessionId(),
   };
 
@@ -109,6 +115,17 @@
     resultModalTitle: document.getElementById('result-modal-title'),
     resultModalBody: document.getElementById('result-modal-body'),
     resultModalFooter: document.getElementById('result-modal-footer'),
+
+    navIndicator: document.getElementById('nav-indicator'),
+    programWarmDot: document.getElementById('program-warm-dot'),
+    overviewHealthNotice: document.getElementById('overview-health-notice'),
+    overviewHealthNoticeText: document.getElementById('overview-health-notice-text'),
+    directorySearch: document.querySelector('.directory-search'),
+    guideGrid: document.getElementById('guide-grid'),
+    faqSearchInput: document.getElementById('faq-search-input'),
+    faqSearchClear: document.getElementById('faq-search-clear'),
+    faqEmptyState: document.getElementById('faq-empty-state'),
+    backToTopRingFill: document.getElementById('back-to-top-ring-fill'),
 
     toastContainer: document.getElementById('toast-container'),
     backToTop: document.getElementById('back-to-top'),
@@ -257,6 +274,23 @@
         group.classList.toggle('is-done', isNameValid);
       }
     }
+    if (els.guideGrid) {
+      const step1Done = Boolean(els.programSelect && els.programSelect.value);
+      const step2Done = Boolean(
+        els.fullnameInput &&
+          sanitizeInputName(els.fullnameInput.value).length >= 2 &&
+          hasLetters(sanitizeInputName(els.fullnameInput.value)) &&
+          !els.fullnameInput.classList.contains('is-invalid')
+      );
+      const step3Done = Boolean(state.hasCompletedSearch);
+      els.guideGrid.classList.toggle('has-step-1', step1Done);
+      els.guideGrid.classList.toggle('has-step-2', step1Done && step2Done);
+      els.guideGrid.classList.toggle('has-step-3', step3Done);
+      const guideCards = els.guideGrid.querySelectorAll('.guide-card');
+      if (guideCards[0]) guideCards[0].classList.toggle('is-step-done', step1Done);
+      if (guideCards[1]) guideCards[1].classList.toggle('is-step-done', step1Done && step2Done);
+      if (guideCards[2]) guideCards[2].classList.toggle('is-step-done', step3Done);
+    }
   }
 
   function showToast(message, type) {
@@ -281,16 +315,41 @@
     text.className = 'toast__text';
     text.textContent = message;
 
-    toast.appendChild(icon);
-    toast.appendChild(text);
-    els.toastContainer.appendChild(toast);
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'toast__close';
+    closeBtn.setAttribute('aria-label', 'Đóng thông báo');
+    closeBtn.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">' +
+      '<line x1="18" y1="6" x2="6" y2="18"></line>' +
+      '<line x1="6" y1="6" x2="18" y2="18"></line>' +
+      '</svg>';
 
-    window.setTimeout(function () {
+    const progress = document.createElement('span');
+    progress.className = 'toast__progress';
+    progress.setAttribute('aria-hidden', 'true');
+
+    let removed = false;
+    function dismissToast() {
+      if (removed) return;
+      removed = true;
       toast.classList.add('is-leaving');
       window.setTimeout(function () {
         if (toast.parentNode) toast.parentNode.removeChild(toast);
-      }, 210);
-    }, 3200);
+      }, 190);
+    }
+
+    const autoTimer = window.setTimeout(dismissToast, 3200);
+    closeBtn.addEventListener('click', function () {
+      window.clearTimeout(autoTimer);
+      dismissToast();
+    });
+
+    toast.appendChild(icon);
+    toast.appendChild(text);
+    toast.appendChild(closeBtn);
+    toast.appendChild(progress);
+    els.toastContainer.appendChild(toast);
   }
 
   async function copyText(text) {
@@ -328,12 +387,34 @@
     return Boolean(copied);
   }
 
+  function setOverviewHealthNotice(message) {
+    if (!els.overviewHealthNotice || !els.overviewHealthNoticeText) return;
+    if (!message) {
+      els.overviewHealthNotice.hidden = true;
+      els.overviewHealthNoticeText.textContent = '';
+      return;
+    }
+    els.overviewHealthNoticeText.textContent = message;
+    els.overviewHealthNotice.hidden = false;
+  }
+
   function setStatus(status, label) {
     if (els.statStatusDot) {
       els.statStatusDot.className = 'status-dot status-dot--' + status;
     }
     if (els.statStatusText) {
       els.statStatusText.textContent = label;
+    }
+    if (status === 'error') {
+      setOverviewHealthNotice(
+        'Hệ thống đang tạm gián đoạn kết nối danh mục chương trình — vui lòng thử làm mới sau ít giây.'
+      );
+    } else if (status === 'degraded') {
+      setOverviewHealthNotice(
+        'Một số chương trình đang được cập nhật chỉ mục — bạn vẫn có thể tra cứu hoặc thử lại sau ít phút.'
+      );
+    } else {
+      setOverviewHealthNotice('');
     }
   }
 
@@ -377,11 +458,13 @@
 
   function setFieldError(message) {
     if (!els.fullnameError || !els.fullnameInput) return;
+    const wrapper = els.fullnameInput.closest('.input-wrapper');
     if (!message) {
       els.fullnameError.hidden = true;
       els.fullnameError.textContent = '';
       els.fullnameInput.classList.remove('is-invalid');
       els.fullnameInput.removeAttribute('aria-invalid');
+      if (wrapper) wrapper.classList.remove('has-error');
       return;
     }
     els.fullnameError.textContent = message;
@@ -389,13 +472,24 @@
     els.fullnameInput.classList.remove('is-valid');
     els.fullnameInput.classList.add('is-invalid');
     els.fullnameInput.setAttribute('aria-invalid', 'true');
+    if (wrapper) wrapper.classList.add('has-error');
   }
 
   function updateSubmitAvailability() {
     if (!els.submitBtn) return;
     const isBusy = state.isSearching || els.submitBtn.classList.contains('is-loading');
     const canSubmit = state.programsLoaded && state.programs.length > 0 && !isBusy;
+    const becameReady = canSubmit && !state.prevSubmitCanRun;
+    state.prevSubmitCanRun = canSubmit;
     els.submitBtn.disabled = !canSubmit;
+    if (becameReady && !isReducedMotionPreferred()) {
+      els.submitBtn.classList.remove('is-ready-pulse');
+      void els.submitBtn.offsetWidth;
+      els.submitBtn.classList.add('is-ready-pulse');
+      window.setTimeout(function () {
+        if (els.submitBtn) els.submitBtn.classList.remove('is-ready-pulse');
+      }, 650);
+    }
   }
 
   /* ========================================================================
@@ -610,6 +704,24 @@
     }
   }
 
+  function setWarmDotState(mode) {
+    if (!els.programWarmDot) return;
+    if (state.warmFeedbackTimer) {
+      window.clearTimeout(state.warmFeedbackTimer);
+      state.warmFeedbackTimer = null;
+    }
+    els.programWarmDot.classList.remove('is-warming', 'is-warmed');
+    if (mode === 'warming') {
+      els.programWarmDot.classList.add('is-warming');
+    } else if (mode === 'warmed') {
+      els.programWarmDot.classList.add('is-warmed');
+      state.warmFeedbackTimer = window.setTimeout(function () {
+        if (els.programWarmDot) els.programWarmDot.classList.remove('is-warmed');
+        state.warmFeedbackTimer = null;
+      }, 1600);
+    }
+  }
+
   function scheduleProgramPrewarm(programId) {
     if (API_MODE !== 'gas' || !programId || state.isSearching) return;
 
@@ -632,19 +744,25 @@
       const controller = new AbortController();
       state.activeWarmController = controller;
       state.warmInFlight[programId] = true;
+      setWarmDotState('warming');
 
       fetchJsonWithTimeout(endpoint, { method: 'GET' }, WARM_TIMEOUT_MS, controller)
         .then(function (res) {
           if (res && res.warmed === true) {
             state.warmedPrograms[programId] = Date.now();
+            if (state.selectedProgramId === programId) {
+              setWarmDotState('warmed');
+            }
           } else {
             delete state.warmedPrograms[programId];
+            setWarmDotState('idle');
           }
         })
         .catch(function (err) {
           if (!err || err.code !== 'E_ABORTED') {
             delete state.warmedPrograms[programId];
           }
+          setWarmDotState('idle');
         })
         .finally(function () {
           delete state.warmInFlight[programId];
@@ -749,12 +867,28 @@
     iconGroup.appendChild(icon);
     iconGroup.appendChild(idxLabel);
 
+    const badgesWrap = document.createElement('div');
+    badgesWrap.className = 'program-card__badges';
+
+    const updatedMs = program.updatedAt ? Date.parse(program.updatedAt) : NaN;
+    const isRecentNew =
+      Number.isFinite(updatedMs) &&
+      Date.now() - updatedMs >= 0 &&
+      Date.now() - updatedMs <= 7 * 24 * 60 * 60 * 1000;
+    if (isRecentNew) {
+      const newBadge = document.createElement('span');
+      newBadge.className = 'program-card__new-badge';
+      newBadge.textContent = 'Mới';
+      badgesWrap.appendChild(newBadge);
+    }
+
     const badge = document.createElement('span');
     badge.className = 'program-card__badge';
     badge.textContent = isSelected ? 'Đang chọn' : 'Hiện có';
+    badgesWrap.appendChild(badge);
 
     top.appendChild(iconGroup);
-    top.appendChild(badge);
+    top.appendChild(badgesWrap);
 
     const body = document.createElement('div');
     body.className = 'program-card__body';
@@ -808,9 +942,16 @@
     if (!cards.length) return;
 
     cards.forEach(function (card) {
+      const wasSelected = card.classList.contains('is-selected');
       const isSelected = card.dataset.programId === state.selectedProgramId;
       card.classList.toggle('is-selected', isSelected);
       card.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+      if (isSelected && !wasSelected && !isReducedMotionPreferred()) {
+        card.classList.add('is-just-selected');
+        window.setTimeout(function () {
+          card.classList.remove('is-just-selected');
+        }, 600);
+      }
 
       const badge = card.querySelector('.program-card__badge');
       if (badge) {
@@ -1210,8 +1351,19 @@
     clearModalOpenFrame(modalEl);
     clearModalTimer(modalEl);
 
+    const alreadyOpen = !modalEl.hidden && modalEl.classList.contains('is-open');
     if (modalEl.hidden) {
       state.lastFocusedElement = document.activeElement;
+    }
+
+    if (alreadyOpen) {
+      if (els.resultModalBody && !isReducedMotionPreferred()) {
+        els.resultModalBody.classList.remove('is-swapped-in');
+        void els.resultModalBody.offsetWidth;
+        els.resultModalBody.classList.add('is-swapped-in');
+      }
+      focusModalInitialElement(modalEl);
+      return;
     }
 
     modalEl.classList.remove('is-closing', 'is-open');
@@ -1425,9 +1577,19 @@
   function buildMatchCard(match, index) {
     const item = document.createElement('article');
     item.className = 'result-item';
+    item.setAttribute('aria-selected', 'false');
     if (typeof index === 'number') {
-      item.style.setProperty('--item-index', String(Math.min(index, 6)));
+      item.style.setProperty('--item-index', String(Math.min(index, 10)));
     }
+    item.addEventListener('click', function () {
+      const parentList = item.parentElement;
+      if (parentList) {
+        parentList.querySelectorAll('.result-item[aria-selected="true"]').forEach(function (sib) {
+          sib.setAttribute('aria-selected', 'false');
+        });
+      }
+      item.setAttribute('aria-selected', 'true');
+    });
 
     const mime = String(match.mimeType || '').toLowerCase();
     const isPdf = mime.indexOf('pdf') !== -1;
@@ -1631,6 +1793,8 @@
         }
       },
     });
+    state.hasCompletedSearch = true;
+    syncStepCompletionUI();
     announceLiveStatus(titleText);
     openModal(els.resultModal);
   }
@@ -2174,12 +2338,12 @@
         function (entries) {
           entries.forEach(function (entry) {
             if (entry.isIntersecting) {
-              entry.target.classList.add('is-visible');
+              entry.target.classList.add('is-visible', 'is-revealed');
               revealObserver.unobserve(entry.target);
             }
           });
         },
-        { threshold: 0.01 }
+        { threshold: 0.15, rootMargin: '0px 0px -10% 0px' }
       );
       revealEls.forEach(function (el) {
         revealObserver.observe(el);
@@ -2223,25 +2387,53 @@
       scrollTicking = false;
       const scrollY = window.scrollY || window.pageYOffset;
 
-      if (els.header) {
-        els.header.classList.toggle('is-scrolled', scrollY > 12);
-      }
-
       const docHeight =
         cachedDocHeight > 0
           ? cachedDocHeight
           : Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const ratio = docHeight > 0 ? Math.min(1, Math.max(0, scrollY / docHeight)) : 0;
+      const atBottom =
+        scrollY + window.innerHeight >= document.documentElement.scrollHeight - 24;
+
+      if (els.header) {
+        els.header.classList.toggle('is-scrolled', scrollY > 12);
+        els.header.classList.toggle('is-compact', scrollY > 80);
+
+        const isMobileViewport = window.innerWidth < 767;
+        const navOpen = Boolean(els.navMenu && els.navMenu.classList.contains('is-open'));
+        if (isMobileViewport && !navOpen) {
+          const delta = scrollY - state.lastScrollY;
+          if (scrollY > 120 && delta > 60) {
+            els.header.classList.add('is-hidden-mobile');
+            state.lastScrollY = scrollY;
+          } else if (delta < -20 || scrollY <= 80) {
+            els.header.classList.remove('is-hidden-mobile');
+            state.lastScrollY = scrollY;
+          }
+        } else {
+          els.header.classList.remove('is-hidden-mobile');
+          state.lastScrollY = scrollY;
+        }
+      }
 
       if (els.scrollProgress) {
-        const ratio = docHeight > 0 ? Math.min(1, Math.max(0, scrollY / docHeight)) : 0;
         els.scrollProgress.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+        els.scrollProgress.classList.toggle('is-near-end', ratio > 0.9 || atBottom);
       }
 
       if (els.backToTop) {
         const shouldShow = scrollY >= 420;
         els.backToTop.classList.toggle('is-visible', shouldShow);
+        els.backToTop.classList.toggle('is-at-bottom', atBottom);
         els.backToTop.setAttribute('aria-hidden', shouldShow ? 'false' : 'true');
         els.backToTop.tabIndex = shouldShow ? 0 : -1;
+        if (els.backToTopRingFill) {
+          const circumference = 131.95;
+          els.backToTopRingFill.style.strokeDashoffset = (
+            circumference *
+            (1 - ratio)
+          ).toFixed(2);
+        }
       }
 
       if (!isReducedMotionPreferred() && parallaxEls.length && window.innerWidth > 1024) {
@@ -2263,8 +2455,6 @@
 
       const marker = scrollY + 140;
       let currentId = 'lookup';
-      const atBottom =
-        scrollY + window.innerHeight >= document.documentElement.scrollHeight - 20;
       if (atBottom && sectionOffsets.length) {
         currentId = sectionOffsets[sectionOffsets.length - 1].id;
       } else {
@@ -2274,16 +2464,49 @@
           }
         }
       }
+      let activeLinkEl = null;
       els.navLinks.forEach(function (link) {
         const hrefId = (link.getAttribute('href') || '').replace(/^#/, '');
         const isActive = hrefId === currentId;
         link.classList.toggle('is-active', isActive);
         if (isActive) {
+          activeLinkEl = link;
           link.setAttribute('aria-current', 'location');
         } else {
           link.removeAttribute('aria-current');
         }
       });
+
+      if (els.navIndicator && activeLinkEl && window.innerWidth >= 992) {
+        const navList = activeLinkEl.closest('.nav-list');
+        if (navList) {
+          const listRect = navList.getBoundingClientRect();
+          const linkRect = activeLinkEl.getBoundingClientRect();
+          const offsetLeft = Math.round(linkRect.left - listRect.left + 10);
+          const barWidth = Math.max(18, Math.round(linkRect.width - 20));
+          els.navIndicator.style.transform = 'translateX(' + offsetLeft + 'px)';
+          els.navIndicator.style.width = barWidth + 'px';
+          els.navIndicator.classList.add('is-ready');
+        }
+      }
+
+      if (
+        currentId &&
+        currentId !== state.lastActiveSectionId &&
+        scrollY > 40 &&
+        window.history &&
+        typeof window.history.replaceState === 'function'
+      ) {
+        state.lastActiveSectionId = currentId;
+        try {
+          const nextHash = '#' + currentId;
+          if (window.location.hash !== nextHash) {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search + nextHash);
+          }
+        } catch (_) {
+          // Bỏ qua nếu trình duyệt hạn chế replaceState
+        }
+      }
     }
 
     function handleScroll() {
@@ -2436,7 +2659,13 @@
         if (state.filterDebounceTimer) {
           window.clearTimeout(state.filterDebounceTimer);
         }
+        if (els.directorySearch && nextVal.trim().length > 0) {
+          els.directorySearch.classList.add('is-debouncing');
+        }
         state.filterDebounceTimer = window.setTimeout(function () {
+          if (els.directorySearch) {
+            els.directorySearch.classList.remove('is-debouncing');
+          }
           state.filterQuery = nextVal;
           renderProgramsDirectory();
         }, FILTER_DEBOUNCE_MS);
@@ -2502,11 +2731,30 @@
           if (prevTimer) window.clearTimeout(prevTimer);
           btn.classList.add('is-copied');
           labelEl.textContent = 'Đã sao chép';
+          let tipEl = btn.querySelector('.hotline-copy-tooltip');
+          if (!tipEl) {
+            tipEl = document.createElement('span');
+            tipEl.className = 'hotline-copy-tooltip';
+            tipEl.setAttribute('aria-hidden', 'true');
+            btn.appendChild(tipEl);
+          }
+          const formattedPhone = value === '0775108005' ? '0775 108 005' : value;
+          tipEl.textContent = 'Đã sao chép ' + formattedPhone;
+          tipEl.classList.add('is-visible');
+          const prevTipTimer = state.hotlineTooltipTimers.get(btn);
+          if (prevTipTimer) window.clearTimeout(prevTipTimer);
+          state.hotlineTooltipTimers.set(
+            btn,
+            window.setTimeout(function () {
+              tipEl.classList.remove('is-visible');
+              state.hotlineTooltipTimers.delete(btn);
+            }, 1600)
+          );
           const nextTimer = window.setTimeout(function () {
             btn.classList.remove('is-copied');
             labelEl.textContent = btn.dataset.originalLabel;
             state.copyTimers.delete(btn);
-          }, 1800);
+          }, 1600);
           state.copyTimers.set(btn, nextTimer);
         }
         showToast(
@@ -2518,13 +2766,52 @@
       });
     });
 
-    if (els.inappBanner && isInAppBrowser()) {
+    const INAPP_DISMISSED_KEY = 'gcn_inapp_banner_dismissed_v1';
+    let inappDismissed = false;
+    try {
+      inappDismissed = window.sessionStorage.getItem(INAPP_DISMISSED_KEY) === '1';
+    } catch (_) {
+      inappDismissed = false;
+    }
+
+    if (els.inappBanner && isInAppBrowser() && !inappDismissed) {
       els.inappBanner.hidden = false;
     }
 
     if (els.inappCopyBtn) {
       els.inappCopyBtn.addEventListener('click', async function () {
         const ok = await copyText(window.location.href);
+        if (ok) {
+          const iconEl = els.inappCopyBtn.querySelector('.btn-banner-copy__icon');
+          const labelEl = els.inappCopyBtn.querySelector('.btn-banner-copy__label');
+          if (!els.inappCopyBtn.dataset.origIcon && iconEl) {
+            els.inappCopyBtn.dataset.origIcon = iconEl.innerHTML;
+          }
+          if (!els.inappCopyBtn.dataset.origLabel && labelEl) {
+            els.inappCopyBtn.dataset.origLabel = labelEl.textContent;
+          }
+          els.inappCopyBtn.classList.add('is-copied');
+          if (iconEl) {
+            iconEl.innerHTML =
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+          }
+          if (labelEl) labelEl.textContent = 'Đã sao chép';
+          const prevT = state.copyTimers.get(els.inappCopyBtn);
+          if (prevT) window.clearTimeout(prevT);
+          state.copyTimers.set(
+            els.inappCopyBtn,
+            window.setTimeout(function () {
+              els.inappCopyBtn.classList.remove('is-copied');
+              if (iconEl && els.inappCopyBtn.dataset.origIcon) {
+                iconEl.innerHTML = els.inappCopyBtn.dataset.origIcon;
+              }
+              if (labelEl && els.inappCopyBtn.dataset.origLabel) {
+                labelEl.textContent = els.inappCopyBtn.dataset.origLabel;
+              }
+              state.copyTimers.delete(els.inappCopyBtn);
+            }, 1600)
+          );
+        }
         showToast(
           ok
             ? 'Đã sao chép liên kết trang. Bạn hãy dán vào trình duyệt Chrome hoặc Safari.'
@@ -2537,6 +2824,11 @@
     if (els.inappDismissBtn && els.inappBanner) {
       els.inappDismissBtn.addEventListener('click', function () {
         els.inappBanner.hidden = true;
+        try {
+          window.sessionStorage.setItem(INAPP_DISMISSED_KEY, '1');
+        } catch (_) {
+          // Bỏ qua nếu sessionStorage bị chặn
+        }
       });
     }
 
@@ -2747,14 +3039,130 @@
           if (typeof state.recalcLayout === 'function') {
             state.recalcLayout();
           }
+          const rect = item.getBoundingClientRect();
+          if (rect.bottom > window.innerHeight - 16 || rect.top < 80) {
+            try {
+              item.scrollIntoView({
+                block: 'nearest',
+                behavior: isReducedMotionPreferred() ? 'auto' : 'smooth',
+              });
+            } catch (_) {
+              // Bỏ qua nếu trình duyệt cũ không hỗ trợ
+            }
+          }
         };
       });
     });
   }
 
+  function initFaqSearch() {
+    if (!els.faqSearchInput) return;
+    const faqItems = Array.from(document.querySelectorAll('details.faq-item'));
+    if (!faqItems.length) return;
+
+    const indexedFaq = faqItems.map(function (item) {
+      return {
+        el: item,
+        haystack: normalizeText(item.textContent || ''),
+      };
+    });
+
+    function applyFaqFilter(raw) {
+      const q = normalizeText(raw || '');
+      if (els.faqSearchClear) {
+        els.faqSearchClear.hidden = !(raw && raw.length);
+      }
+      let visibleCount = 0;
+      indexedFaq.forEach(function (entry) {
+        const matched = !q || entry.haystack.indexOf(q) !== -1;
+        entry.el.hidden = !matched;
+        if (matched) visibleCount += 1;
+      });
+      if (els.faqEmptyState) {
+        els.faqEmptyState.hidden = visibleCount > 0;
+      }
+      if (typeof state.recalcLayout === 'function') {
+        state.recalcLayout();
+      }
+    }
+
+    els.faqSearchInput.addEventListener('input', function () {
+      applyFaqFilter(els.faqSearchInput.value);
+    });
+
+    if (els.faqSearchClear) {
+      els.faqSearchClear.addEventListener('click', function () {
+        els.faqSearchInput.value = '';
+        applyFaqFilter('');
+        els.faqSearchInput.focus();
+      });
+    }
+  }
+
+  function initMicroInteractions() {
+    // Ripple nhẹ tại điểm click cho nút CTA chính
+    document.querySelectorAll('.btn-primary, .btn-nav-cta').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        if (isReducedMotionPreferred() || btn.disabled) return;
+        const rect = btn.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const size = Math.max(rect.width, rect.height);
+        const ripple = document.createElement('span');
+        ripple.className = 'btn-ripple';
+        ripple.style.width = size + 'px';
+        ripple.style.height = size + 'px';
+        const clientX = typeof e.clientX === 'number' && e.clientX > 0 ? e.clientX : rect.left + rect.width / 2;
+        const clientY = typeof e.clientY === 'number' && e.clientY > 0 ? e.clientY : rect.top + rect.height / 2;
+        ripple.style.left = clientX - rect.left - size / 2 + 'px';
+        ripple.style.top = clientY - rect.top - size / 2 + 'px';
+        btn.appendChild(ripple);
+        window.setTimeout(function () {
+          if (ripple.parentNode) ripple.parentNode.removeChild(ripple);
+        }, 450);
+      });
+    });
+
+    // Icon xoay 180° khi nhấn nút Làm mới
+    [els.programRefreshBtn, els.programsDirectoryRefresh].forEach(function (btn) {
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        if (isReducedMotionPreferred()) return;
+        btn.classList.add('is-clicked-spin');
+        window.setTimeout(function () {
+          btn.classList.remove('is-clicked-spin');
+        }, 320);
+      });
+    });
+
+    // Inline validation khi blur ô nhập họ tên
+    if (els.fullnameInput) {
+      els.fullnameInput.addEventListener('blur', function () {
+        const raw = els.fullnameInput.value;
+        if (!raw.trim()) return;
+        const cleaned = sanitizeInputName(raw);
+        if (cleaned.length < 2) {
+          setFieldError('Vui lòng nhập đầy đủ họ và tên (tối thiểu 2 ký tự).');
+        } else if (!hasLetters(cleaned)) {
+          setFieldError('Họ và tên phải chứa ít nhất một chữ cái hợp lệ.');
+        } else {
+          setFieldError('');
+          syncStepCompletionUI();
+        }
+      });
+    }
+  }
+
   function init() {
+    if (!isReducedMotionPreferred() && document.body) {
+      document.body.classList.add('is-page-entering');
+      window.setTimeout(function () {
+        if (document.body) document.body.classList.remove('is-page-entering');
+      }, 280);
+    }
     bindEvents();
+    initMicroInteractions();
     initFaqAccordion();
+    initFaqSearch();
     initScrollAndReveal();
     if (els.programFilterInput && els.programFilterClear) {
       els.programFilterClear.hidden = !els.programFilterInput.value.length;
