@@ -3913,6 +3913,41 @@ section[id],
   display: none;
 }
 
+#result-modal {
+  /* Hệ thống biến thời gian & độ trễ tuần tự (Slower, Softer & Sequential Animations) */
+  --rm-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --rm-ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  --rm-ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);
+
+  --rm-dur-popup: 480ms;
+  --rm-dur-backdrop: 420ms;
+  --rm-dur-icon: 480ms;
+  --rm-dur-check-circle: 340ms;
+  --rm-dur-check-stroke: 450ms;
+  --rm-dur-pulse-ring: 880ms;
+  --rm-dur-loupe-tilt: 640ms;
+  --rm-dur-error-shake: 300ms;
+  --rm-dur-title: 440ms;
+  --rm-dur-desc: 400ms;
+  --rm-dur-meta: 400ms;
+  --rm-dur-item: 420ms;
+  --rm-dur-footer: 440ms;
+
+  --rm-delay-icon: 90ms;
+  --rm-delay-check-circle: 120ms;
+  --rm-delay-check-stroke: 240ms;
+  --rm-delay-pulse-ring: 540ms;
+  --rm-delay-loupe-tilt: 300ms;
+  --rm-delay-badge: 150ms;
+  --rm-delay-title: 200ms;
+  --rm-delay-desc: 270ms;
+  --rm-delay-meta: 320ms;
+  --rm-delay-list-base: 380ms;
+  --rm-stagger-step: 80ms;
+  --rm-delay-note: 490ms;
+  --rm-delay-footer: 540ms;
+}
+
 .modal-backdrop {
   position: absolute;
   inset: 0;
@@ -3921,9 +3956,9 @@ section[id],
   -webkit-backdrop-filter: blur(0px);
   opacity: 0;
   transition:
-    opacity 260ms cubic-bezier(0.16, 1, 0.3, 1),
-    backdrop-filter 260ms cubic-bezier(0.16, 1, 0.3, 1),
-    -webkit-backdrop-filter 260ms cubic-bezier(0.16, 1, 0.3, 1);
+    opacity var(--rm-dur-backdrop, 420ms) var(--rm-ease-soft, cubic-bezier(0.16, 1, 0.3, 1)),
+    backdrop-filter var(--rm-dur-backdrop, 420ms) var(--rm-ease-soft, cubic-bezier(0.16, 1, 0.3, 1)),
+    -webkit-backdrop-filter var(--rm-dur-backdrop, 420ms) var(--rm-ease-soft, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .modal.is-open .modal-backdrop {
@@ -3957,10 +3992,10 @@ section[id],
   box-shadow: var(--shadow-lg);
   overflow: hidden;
   opacity: 0;
-  transform: translate3d(0, 14px, 0) scale(0.96);
+  transform: translate3d(0, 14px, 0) scale(0.965);
   transition:
-    opacity 260ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+    opacity var(--rm-dur-popup, 480ms) var(--rm-ease-soft, cubic-bezier(0.16, 1, 0.3, 1)),
+    transform var(--rm-dur-popup, 480ms) var(--rm-ease-soft, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .modal.is-open .modal-dialog,
@@ -3968,8 +4003,8 @@ section[id],
   will-change: opacity, transform;
 }
 
-.modal-dialog.is-error-shaking {
-  animation: modalErrorShake 580ms cubic-bezier(0.25, 0.46, 0.45, 0.94) 1 both;
+.modal--state-error .modal-dialog.is-error-shaking {
+  animation: modalErrorShake var(--rm-dur-error-shake, 300ms) var(--rm-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) 1 both;
 }
 
 .modal--warning .modal-dialog,
@@ -4083,7 +4118,7 @@ section[id],
   color: var(--color-success);
 }
 
-/* Vòng sáng xanh ngọc (#168A9B) lan tỏa nhẹ 1 nhịp duy nhất sau khi dấu tích hoàn tất */
+/* A. SUCCESS: Vòng tròn scale+opacity -> Dấu tích vẽ 450ms -> Vòng sáng #168A9B lan tỏa 1 nhịp */
 .modal-status-icon--success::after {
   content: '';
   position: absolute;
@@ -4095,15 +4130,13 @@ section[id],
   pointer-events: none;
 }
 
-.modal.is-open .modal-status-icon--success::after {
-  animation: successSoftPulseRing 1200ms cubic-bezier(0.16, 1, 0.3, 1) 1350ms 1 both;
+.modal.is-open.is-seq-animating.modal--state-success .modal-status-icon--success::after {
+  animation: successSoftPulseRing var(--rm-dur-pulse-ring, 880ms) var(--rm-ease-soft, cubic-bezier(0.16, 1, 0.3, 1)) var(--rm-delay-pulse-ring, 540ms) 1 both;
 }
 
-/* Hiệu ứng vẽ vòng tròn (600ms) -> dấu tích xanh (750ms) tuần tự bằng stroke-dashoffset */
 .svg-check-circle {
-  stroke-dasharray: 62;
-  stroke-dashoffset: 62;
-  transform: rotate(-90deg);
+  opacity: 0;
+  transform: scale(0.84);
   transform-origin: 50% 50%;
 }
 
@@ -4112,21 +4145,21 @@ section[id],
   stroke-dashoffset: 14;
 }
 
-.modal.is-open .svg-check-circle {
-  animation: svgStrokeDraw 600ms cubic-bezier(0.22, 1, 0.36, 1) 120ms 1 both;
+.modal.is-open.is-seq-animating.modal--state-success .svg-check-circle {
+  animation: svgCircleAppear var(--rm-dur-check-circle, 340ms) var(--rm-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) var(--rm-delay-check-circle, 120ms) 1 both;
 }
 
-.modal.is-open .svg-check-mark {
-  animation: svgStrokeDraw 750ms cubic-bezier(0.22, 1, 0.36, 1) 660ms 1 both;
+.modal.is-open.is-seq-animating.modal--state-success .svg-check-mark {
+  animation: svgStrokeDraw var(--rm-dur-check-stroke, 450ms) var(--rm-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) var(--rm-delay-check-stroke, 240ms) 1 both;
 }
 
-/* Hiệu ứng kính lúp nghiêng chậm rãi (-8deg -> 6deg -> 0deg, 900ms) khi không tìm thấy */
+/* B. NOT FOUND: Kính lúp fade-in + scale nhẹ, sau đó nghiêng 1 nhịp (-8deg -> 6deg -> 0deg) */
 .svg-notfound-loupe {
   transform-origin: 50% 50%;
 }
 
-.modal.is-open .svg-notfound-loupe {
-  animation: loupeTiltCheck 900ms cubic-bezier(0.45, 0, 0.55, 1) 200ms 1 both;
+.modal.is-open.is-seq-animating.modal--state-not-found .svg-notfound-loupe {
+  animation: loupeTiltCheck var(--rm-dur-loupe-tilt, 640ms) var(--rm-ease-in-out, cubic-bezier(0.45, 0, 0.55, 1)) var(--rm-delay-loupe-tilt, 300ms) 1 both;
 }
 
 .modal-status-icon--warning {
@@ -4618,22 +4651,55 @@ section[id],
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-/* Hiệu ứng có thứ bậc cho icon & nội dung trong modal */
-.modal.is-open .modal-status-icon {
-  animation: modalIconPop 280ms var(--ease-out) both;
+/* Trình tự xuất hiện 7 bước mềm mại bên trong #result-modal (Sequential Animation) */
+.modal.is-open.is-seq-animating .modal-status-icon {
+  animation: modalIconPop var(--rm-dur-icon, 480ms) var(--rm-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) var(--rm-delay-icon, 90ms) 1 both;
 }
 
-.modal.is-open .result-summary {
-  animation: resultItemIn 220ms var(--ease-out) 30ms both;
+.modal.is-open.is-seq-animating .modal-badge {
+  animation: modalSeqFadeUp var(--rm-dur-title, 440ms) var(--rm-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) var(--rm-delay-badge, 150ms) 1 both;
 }
 
-.modal.is-open .result-item {
-  animation: resultItemIn 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: calc(var(--item-index, 0) * 55ms + 60ms);
+.modal.is-open.is-seq-animating .modal-title {
+  animation: modalSeqFadeUp var(--rm-dur-title, 440ms) var(--rm-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) var(--rm-delay-title, 200ms) 1 both;
 }
 
-.modal.is-open .result-note-box {
-  animation: resultItemIn 240ms var(--ease-out) 105ms both;
+.modal.is-open.is-seq-animating .modal-message,
+.modal.is-open.is-seq-animating .result-truncation-notice {
+  animation: modalSeqFadeSoft var(--rm-dur-desc, 400ms) var(--rm-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) var(--rm-delay-desc, 270ms) 1 both;
+}
+
+.modal.is-open.is-seq-animating .result-summary {
+  animation: modalSeqFadeUp var(--rm-dur-meta, 400ms) var(--rm-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) var(--rm-delay-meta, 320ms) 1 both;
+}
+
+.modal.is-open.is-seq-animating .result-summary__row {
+  animation: modalSeqFadeSoft var(--rm-dur-meta, 400ms) var(--rm-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) 1 both;
+  animation-delay: calc(var(--rm-delay-meta, 320ms) + var(--row-index, 0) * 60ms);
+}
+
+.modal.is-open.is-seq-animating .result-item {
+  animation: resultItemIn var(--rm-dur-item, 420ms) var(--rm-ease-soft, cubic-bezier(0.16, 1, 0.3, 1)) 1 both;
+  animation-delay: calc(var(--rm-delay-list-base, 380ms) + var(--item-index, 0) * var(--rm-stagger-step, 80ms));
+}
+
+.modal.is-open.is-seq-animating .modal-hint {
+  animation: modalSeqFadeUp var(--rm-dur-item, 420ms) var(--rm-ease-soft, cubic-bezier(0.16, 1, 0.3, 1)) var(--rm-delay-list-base, 380ms) 1 both;
+}
+
+.modal.is-open.is-seq-animating .modal-checklist li {
+  animation: modalSeqFadeSoft var(--rm-dur-desc, 400ms) var(--rm-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) 1 both;
+  animation-delay: calc(var(--rm-delay-list-base, 380ms) + 60ms + var(--item-index, 0) * 75ms);
+}
+
+.modal.is-open.is-seq-animating .result-note-box,
+.modal.is-open.is-seq-animating .result-inapp-tip,
+.modal.is-open.is-seq-animating .error-correlation-id {
+  animation: modalSeqFadeSoft var(--rm-dur-desc, 400ms) var(--rm-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) var(--rm-delay-note, 490ms) 1 both;
+}
+
+.modal.is-open.is-seq-animating .modal-footer > button {
+  animation: modalSeqFadeUp var(--rm-dur-footer, 440ms) var(--rm-ease-soft, cubic-bezier(0.16, 1, 0.3, 1)) var(--rm-delay-footer, 540ms) 1 both;
 }
 
 /* Khối Lưu ý duy nhất bên dưới khu vực kết quả */
@@ -5224,6 +5290,39 @@ section[id],
   }
 }
 
+@keyframes modalSeqFadeUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 9px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes modalSeqFadeSoft {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 5px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes svgCircleAppear {
+  0% {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 @keyframes svgStrokeDraw {
   to {
     stroke-dashoffset: 0;
@@ -5235,13 +5334,13 @@ section[id],
     opacity: 0;
     transform: scale(0.96);
   }
-  18% {
-    opacity: 0.42;
-    transform: scale(1.02);
+  20% {
+    opacity: 0.36;
+    transform: scale(1.03);
   }
   100% {
     opacity: 0;
-    transform: scale(1.42);
+    transform: scale(1.38);
   }
 }
 
@@ -5249,16 +5348,16 @@ section[id],
   0% {
     transform: rotate(0deg);
   }
-  26% {
+  30% {
     transform: rotate(-8deg);
   }
-  38% {
+  42% {
     transform: rotate(-8deg);
   }
-  68% {
+  72% {
     transform: rotate(6deg);
   }
-  78% {
+  82% {
     transform: rotate(6deg);
   }
   100% {
@@ -5270,20 +5369,14 @@ section[id],
   0% {
     transform: translate3d(0, 0, 0);
   }
-  16% {
+  22% {
     transform: translate3d(-5px, 0, 0);
   }
-  34% {
-    transform: translate3d(4.5px, 0, 0);
+  50% {
+    transform: translate3d(5px, 0, 0);
   }
-  52% {
-    transform: translate3d(-3px, 0, 0);
-  }
-  70% {
-    transform: translate3d(1.8px, 0, 0);
-  }
-  86% {
-    transform: translate3d(-0.7px, 0, 0);
+  76% {
+    transform: translate3d(-2.5px, 0, 0);
   }
   100% {
     transform: translate3d(0, 0, 0);
@@ -5767,7 +5860,7 @@ section[id],
     border-bottom: none;
     opacity: 1;
     transform: translate3d(0, 100%, 0);
-    transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform var(--rm-dur-popup, 480ms) var(--rm-ease-soft, cubic-bezier(0.16, 1, 0.3, 1));
   }
 
   .modal.is-open .modal-dialog {
@@ -5952,7 +6045,28 @@ section[id],
 
   .svg-check-circle,
   .svg-check-mark {
+    opacity: 1 !important;
+    transform: none !important;
     stroke-dashoffset: 0 !important;
+    animation: none !important;
+  }
+
+  .modal.is-open.is-seq-animating .modal-status-icon,
+  .modal.is-open.is-seq-animating .modal-badge,
+  .modal.is-open.is-seq-animating .modal-title,
+  .modal.is-open.is-seq-animating .modal-message,
+  .modal.is-open.is-seq-animating .result-truncation-notice,
+  .modal.is-open.is-seq-animating .result-summary,
+  .modal.is-open.is-seq-animating .result-summary__row,
+  .modal.is-open.is-seq-animating .result-item,
+  .modal.is-open.is-seq-animating .modal-hint,
+  .modal.is-open.is-seq-animating .modal-checklist li,
+  .modal.is-open.is-seq-animating .result-note-box,
+  .modal.is-open.is-seq-animating .result-inapp-tip,
+  .modal.is-open.is-seq-animating .error-correlation-id,
+  .modal.is-open.is-seq-animating .modal-footer > button {
+    opacity: 1 !important;
+    transform: none !important;
     animation: none !important;
   }
 

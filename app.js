@@ -1495,6 +1495,7 @@
     clearModalOpenFrame(modalEl);
     if (modalEl === els.resultModal) {
       clearModalErrorShake();
+      clearModalSequentialFrame();
     }
     clearModalTimer(modalEl);
     modalEl.classList.remove('is-open', 'is-closing');
@@ -1577,7 +1578,18 @@
 
     const finishClose = function () {
       state.modalCloseTimers.delete(modalEl);
-      modalEl.classList.remove('is-open', 'is-closing');
+      modalEl.classList.remove(
+        'is-open',
+        'is-closing',
+        'is-seq-animating',
+        'modal--state-loading',
+        'modal--state-success',
+        'modal--state-not-found',
+        'modal--state-error'
+      );
+      if (modalEl === els.resultModal) {
+        state.lastModalResultState = null;
+      }
       modalEl.hidden = true;
       document.body.classList.remove('modal-open');
 
@@ -1654,6 +1666,32 @@
     );
   }
 
+  function clearModalSequentialFrame() {
+    if (state.modalSeqFrame) {
+      window.cancelAnimationFrame(state.modalSeqFrame);
+      state.modalSeqFrame = null;
+    }
+  }
+
+  function restartModalSequentialAnimations(resultStateKey) {
+    clearModalSequentialFrame();
+    if (!els.resultModal) return;
+
+    els.resultModal.classList.remove('is-seq-animating');
+
+    if (resultStateKey === 'loading' || isReducedMotionPreferred()) {
+      return;
+    }
+
+    // Ép reflow 1 lần duy nhất để đảm bảo chuỗi animation chạy lại chuẩn xác mỗi lần mở/chuyển trạng thái
+    void els.resultModal.offsetWidth;
+    state.modalSeqFrame = window.requestAnimationFrame(function () {
+      state.modalSeqFrame = null;
+      if (!els.resultModal || els.resultModal.hidden) return;
+      els.resultModal.classList.add('is-seq-animating');
+    });
+  }
+
   function clearModalErrorShake() {
     if (state.modalErrorShakeDelayTimer) {
       window.clearTimeout(state.modalErrorShakeDelayTimer);
@@ -1673,10 +1711,15 @@
   function triggerModalErrorShake(delayMs) {
     clearModalErrorShake();
     if (!els.resultModal || isReducedMotionPreferred()) return;
-    const waitMs = typeof delayMs === 'number' && delayMs >= 0 ? delayMs : 280;
+    const waitMs = typeof delayMs === 'number' && delayMs >= 0 ? delayMs : 320;
     state.modalErrorShakeDelayTimer = window.setTimeout(function () {
       state.modalErrorShakeDelayTimer = null;
-      if (!els.resultModal || els.resultModal.hidden || !els.resultModal.classList.contains('is-open')) {
+      if (
+        !els.resultModal ||
+        els.resultModal.hidden ||
+        !els.resultModal.classList.contains('is-open') ||
+        !els.resultModal.classList.contains('modal--state-error')
+      ) {
         return;
       }
       const dialog = els.resultModal.querySelector('.modal-dialog');
@@ -1687,7 +1730,7 @@
       state.modalErrorShakeCleanupTimer = window.setTimeout(function () {
         state.modalErrorShakeCleanupTimer = null;
         dialog.classList.remove('is-error-shaking');
-      }, 620);
+      }, 340);
     }, waitMs);
   }
 
@@ -1732,19 +1775,35 @@
     }, 280);
   }
 
+  function resolveModalResultState(variant, iconType) {
+    if (variant === 'loading' || iconType === 'loading') return 'loading';
+    if (variant === 'success' || iconType === 'success') return 'success';
+    if (iconType === 'not_found') return 'not_found';
+    return 'error';
+  }
+
   function setModalHeader(badgeText, badgeVariant, titleText, iconTypeOverride) {
     clearModalErrorShake();
     const variant = badgeVariant || 'info';
     const iconType = iconTypeOverride || variant;
+    const resultState = resolveModalResultState(variant, iconType);
+    state.previousModalResultState = state.lastModalResultState || null;
+    state.lastModalResultState = resultState;
+
     if (els.resultModal) {
       els.resultModal.classList.remove(
         'modal--success',
         'modal--warning',
         'modal--error',
         'modal--info',
-        'modal--loading'
+        'modal--loading',
+        'modal--state-loading',
+        'modal--state-success',
+        'modal--state-not-found',
+        'modal--state-error'
       );
       els.resultModal.classList.add('modal--' + variant);
+      els.resultModal.classList.add('modal--state-' + resultState.replace('_', '-'));
     }
     if (els.resultModalIcon) {
       els.resultModalIcon.className = 'modal-status-icon modal-status-icon--' + variant;
@@ -1823,6 +1882,7 @@
 
     const progRow = document.createElement('div');
     progRow.className = 'result-summary__row';
+    progRow.style.setProperty('--row-index', '0');
     const progLabel = document.createElement('span');
     progLabel.className = 'result-summary__label';
     progLabel.textContent = 'Chương trình tham gia';
@@ -1835,6 +1895,7 @@
 
     const queryRow = document.createElement('div');
     queryRow.className = 'result-summary__row';
+    queryRow.style.setProperty('--row-index', '1');
     const queryLabel = document.createElement('span');
     queryLabel.className = 'result-summary__label';
     queryLabel.textContent = 'Họ và tên người tham gia';
@@ -2148,6 +2209,7 @@
     syncStepCompletionUI();
     announceLiveStatus(titleText);
     openModal(els.resultModal);
+    restartModalSequentialAnimations('success');
   }
 
   function renderMulti(data, programName, queriedName) {
@@ -2219,6 +2281,7 @@
     syncStepCompletionUI();
     announceLiveStatus(titleText);
     openModal(els.resultModal);
+    restartModalSequentialAnimations('success');
   }
 
   function renderNotFound(data, programName, queriedName) {
@@ -2253,9 +2316,10 @@
       if (!hasVietnameseDiacritics(queriedName)) {
         items.splice(2, 0, 'Thử nhập đầy đủ họ và tên có dấu tiếng Việt để đối chiếu chính xác hơn.');
       }
-      items.forEach(function (itemText) {
+      items.forEach(function (itemText, idx) {
         const li = document.createElement('li');
         li.textContent = itemText;
+        li.style.setProperty('--item-index', String(Math.min(idx, 4)));
         checklist.appendChild(li);
       });
       hint.appendChild(checklist);
@@ -2294,6 +2358,7 @@
     );
     announceLiveStatus('Không tìm thấy giấy chứng nhận phù hợp.');
     openModal(els.resultModal);
+    restartModalSequentialAnimations('not_found');
   }
 
   function renderErrorModal(errObj) {
@@ -2379,13 +2444,18 @@
 
     const wasAlreadyOpen =
       els.resultModal && !els.resultModal.hidden && els.resultModal.classList.contains('is-open');
+    const enteredErrorState = !wasAlreadyOpen || state.previousModalResultState !== 'error';
     renderModalFooter(primaryAction);
     announceLiveStatus(title);
     openModal(els.resultModal);
+    restartModalSequentialAnimations('error');
 
-    // Rung nhẹ hộp thoại 1 lần duy nhất (580ms giảm dần biên độ) khi lỗi hệ thống hoặc quá tải
-    if (badgeVariant === 'error' || code === 'E_RATE_LIMIT' || code === 'E_BUSY') {
-      triggerModalErrorShake(wasAlreadyOpen ? 140 : 280);
+    // Rung nhẹ hộp thoại 1 lần duy nhất (±5px, 300ms) khi chuyển sang trạng thái lỗi / quá tải
+    if (
+      enteredErrorState &&
+      (badgeVariant === 'error' || code === 'E_RATE_LIMIT' || code === 'E_BUSY')
+    ) {
+      triggerModalErrorShake(wasAlreadyOpen ? 140 : 320);
     }
   }
 
