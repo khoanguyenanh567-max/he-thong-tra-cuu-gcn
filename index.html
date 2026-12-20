@@ -15,20 +15,36 @@
  />
  <meta property="og:type" content="website" />
  <meta property="og:locale" content="vi_VN" />
+ <!-- Lưu ý: Thay đường dẫn tương đối bên dưới bằng URL tuyệt đối (https://...) của trang khi triển khai để thẻ xem trước Facebook/Zalo hiển thị ảnh đầy đủ -->
  <meta property="og:image" content="./assets/logo-3-bieu-trung.png" />
  <meta name="twitter:card" content="summary" />
+ <meta name="twitter:title" content="Hệ thống Tra cứu Giấy chứng nhận Điện tử | Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên" />
+ <meta
+   name="twitter:description"
+   content="Tra cứu, xem và tải giấy chứng nhận tham gia các chương trình, hoạt động do Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên tổ chức."
+ />
+ <meta name="twitter:image" content="./assets/logo-3-bieu-trung.png" />
  <title>Hệ thống Tra cứu Giấy chứng nhận Điện tử | Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên</title>
 
  <link rel="icon" type="image/png" href="./assets/logo-3-bieu-trung.png" />
  <link rel="preconnect" href="https://fonts.googleapis.com" />
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
  <link
-   href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap"
+   href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap"
    rel="stylesheet"
  />
- <link rel="stylesheet" href="./styles.css?v=20261220-v14" />
+ <script>document.documentElement.classList.add('js');</script>
+ <link rel="stylesheet" href="./styles.css?v=20261221-v16" />
 </head>
 <body>
+ <noscript>
+   <div class="noscript-banner" role="alert">
+     <div class="container">
+       <strong>Trình duyệt đang tắt JavaScript.</strong> Hệ thống cần JavaScript để tải danh mục chương trình và tra cứu giấy chứng nhận điện tử. Bạn vui lòng bật JavaScript và tải lại trang.
+     </div>
+   </div>
+ </noscript>
+
  <a class="skip-link" href="#lookup">Chuyển nhanh đến khu vực tra cứu</a>
 
  <!-- Thanh lưu ý khi mở trên trình duyệt tích hợp (Zalo, Facebook, Messenger, TikTok...) -->
@@ -118,17 +134,16 @@
 
  <main>
    <!-- Hero giới thiệu hệ thống & Khối biểu mẫu tra cứu trung tâm -->
-   <section id="lookup" class="hero-stage">
+   <section id="lookup" class="hero-stage" tabindex="-1">
      <!-- Lớp nền kiến trúc nhẹ tạo chiều sâu tinh tế -->
      <div class="hero-bg" aria-hidden="true">
-       <div class="hero-orb hero-orb--1" data-parallax="0.14"></div>
-       <div class="hero-orb hero-orb--2" data-parallax="-0.1"></div>
+       <div class="hero-orb hero-orb--1"></div>
+       <div class="hero-orb hero-orb--2"></div>
        <div class="hero-beam"></div>
        <div class="ambient-blob ambient-blob--hero-1"></div>
        <div class="ambient-blob ambient-blob--hero-2"></div>
-       <div class="ambient-blob ambient-blob--hero-3"></div>
 
-       <svg class="hero-seal-svg hero-seal-svg--right" viewBox="0 0 600 600" fill="none" data-parallax="0.08">
+       <svg class="hero-seal-svg hero-seal-svg--right" viewBox="0 0 600 600" fill="none">
          <circle cx="300" cy="300" r="286" stroke="currentColor" stroke-width="1" stroke-dasharray="6 10" opacity="0.2" />
          <circle cx="300" cy="300" r="246" stroke="currentColor" stroke-width="1" opacity="0.12" />
          <circle cx="300" cy="300" r="204" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 8" opacity="0.2" />
@@ -216,7 +231,6 @@
                    <select id="program-select" name="programId" class="form-control form-select is-placeholder" required disabled>
                      <option value="">Đang tải danh sách chương trình...</option>
                    </select>
-                   <span id="program-warm-dot" class="select-warm-dot" aria-hidden="true" title="Đang chuẩn bị dữ liệu chương trình"></span>
                    <span class="select-caret" aria-hidden="true">
                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                        <polyline points="6 9 12 15 18 9"></polyline>
@@ -245,10 +259,12 @@
                      class="form-control form-input"
                      placeholder="Nhập đầy đủ họ và tên của bạn"
                      autocomplete="name"
+                     autocapitalize="words"
+                     autocorrect="off"
                      enterkeyhint="search"
                      spellcheck="false"
                      maxlength="100"
-                     aria-describedby="fullname-error"
+                     aria-describedby="fullname-hint fullname-error"
                      required
                    />
                    <span class="input-status-icon" aria-hidden="true">
@@ -272,13 +288,14 @@
                    </button>
                  </div>
 
+                 <p id="fullname-hint" class="form-hint">Nhập đầy đủ họ và tên, ưu tiên có dấu tiếng Việt.</p>
                  <p id="fullname-error" class="form-error" role="alert" hidden></p>
                </div>
              </div>
 
              <div id="form-alert" class="form-alert" role="alert" hidden></div>
 
-             <button type="submit" id="submit-btn" class="btn-primary btn-submit" disabled>
+             <button type="submit" id="submit-btn" class="btn-primary btn-submit is-disabled-soft" aria-disabled="true">
                <span class="btn-submit__spinner" aria-hidden="true"></span>
                <span class="btn-submit__icon" aria-hidden="true">
                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -362,8 +379,6 @@
    <!-- Danh mục chương trình đang mở tra cứu -->
    <section id="programs" class="section section-soft section-programs">
      <div class="section-ambient-glow section-ambient-glow--tr" aria-hidden="true"></div>
-     <div class="ambient-blob ambient-blob--programs" aria-hidden="true"></div>
-     <div class="ambient-blob ambient-blob--programs-2" aria-hidden="true"></div>
      <svg class="section-deco-rings section-deco-rings--programs" viewBox="0 0 420 420" fill="none" aria-hidden="true">
        <circle cx="210" cy="210" r="196" stroke="currentColor" stroke-width="1" stroke-dasharray="6 9" opacity="0.18" />
        <circle cx="210" cy="210" r="150" stroke="currentColor" stroke-width="1" opacity="0.11" />
@@ -430,7 +445,9 @@
          </div>
        </div>
 
-       <div id="programs-directory-grid" class="programs-grid" aria-live="polite">
+       <span id="programs-status-live" class="sr-only" aria-live="polite" aria-atomic="true"></span>
+
+       <div id="programs-directory-grid" class="programs-grid">
          <!-- Danh mục chương trình được hiển thị động từ máy chủ qua app.js -->
        </div>
 
@@ -445,8 +462,6 @@
    <!-- Quy trình tra cứu -->
    <section id="guide" class="section section-white section-guide">
      <div class="section-ambient-glow section-ambient-glow--tl" aria-hidden="true"></div>
-     <div class="ambient-blob ambient-blob--guide" aria-hidden="true"></div>
-     <div class="ambient-blob ambient-blob--guide-2" aria-hidden="true"></div>
      <svg class="section-deco-orbit section-deco-orbit--guide" viewBox="0 0 380 380" fill="none" aria-hidden="true">
        <circle cx="190" cy="190" r="172" stroke="currentColor" stroke-width="1" stroke-dasharray="4 9" opacity="0.16" />
        <circle cx="190" cy="190" r="122" stroke="currentColor" stroke-width="1" opacity="0.11" />
@@ -467,7 +482,7 @@
          </p>
        </div>
 
-       <ol id="guide-grid" class="guide-grid reveal">
+       <ol id="guide-grid" class="guide-grid reveal reveal-group">
          <li class="guide-card">
            <span class="guide-watermark" aria-hidden="true">01</span>
            <div class="guide-card__top">
@@ -547,8 +562,6 @@
    <!-- Giải đáp thắc mắc -->
    <section id="faq" class="section section-soft section-faq">
      <div class="section-ambient-glow section-ambient-glow--bl" aria-hidden="true"></div>
-     <div class="ambient-blob ambient-blob--faq" aria-hidden="true"></div>
-     <div class="ambient-blob ambient-blob--faq-2" aria-hidden="true"></div>
      <svg class="section-deco-arcs" viewBox="0 0 360 360" fill="none" aria-hidden="true">
        <circle cx="0" cy="360" r="320" stroke="currentColor" stroke-width="1" stroke-dasharray="6 8" opacity="0.16" />
        <circle cx="0" cy="360" r="240" stroke="currentColor" stroke-width="1" opacity="0.12" />
@@ -710,10 +723,8 @@
    </section>
 
    <!-- Thông tin liên hệ (2 khối độc lập tỷ lệ 2:1 trên desktop: Fanpage & Hotline hỗ trợ) -->
-   <section id="contact" class="section section-white section-contact">
+   <section id="contact" class="section section-white section-contact" tabindex="-1">
      <div class="section-ambient-glow section-ambient-glow--br" aria-hidden="true"></div>
-     <div class="ambient-blob ambient-blob--contact" aria-hidden="true"></div>
-     <div class="ambient-blob ambient-blob--contact-2" aria-hidden="true"></div>
      <svg class="section-deco-wave section-deco-wave--contact" viewBox="0 0 1440 180" fill="none" preserveAspectRatio="none" aria-hidden="true">
        <path d="M0 124C240 62 490 156 760 98C1040 38 1240 126 1440 78" stroke="currentColor" stroke-width="1.1" opacity="0.14" />
        <path d="M0 152C280 96 540 168 820 124C1080 82 1260 148 1440 112" stroke="currentColor" stroke-width="1" stroke-dasharray="6 8" opacity="0.11" />
@@ -727,7 +738,7 @@
          </p>
        </div>
 
-       <div class="contact-grid reveal">
+       <div class="contact-grid reveal reveal-group">
          <!-- Khối 1: Fanpage (2/3 chiều ngang trên desktop) -->
          <article class="contact-card contact-card--fanpage">
            <div class="contact-card__top">
@@ -908,7 +919,6 @@
    role="dialog"
    aria-modal="true"
    aria-labelledby="result-modal-title"
-   aria-describedby="result-modal-body"
    hidden
  >
    <div id="result-modal-backdrop" class="modal-backdrop"></div>
@@ -938,7 +948,7 @@
    </svg>
  </button>
 
- <script src="./config.js?v=20261216"></script>
- <script src="./app.js?v=20261220-v14"></script>
+ <script src="./config.js?v=20261216" defer></script>
+ <script src="./app.js?v=20261221-v16" defer></script>
 </body>
 </html>
