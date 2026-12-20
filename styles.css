@@ -464,7 +464,7 @@ select:focus-visible {
 }
 
 .brand-org {
-  font-size: 0.6875rem;
+  font-size: 0.625rem;
   font-weight: 700;
   letter-spacing: 0.03em;
   color: var(--color-text-muted);
@@ -536,8 +536,8 @@ select:focus-visible {
   position: relative;
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  padding: 8px 14px;
+  min-height: 36px;
+  padding: 6px 14px;
   border-radius: var(--radius-pill);
   font-size: 0.82rem;
   font-weight: 600;
@@ -1090,9 +1090,9 @@ html.is-page-hidden .status-dot--ready::after {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.07em;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.085em;
   color: var(--color-primary-dark);
   margin-bottom: 5px;
 }
@@ -2427,8 +2427,8 @@ section[id],
   background: rgba(22, 138, 155, 0.12);
   border: 1px solid rgba(22, 138, 155, 0.28);
   color: var(--color-primary-dark);
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: 0.68rem;
+  font-weight: 800;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   line-height: 1.2;
@@ -2443,7 +2443,7 @@ section[id],
   background: var(--color-surface-tint);
   border: 1px solid var(--color-border);
   color: var(--color-primary-dark);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 700;
 }
 
@@ -3910,7 +3910,7 @@ section[id],
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 600px;
+  max-width: 640px;
   max-height: calc(100vh - 40px);
   max-height: calc(100dvh - 40px);
   display: flex;
@@ -3936,7 +3936,12 @@ section[id],
   animation: modalErrorShake var(--rm-dur-error-shake, 260ms) var(--rm-ease-out) 1 both;
 }
 
-/* Đồng nhất chiều rộng hộp thoại 600px giữa mọi trạng thái để tránh giật khung khi chuyển đổi */
+.modal--warning .modal-dialog,
+.modal--error .modal-dialog,
+.modal--info .modal-dialog,
+.modal--loading .modal-dialog {
+  max-width: 520px;
+}
 
 .modal-dialog::before {
   content: '';
@@ -4794,10 +4799,10 @@ section[id],
 .toast__close {
   position: absolute;
   top: 50%;
-  right: 2px;
+  right: 4px;
   transform: translateY(-50%);
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   border: 0;
   border-radius: 50%;
   background: transparent;
@@ -5788,7 +5793,11 @@ section[id],
     transition: opacity var(--dur-sheet-out) var(--ease-exit);
   }
 
-  .modal-dialog {
+  .modal-dialog,
+  .modal--warning .modal-dialog,
+  .modal--error .modal-dialog,
+  .modal--info .modal-dialog,
+  .modal--loading .modal-dialog {
     max-width: 100%;
     max-height: 90vh;
     max-height: calc(var(--vvh, 90dvh) - 8px);
