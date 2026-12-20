@@ -510,16 +510,13 @@ select:focus-visible {
   bottom: 2px;
   left: 0;
   height: 2.5px;
-  width: 1px;
-  border-radius: 1px;
+  width: 0;
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   pointer-events: none;
   opacity: 0;
-  transform-origin: left center;
-  transform: translate3d(0, 0, 0) scaleX(0);
-  transition:
-    transform var(--dur-enter) var(--ease-out),
-    opacity var(--dur-fast) var(--ease-out);
+  transform: translate3d(0, 0, 0);
+  transition: none;
 }
 
 @media (min-width: 1201px) {
@@ -529,6 +526,14 @@ select:focus-visible {
 
   .nav-indicator.is-ready {
     opacity: 1;
+    transition:
+      transform var(--dur-modal-in) var(--ease-out),
+      width var(--dur-modal-in) var(--ease-out),
+      opacity var(--dur-fast) var(--ease-out);
+  }
+
+  .nav-indicator.is-snapping {
+    transition: none;
   }
 }
 
@@ -841,6 +846,7 @@ html.is-page-hidden .status-dot--ready::after {
   max-width: 900px;
   margin: 0 auto;
   text-align: center;
+  overflow: visible;
 }
 
 .hero-title {
@@ -851,6 +857,7 @@ html.is-page-hidden .status-dot--ready::after {
   flex-direction: column;
   align-items: center;
   gap: clamp(12px, 1.35vw, 18px);
+  overflow: visible;
 }
 
 .hero-title__prefix {
@@ -858,7 +865,10 @@ html.is-page-hidden .status-dot--ready::after {
   font-size: clamp(1.48rem, 2.75vw, 2.24rem);
   font-weight: 800;
   letter-spacing: 0.02em;
-  line-height: 1.22;
+  line-height: 1.28;
+  padding-block: 0.08em;
+  margin-block: -0.08em;
+  overflow: visible;
   color: var(--color-navy);
 }
 
@@ -866,8 +876,12 @@ html.is-page-hidden .status-dot--ready::after {
   display: block;
   font-size: clamp(2.02rem, 4.15vw, 3.35rem);
   font-weight: 800;
-  line-height: 1.16;
+  line-height: 1.32;
   letter-spacing: -0.018em;
+  padding-block: 0.16em;
+  margin-block: -0.16em;
+  padding-inline: 0.04em;
+  overflow: visible;
   text-wrap: balance;
   background: var(--gradient-heading);
   background-size: 220% auto;

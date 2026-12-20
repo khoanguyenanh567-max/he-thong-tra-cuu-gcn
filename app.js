@@ -3584,6 +3584,33 @@
     let cachedDocHeight = 0;
     let navMetrics = new Map();
     let lastIndicatorId = null;
+    let navIndicatorSnapFrame = null;
+    let navClickTargetId = null;
+    let navClickLockTimer = null;
+
+    function clearNavClickLock() {
+      navClickTargetId = null;
+      if (navClickLockTimer) {
+        window.clearTimeout(navClickLockTimer);
+        navClickLockTimer = null;
+      }
+    }
+
+    function setActiveNavLinks(targetId) {
+      let activeLinkEl = null;
+      els.navLinks.forEach(function (link) {
+        const hrefId = (link.getAttribute('href') || '').replace(/^#/, '');
+        const isActive = hrefId === targetId;
+        link.classList.toggle('is-active', isActive);
+        if (isActive) {
+          activeLinkEl = link;
+          link.setAttribute('aria-current', 'location');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
+      return activeLinkEl;
+    }
 
     function measureNavIndicatorMetrics() {
       navMetrics.clear();
@@ -3592,23 +3619,25 @@
       const navList = firstLink ? firstLink.closest('.nav-list') : null;
       if (!navList) return;
       const listRect = navList.getBoundingClientRect();
+      const borderLeft = navList.clientLeft || 0;
       els.navLinks.forEach(function (link) {
         const hrefId = (link.getAttribute('href') || '').replace(/^#/, '');
         if (!hrefId) return;
         const linkRect = link.getBoundingClientRect();
-        navMetrics.set(hrefId, {
-          left: Math.round(linkRect.left - listRect.left + 10),
-          width: Math.max(18, Math.round(linkRect.width - 20)),
-        });
+        // Rút ngắn 20% so với độ dài (linkRect.width - 20) và căn giữa dưới mục điều hướng
+        const width = Math.max(16, Math.round((linkRect.width - 20) * 0.8));
+        const left = Math.round(linkRect.left - listRect.left - borderLeft + (linkRect.width - width) / 2);
+        navMetrics.set(hrefId, { left: left, width: width });
       });
     }
 
-    function updateNavIndicator(sectionId, force) {
+    function updateNavIndicator(sectionId, force, snap) {
       if (!els.navIndicator) return;
       if (window.innerWidth < 1201) {
         if (lastIndicatorId !== null || force) {
-          els.navIndicator.classList.remove('is-ready');
+          els.navIndicator.classList.remove('is-ready', 'is-snapping');
           els.navIndicator.style.transform = '';
+          els.navIndicator.style.width = '';
           lastIndicatorId = null;
         }
         return;
@@ -3620,15 +3649,52 @@
         metric = navMetrics.get(sectionId);
       }
       if (metric) {
-        els.navIndicator.style.transform =
-          'translate3d(' + metric.left + 'px, 0, 0) scaleX(' + metric.width + ')';
-        els.navIndicator.classList.add('is-ready');
+        const isFirstPaint = !els.navIndicator.classList.contains('is-ready');
+        const shouldSnap = Boolean(snap || isFirstPaint);
+        if (shouldSnap) {
+          els.navIndicator.classList.add('is-snapping');
+        }
+        els.navIndicator.style.width = metric.width + 'px';
+        els.navIndicator.style.transform = 'translate3d(' + metric.left + 'px, 0, 0)';
         lastIndicatorId = sectionId;
+        if (shouldSnap) {
+          if (navIndicatorSnapFrame) {
+            window.cancelAnimationFrame(navIndicatorSnapFrame);
+          }
+          navIndicatorSnapFrame = window.requestAnimationFrame(function () {
+            navIndicatorSnapFrame = window.requestAnimationFrame(function () {
+              navIndicatorSnapFrame = null;
+              if (els.navIndicator && window.innerWidth >= 1201) {
+                els.navIndicator.classList.remove('is-snapping');
+                els.navIndicator.classList.add('is-ready');
+              }
+            });
+          });
+        }
       } else {
-        els.navIndicator.classList.remove('is-ready');
+        els.navIndicator.classList.remove('is-ready', 'is-snapping');
         lastIndicatorId = null;
       }
     }
+
+    state.selectNavSection = function (targetId) {
+      if (!targetId) return;
+      clearNavClickLock();
+      navClickTargetId = targetId;
+      state.lastActiveSectionId = targetId;
+      const activeLinkEl = setActiveNavLinks(targetId);
+      if (activeLinkEl) {
+        measureNavIndicatorMetrics();
+        updateNavIndicator(targetId, true, false);
+      }
+      navClickLockTimer = window.setTimeout(function () {
+        navClickTargetId = null;
+        navClickLockTimer = null;
+      }, 750);
+    };
+
+    window.addEventListener('wheel', clearNavClickLock, { passive: true });
+    window.addEventListener('touchstart', clearNavClickLock, { passive: true });
 
     function measureLayout() {
       sectionOffsets = sections.map(function (sec) {
@@ -3637,7 +3703,7 @@
       cachedDocHeight = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
       measureNavIndicatorMetrics();
       if (state.lastActiveSectionId) {
-        updateNavIndicator(state.lastActiveSectionId, true);
+        updateNavIndicator(state.lastActiveSectionId, true, true);
       }
     }
 
@@ -3645,7 +3711,7 @@
       document.fonts.ready.then(function () {
         measureNavIndicatorMetrics();
         if (state.lastActiveSectionId) {
-          updateNavIndicator(state.lastActiveSectionId, true);
+          updateNavIndicator(state.lastActiveSectionId, true, true);
         }
       });
     }
@@ -3696,20 +3762,16 @@
           }
         }
       }
-      let activeLinkEl = null;
-      els.navLinks.forEach(function (link) {
-        const hrefId = (link.getAttribute('href') || '').replace(/^#/, '');
-        const isActive = hrefId === currentId;
-        link.classList.toggle('is-active', isActive);
-        if (isActive) {
-          activeLinkEl = link;
-          link.setAttribute('aria-current', 'location');
+      if (navClickTargetId) {
+        if (currentId === navClickTargetId) {
+          clearNavClickLock();
         } else {
-          link.removeAttribute('aria-current');
+          currentId = navClickTargetId;
         }
-      });
+      }
 
-      updateNavIndicator(activeLinkEl ? currentId : '', false);
+      const activeLinkEl = setActiveNavLinks(currentId);
+      updateNavIndicator(activeLinkEl ? currentId : '', false, false);
 
       state.lastActiveSectionId = currentId || 'lookup';
     }
@@ -3744,6 +3806,16 @@
         }, 120);
       });
       state.layoutObserver.observe(document.body);
+      const navListEl = els.navLinks[0] ? els.navLinks[0].closest('.nav-list') : null;
+      if (navListEl) {
+        state.navListObserver = new window.ResizeObserver(function () {
+          measureNavIndicatorMetrics();
+          if (state.lastActiveSectionId) {
+            updateNavIndicator(state.lastActiveSectionId, true, true);
+          }
+        });
+        state.navListObserver.observe(navListEl);
+      }
     }
 
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -3771,6 +3843,10 @@
 
     els.navLinks.forEach(function (link) {
       link.addEventListener('click', function () {
+        const targetId = (link.getAttribute('href') || '').replace(/^#/, '');
+        if (targetId && typeof state.selectNavSection === 'function') {
+          state.selectNavSection(targetId);
+        }
         setMobileNav(false);
       });
     });
