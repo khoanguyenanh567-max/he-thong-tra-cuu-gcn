@@ -76,7 +76,8 @@
   --dur-enter: 240ms;
   --dur-exit: 180ms;
   --dur-backdrop: 180ms;
-  --dur-reveal: 500ms;
+  --dur-reveal: 540ms;
+  --ease-reveal: cubic-bezier(0.22, 1, 0.36, 1);
   --transition-fast: 180ms var(--ease-out);
   --transition-base: 240ms var(--ease-out);
 }
@@ -398,20 +399,6 @@ select:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  transition: min-height var(--transition-base), padding var(--transition-base);
-}
-
-.site-header.is-compact .header-inner {
-  min-height: 64px;
-}
-
-.site-header.is-compact .brand-logo {
-  transform: scale(0.95);
-}
-
-.site-header.is-compact .nav-link {
-  padding-top: 7px;
-  padding-bottom: 7px;
 }
 
 .brand {
@@ -2699,71 +2686,62 @@ section[id],
   display: flex;
   flex-direction: column;
   gap: 14px;
+  opacity: 1;
+  transition: opacity 290ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.modal-skeleton__summary {
-  padding: 14px 16px;
+/* Lớp phủ Skeleton mờ dần khi crossfade sang kết quả thực tế (không chiếm thêm không gian layout) */
+.modal-skeleton--exiting {
+  position: absolute;
+  inset: 18px 24px 20px;
+  z-index: 3;
+  background: var(--color-white);
+  pointer-events: none;
+  margin: 0;
+}
+
+.modal-skeleton--exiting.is-fading-out {
+  opacity: 0;
+}
+
+.modal-skeleton__message {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 3px 0;
+}
+
+.modal-skeleton__hint {
+  margin: 0;
+  padding: 13px 16px;
   border-radius: var(--radius-sm);
   background: var(--color-surface-tint);
   border: 1px solid var(--color-border);
+  border-left: 3.5px solid var(--color-primary-soft);
   display: flex;
   flex-direction: column;
-  gap: 12px;
-}
-
-.modal-skeleton__row {
-  display: grid;
-  grid-template-columns: 160px minmax(0, 1fr);
-  gap: 14px;
-  align-items: center;
-}
-
-.modal-skeleton__card {
-  padding: 18px 18px 18px 20px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-border);
-  background: var(--color-white);
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.modal-skeleton__head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.modal-skeleton__file-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  flex-shrink: 0;
-}
-
-.modal-skeleton__file-lines {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.modal-skeleton__actions {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
-  padding-top: 14px;
-  border-top: 1px solid var(--color-surface-soft);
 }
 
-.modal-skeleton__btn {
-  height: 44px;
-  border-radius: var(--radius-sm);
+.modal-skeleton__checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 2px 0 4px 4px;
 }
 
-.modal-skeleton__note {
-  height: 54px;
-  border-radius: var(--radius-sm);
+.modal-skeleton__check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.modal-skeleton__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(22, 138, 155, 0.24);
+  flex-shrink: 0;
 }
 
 .directory-state-box {
@@ -3914,38 +3892,42 @@ section[id],
 }
 
 #result-modal {
-  /* Hệ thống biến thời gian & độ trễ tuần tự (Slower, Softer & Sequential Animations) */
+  /* Hệ thống biến thời gian & nhịp độ tuần tự rõ ràng theo nhóm nội dung (v11) */
   --rm-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --rm-ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
   --rm-ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);
 
-  --rm-dur-popup: 480ms;
-  --rm-dur-backdrop: 420ms;
-  --rm-dur-icon: 480ms;
+  --rm-dur-popup: 420ms;
+  --rm-dur-backdrop: 380ms;
+  --rm-dur-icon: 460ms;
   --rm-dur-check-circle: 340ms;
   --rm-dur-check-stroke: 450ms;
-  --rm-dur-pulse-ring: 880ms;
+  --rm-dur-pulse-ring: 860ms;
   --rm-dur-loupe-tilt: 640ms;
   --rm-dur-error-shake: 300ms;
+  --rm-dur-badge: 380ms;
   --rm-dur-title: 440ms;
-  --rm-dur-desc: 400ms;
-  --rm-dur-meta: 400ms;
+  --rm-dur-desc: 420ms;
+  --rm-dur-meta: 420ms;
   --rm-dur-item: 420ms;
   --rm-dur-footer: 440ms;
 
-  --rm-delay-icon: 90ms;
-  --rm-delay-check-circle: 120ms;
-  --rm-delay-check-stroke: 240ms;
-  --rm-delay-pulse-ring: 540ms;
-  --rm-delay-loupe-tilt: 300ms;
-  --rm-delay-badge: 150ms;
-  --rm-delay-title: 200ms;
-  --rm-delay-desc: 270ms;
-  --rm-delay-meta: 320ms;
-  --rm-delay-list-base: 380ms;
-  --rm-stagger-step: 80ms;
-  --rm-delay-note: 490ms;
-  --rm-delay-footer: 540ms;
+  /* Khoảng cách giữa thành phần: 120-160ms | Khoảng nghỉ giữa nhóm: 180-240ms | Mỗi mục danh sách: 125ms */
+  --rm-delay-icon: 220ms;
+  --rm-delay-check-circle: 260ms;
+  --rm-delay-check-stroke: 420ms;
+  --rm-delay-pulse-ring: 820ms;
+  --rm-delay-loupe-tilt: 440ms;
+  --rm-delay-badge: 440ms;
+  --rm-delay-title: 580ms;
+  --rm-delay-desc: 780ms;
+  --rm-delay-meta: 780ms;
+  --rm-delay-notice: 940ms;
+  --rm-delay-list-base: 1020ms;
+  --rm-stagger-step: 125ms;
+  --rm-checklist-step: 115ms;
+  --rm-delay-note: 1220ms;
+  --rm-delay-footer: 1340ms;
 }
 
 .modal-backdrop {
@@ -3994,8 +3976,9 @@ section[id],
   opacity: 0;
   transform: translate3d(0, 14px, 0) scale(0.965);
   transition:
-    opacity var(--rm-dur-popup, 480ms) var(--rm-ease-soft, cubic-bezier(0.16, 1, 0.3, 1)),
-    transform var(--rm-dur-popup, 480ms) var(--rm-ease-soft, cubic-bezier(0.16, 1, 0.3, 1));
+    opacity var(--rm-dur-popup, 420ms) var(--rm-ease-soft, cubic-bezier(0.16, 1, 0.3, 1)),
+    transform var(--rm-dur-popup, 420ms) var(--rm-ease-soft, cubic-bezier(0.16, 1, 0.3, 1)),
+    max-width 320ms var(--rm-ease-soft, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .modal.is-open .modal-dialog,
@@ -4014,7 +3997,7 @@ section[id],
 }
 
 .modal--loading .modal-dialog {
-  max-width: 640px;
+  max-width: 520px;
 }
 
 .modal-dialog::before {
@@ -4252,13 +4235,14 @@ section[id],
 }
 
 .modal-body {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 14px;
   padding: 18px 24px 20px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  transition: opacity 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .modal-body.is-retrying {
@@ -4651,55 +4635,85 @@ section[id],
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-/* Trình tự xuất hiện 7 bước mềm mại bên trong #result-modal (Sequential Animation) */
+/* Nhịp chuyển tiếp mượt (600-850ms) khi hòa tan trực tiếp từ Skeleton Loading sang kết quả */
+#result-modal.modal--from-skeleton {
+  --rm-dur-icon: 380ms;
+  --rm-dur-badge: 340ms;
+  --rm-dur-title: 380ms;
+  --rm-dur-desc: 400ms;
+  --rm-dur-meta: 400ms;
+  --rm-dur-item: 400ms;
+  --rm-dur-footer: 380ms;
+
+  --rm-delay-icon: 100ms;
+  --rm-delay-check-circle: 140ms;
+  --rm-delay-check-stroke: 280ms;
+  --rm-delay-pulse-ring: 680ms;
+  --rm-delay-loupe-tilt: 280ms;
+  --rm-delay-badge: 180ms;
+  --rm-delay-title: 280ms;
+  --rm-delay-desc: 380ms;
+  --rm-delay-meta: 380ms;
+  --rm-delay-notice: 480ms;
+  --rm-delay-list-base: 500ms;
+  --rm-stagger-step: 110ms;
+  --rm-checklist-step: 100ms;
+  --rm-delay-note: 620ms;
+  --rm-delay-footer: 680ms;
+}
+
+/* Trình tự xuất hiện 7 bước có khoảng nghỉ giữa các nhóm nội dung trong #result-modal (v11) */
 .modal.is-open.is-seq-animating .modal-status-icon {
-  animation: modalIconPop var(--rm-dur-icon, 480ms) var(--rm-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) var(--rm-delay-icon, 90ms) 1 both;
+  animation: modalIconPop var(--rm-dur-icon, 460ms) var(--rm-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) var(--rm-delay-icon, 220ms) 1 both;
 }
 
 .modal.is-open.is-seq-animating .modal-badge {
-  animation: modalSeqFadeUp var(--rm-dur-title, 440ms) var(--rm-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) var(--rm-delay-badge, 150ms) 1 both;
+  animation: modalSeqFadeUp var(--rm-dur-badge, 380ms) var(--rm-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) var(--rm-delay-badge, 440ms) 1 both;
 }
 
 .modal.is-open.is-seq-animating .modal-title {
-  animation: modalSeqFadeUp var(--rm-dur-title, 440ms) var(--rm-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) var(--rm-delay-title, 200ms) 1 both;
+  animation: modalSeqFadeUp var(--rm-dur-title, 440ms) var(--rm-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) var(--rm-delay-title, 580ms) 1 both;
 }
 
-.modal.is-open.is-seq-animating .modal-message,
+.modal.is-open.is-seq-animating .modal-message {
+  animation: modalSeqFadeSoft var(--rm-dur-desc, 420ms) var(--rm-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) var(--rm-delay-desc, 780ms) 1 both;
+}
+
 .modal.is-open.is-seq-animating .result-truncation-notice {
-  animation: modalSeqFadeSoft var(--rm-dur-desc, 400ms) var(--rm-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) var(--rm-delay-desc, 270ms) 1 both;
+  animation: modalSeqFadeSoft var(--rm-dur-desc, 420ms) var(--rm-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) var(--rm-delay-notice, 940ms) 1 both;
 }
 
 .modal.is-open.is-seq-animating .result-summary {
-  animation: modalSeqFadeUp var(--rm-dur-meta, 400ms) var(--rm-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) var(--rm-delay-meta, 320ms) 1 both;
+  animation: modalSeqFadeUp var(--rm-dur-meta, 420ms) var(--rm-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) var(--rm-delay-meta, 780ms) 1 both;
 }
 
 .modal.is-open.is-seq-animating .result-summary__row {
-  animation: modalSeqFadeSoft var(--rm-dur-meta, 400ms) var(--rm-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) 1 both;
-  animation-delay: calc(var(--rm-delay-meta, 320ms) + var(--row-index, 0) * 60ms);
+  animation: modalSeqFadeSoft var(--rm-dur-meta, 420ms) var(--rm-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) 1 both;
+  animation-delay: calc(var(--rm-delay-meta, 780ms) + var(--row-index, 0) * 120ms);
 }
 
 .modal.is-open.is-seq-animating .result-item {
   animation: resultItemIn var(--rm-dur-item, 420ms) var(--rm-ease-soft, cubic-bezier(0.16, 1, 0.3, 1)) 1 both;
-  animation-delay: calc(var(--rm-delay-list-base, 380ms) + var(--item-index, 0) * var(--rm-stagger-step, 80ms));
+  animation-delay: calc(var(--rm-delay-list-base, 1020ms) + var(--item-index, 0) * var(--rm-stagger-step, 125ms));
 }
 
 .modal.is-open.is-seq-animating .modal-hint {
-  animation: modalSeqFadeUp var(--rm-dur-item, 420ms) var(--rm-ease-soft, cubic-bezier(0.16, 1, 0.3, 1)) var(--rm-delay-list-base, 380ms) 1 both;
+  animation: modalSeqFadeUp var(--rm-dur-item, 420ms) var(--rm-ease-soft, cubic-bezier(0.16, 1, 0.3, 1)) var(--rm-delay-list-base, 1000ms) 1 both;
 }
 
 .modal.is-open.is-seq-animating .modal-checklist li {
-  animation: modalSeqFadeSoft var(--rm-dur-desc, 400ms) var(--rm-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) 1 both;
-  animation-delay: calc(var(--rm-delay-list-base, 380ms) + 60ms + var(--item-index, 0) * 75ms);
+  animation: modalSeqFadeSoft var(--rm-dur-desc, 420ms) var(--rm-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) 1 both;
+  animation-delay: calc(var(--rm-delay-list-base, 1000ms) + 110ms + var(--item-index, 0) * var(--rm-checklist-step, 115ms));
 }
 
 .modal.is-open.is-seq-animating .result-note-box,
 .modal.is-open.is-seq-animating .result-inapp-tip,
 .modal.is-open.is-seq-animating .error-correlation-id {
-  animation: modalSeqFadeSoft var(--rm-dur-desc, 400ms) var(--rm-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) var(--rm-delay-note, 490ms) 1 both;
+  animation: modalSeqFadeSoft var(--rm-dur-desc, 420ms) var(--rm-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) var(--rm-delay-note, 1220ms) 1 both;
 }
 
 .modal.is-open.is-seq-animating .modal-footer > button {
-  animation: modalSeqFadeUp var(--rm-dur-footer, 440ms) var(--rm-ease-soft, cubic-bezier(0.16, 1, 0.3, 1)) var(--rm-delay-footer, 540ms) 1 both;
+  animation: modalSeqFadeUp var(--rm-dur-footer, 440ms) var(--rm-ease-soft, cubic-bezier(0.16, 1, 0.3, 1)) var(--rm-delay-footer, 1340ms) 1 both;
 }
 
 /* Khối Lưu ý duy nhất bên dưới khu vực kết quả */
@@ -4902,43 +4916,18 @@ section[id],
   height: 20px;
 }
 
-.back-to-top__ring {
-  position: absolute;
-  inset: -2px;
-  width: calc(100% + 4px);
-  height: calc(100% + 4px);
-  transform: rotate(-90deg);
-  pointer-events: none;
-}
-
-.back-to-top__ring-track {
-  stroke: rgba(22, 138, 155, 0.16);
-}
-
-.back-to-top__ring-fill {
-  stroke: var(--color-primary);
-  stroke-linecap: round;
-  stroke-dasharray: 131.95;
-  stroke-dashoffset: 131.95;
-  transition: stroke-dashoffset 120ms linear, stroke 240ms ease-out;
-}
-
-.back-to-top.is-at-bottom .back-to-top__ring-fill {
-  stroke: var(--color-primary-dark);
-}
-
 .back-to-top__arrow {
   position: relative;
   z-index: 1;
 }
 
-/* Reveal Animation có hỗ trợ stagger delay */
+/* Scroll Reveal mượt mà trên GPU: dịch chuyển Y nhẹ 12px, giảm tốc tự nhiên, không nhấp nháy */
 .reveal {
   opacity: 0;
-  transform: translateY(16px);
+  transform: translate3d(0, 12px, 0);
   transition:
-    opacity var(--dur-reveal) var(--ease-enter) var(--reveal-delay, 0ms),
-    transform var(--dur-reveal) var(--ease-enter) var(--reveal-delay, 0ms);
+    opacity var(--dur-reveal, 540ms) var(--ease-reveal, cubic-bezier(0.22, 1, 0.36, 1)) var(--reveal-delay, 0ms),
+    transform var(--dur-reveal, 540ms) var(--ease-reveal, cubic-bezier(0.22, 1, 0.36, 1)) var(--reveal-delay, 0ms);
 }
 
 .reveal.is-revealed,
@@ -5894,13 +5883,8 @@ section[id],
     padding-bottom: max(16px, env(safe-area-inset-bottom));
   }
 
-  .modal-skeleton__row {
-    grid-template-columns: 1fr;
-    gap: 6px;
-  }
-
-  .modal-skeleton__actions {
-    grid-template-columns: 1fr;
+  .modal-skeleton--exiting {
+    inset: 16px 18px 18px;
   }
 }
 

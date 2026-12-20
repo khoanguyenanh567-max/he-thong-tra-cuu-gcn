@@ -139,7 +139,6 @@
     faqSearchInput: document.getElementById('faq-search-input'),
     faqSearchClear: document.getElementById('faq-search-clear'),
     faqEmptyState: document.getElementById('faq-empty-state'),
-    backToTopRingFill: document.getElementById('back-to-top-ring-fill'),
 
     toastContainer: document.getElementById('toast-container'),
     backToTop: document.getElementById('back-to-top'),
@@ -1496,6 +1495,7 @@
     if (modalEl === els.resultModal) {
       clearModalErrorShake();
       clearModalSequentialFrame();
+      clearModalSkeletonExit();
     }
     clearModalTimer(modalEl);
     modalEl.classList.remove('is-open', 'is-closing');
@@ -1582,6 +1582,7 @@
         'is-open',
         'is-closing',
         'is-seq-animating',
+        'modal--from-skeleton',
         'modal--state-loading',
         'modal--state-success',
         'modal--state-not-found',
@@ -1673,7 +1674,59 @@
     }
   }
 
-  function restartModalSequentialAnimations(resultStateKey) {
+  function applyModalSequentialTiming(resultStateKey, itemCount, hasNotice) {
+    if (!els.resultModal) return;
+    const count = Math.max(0, Math.min(Number(itemCount) || 0, 4));
+    const fromSkeleton = state.previousModalResultState === 'loading';
+    els.resultModal.classList.toggle('modal--from-skeleton', fromSkeleton);
+
+    if (fromSkeleton) {
+      if (resultStateKey === 'success') {
+        const listBase = hasNotice ? 560 : 500;
+        const lastItemStart = listBase + Math.max(0, count - 1) * 110;
+        const noteDelay = Math.min(lastItemStart + 130, 920);
+        const footerDelay = Math.min(noteDelay + 120, 1060);
+        els.resultModal.style.setProperty('--rm-delay-list-base', listBase + 'ms');
+        els.resultModal.style.setProperty('--rm-delay-note', noteDelay + 'ms');
+        els.resultModal.style.setProperty('--rm-delay-footer', footerDelay + 'ms');
+      } else if (resultStateKey === 'not_found') {
+        const checklistCount = Math.max(1, Math.min(count || 3, 4));
+        const footerDelay = 490 + 95 + (checklistCount - 1) * 95 + 130;
+        els.resultModal.style.setProperty('--rm-delay-list-base', '490ms');
+        els.resultModal.style.setProperty('--rm-delay-note', '660ms');
+        els.resultModal.style.setProperty('--rm-delay-footer', Math.min(footerDelay, 920) + 'ms');
+      } else if (resultStateKey === 'error') {
+        const footerDelay = hasNotice ? 680 : 560;
+        els.resultModal.style.setProperty('--rm-delay-list-base', '490ms');
+        els.resultModal.style.setProperty('--rm-delay-note', '600ms');
+        els.resultModal.style.setProperty('--rm-delay-footer', footerDelay + 'ms');
+      }
+      return;
+    }
+
+    if (resultStateKey === 'success') {
+      const listBase = hasNotice ? 1080 : 1020;
+      const lastItemStart = listBase + Math.max(0, count - 1) * 125;
+      const noteDelay = Math.min(lastItemStart + 180, 1620);
+      const footerDelay = Math.min(noteDelay + 160, 1780);
+      els.resultModal.style.setProperty('--rm-delay-list-base', listBase + 'ms');
+      els.resultModal.style.setProperty('--rm-delay-note', noteDelay + 'ms');
+      els.resultModal.style.setProperty('--rm-delay-footer', footerDelay + 'ms');
+    } else if (resultStateKey === 'not_found') {
+      const checklistCount = Math.max(1, Math.min(count || 3, 4));
+      const footerDelay = 1000 + 110 + (checklistCount - 1) * 115 + 180;
+      els.resultModal.style.setProperty('--rm-delay-list-base', '1000ms');
+      els.resultModal.style.setProperty('--rm-delay-note', '1260ms');
+      els.resultModal.style.setProperty('--rm-delay-footer', Math.min(footerDelay, 1680) + 'ms');
+    } else if (resultStateKey === 'error') {
+      const footerDelay = hasNotice ? 1200 : 1020;
+      els.resultModal.style.setProperty('--rm-delay-list-base', '1000ms');
+      els.resultModal.style.setProperty('--rm-delay-note', '1140ms');
+      els.resultModal.style.setProperty('--rm-delay-footer', footerDelay + 'ms');
+    }
+  }
+
+  function restartModalSequentialAnimations(resultStateKey, itemCount, hasNotice) {
     clearModalSequentialFrame();
     if (!els.resultModal) return;
 
@@ -1682,6 +1735,8 @@
     if (resultStateKey === 'loading' || isReducedMotionPreferred()) {
       return;
     }
+
+    applyModalSequentialTiming(resultStateKey, itemCount, hasNotice);
 
     // Ép reflow 1 lần duy nhất để đảm bảo chuỗi animation chạy lại chuẩn xác mỗi lần mở/chuyển trạng thái
     void els.resultModal.offsetWidth;
@@ -1734,11 +1789,28 @@
     }, waitMs);
   }
 
+  function clearModalSkeletonExit() {
+    if (state.modalSkeletonExitTimer) {
+      window.clearTimeout(state.modalSkeletonExitTimer);
+      state.modalSkeletonExitTimer = null;
+    }
+    if (state.modalHeightAnimTimer) {
+      window.clearTimeout(state.modalHeightAnimTimer);
+      state.modalHeightAnimTimer = null;
+    }
+    if (!els.resultModalBody) return;
+    els.resultModalBody.querySelectorAll('.modal-skeleton--exiting').forEach(function (node) {
+      if (node.parentNode) node.parentNode.removeChild(node);
+    });
+  }
+
   function swapModalBodySmoothly(renderFn) {
     if (!els.resultModalBody) {
       renderFn();
       return;
     }
+    clearModalSkeletonExit();
+
     const isAlreadyOpen =
       els.resultModal && !els.resultModal.hidden && els.resultModal.classList.contains('is-open');
     if (!isAlreadyOpen || isReducedMotionPreferred()) {
@@ -1748,11 +1820,34 @@
       return;
     }
 
+    const prevSkeleton = els.resultModalBody.querySelector('.modal-skeleton');
+    const exitingSkeleton = prevSkeleton ? prevSkeleton.cloneNode(true) : null;
     const startHeight = els.resultModalBody.offsetHeight;
+
     renderFn();
     els.resultModalBody.classList.remove('is-retrying');
     els.resultModalBody.style.height = 'auto';
     const targetHeight = els.resultModalBody.offsetHeight;
+
+    // Crossfade mượt: giữ lớp Skeleton ở dạng overlay tuyệt đối (không chiếm thêm layout) và mờ dần 290ms
+    if (exitingSkeleton) {
+      exitingSkeleton.classList.add('modal-skeleton--exiting');
+      exitingSkeleton.setAttribute('aria-hidden', 'true');
+      exitingSkeleton.removeAttribute('aria-busy');
+      els.resultModalBody.appendChild(exitingSkeleton);
+      void exitingSkeleton.offsetWidth;
+      window.requestAnimationFrame(function () {
+        if (exitingSkeleton.parentNode) {
+          exitingSkeleton.classList.add('is-fading-out');
+        }
+      });
+      state.modalSkeletonExitTimer = window.setTimeout(function () {
+        state.modalSkeletonExitTimer = null;
+        if (exitingSkeleton.parentNode) {
+          exitingSkeleton.parentNode.removeChild(exitingSkeleton);
+        }
+      }, 320);
+    }
 
     if (Math.abs(targetHeight - startHeight) < 4) {
       els.resultModalBody.style.height = '';
@@ -1768,11 +1863,12 @@
       els.resultModalBody.style.height = targetHeight + 'px';
     });
 
-    window.setTimeout(function () {
+    state.modalHeightAnimTimer = window.setTimeout(function () {
+      state.modalHeightAnimTimer = null;
       if (!els.resultModalBody) return;
       els.resultModalBody.classList.remove('is-height-animating');
       els.resultModalBody.style.height = '';
-    }, 280);
+    }, 300);
   }
 
   function resolveModalResultState(variant, iconType) {
@@ -1829,31 +1925,28 @@
       wrap.setAttribute('aria-label', 'Đang tải kết quả tra cứu cho ' + queriedName);
 
       wrap.innerHTML =
-        '<div class="modal-skeleton__summary">' +
-        '  <div class="modal-skeleton__row">' +
-        '    <div class="skeleton-line skeleton-line--sm" style="width: 78%;"></div>' +
-        '    <div class="skeleton-line skeleton-line--md" style="width: 86%;"></div>' +
-        '  </div>' +
-        '  <div class="modal-skeleton__row">' +
-        '    <div class="skeleton-line skeleton-line--sm" style="width: 70%;"></div>' +
-        '    <div class="skeleton-line skeleton-line--md" style="width: 62%;"></div>' +
-        '  </div>' +
+        '<div class="modal-skeleton__message">' +
+        '  <div class="skeleton-line skeleton-line--md" style="width: 96%;"></div>' +
+        '  <div class="skeleton-line skeleton-line--md" style="width: 72%;"></div>' +
         '</div>' +
-        '<div class="modal-skeleton__card">' +
-        '  <div class="modal-skeleton__head">' +
-        '    <div class="skeleton-block modal-skeleton__file-icon"></div>' +
-        '    <div class="modal-skeleton__file-lines">' +
-        '      <div class="skeleton-line skeleton-line--lg" style="width: 78%;"></div>' +
-        '      <div class="skeleton-line skeleton-line--sm" style="width: 48%;"></div>' +
+        '<div class="modal-skeleton__hint">' +
+        '  <div class="skeleton-line skeleton-line--md" style="width: 46%;"></div>' +
+        '  <div class="modal-skeleton__checklist">' +
+        '    <div class="modal-skeleton__check-row">' +
+        '      <span class="modal-skeleton__dot" aria-hidden="true"></span>' +
+        '      <div class="skeleton-line skeleton-line--sm" style="width: 84%;"></div>' +
+        '    </div>' +
+        '    <div class="modal-skeleton__check-row">' +
+        '      <span class="modal-skeleton__dot" aria-hidden="true"></span>' +
+        '      <div class="skeleton-line skeleton-line--sm" style="width: 76%;"></div>' +
+        '    </div>' +
+        '    <div class="modal-skeleton__check-row">' +
+        '      <span class="modal-skeleton__dot" aria-hidden="true"></span>' +
+        '      <div class="skeleton-line skeleton-line--sm" style="width: 88%;"></div>' +
         '    </div>' +
         '  </div>' +
-        '  <div class="modal-skeleton__actions">' +
-        '    <div class="skeleton-block modal-skeleton__btn"></div>' +
-        '    <div class="skeleton-block modal-skeleton__btn"></div>' +
-        '    <div class="skeleton-block modal-skeleton__btn"></div>' +
-        '  </div>' +
-        '</div>' +
-        '<div class="skeleton-block modal-skeleton__note"></div>';
+        '  <div class="skeleton-line skeleton-line--sm" style="width: 90%;"></div>' +
+        '</div>';
 
       els.resultModalBody.appendChild(wrap);
     });
@@ -2209,7 +2302,7 @@
     syncStepCompletionUI();
     announceLiveStatus(titleText);
     openModal(els.resultModal);
-    restartModalSequentialAnimations('success');
+    restartModalSequentialAnimations('success', 1, data.matchedBy === 'accentless_query');
   }
 
   function renderMulti(data, programName, queriedName) {
@@ -2281,7 +2374,11 @@
     syncStepCompletionUI();
     announceLiveStatus(titleText);
     openModal(els.resultModal);
-    restartModalSequentialAnimations('success');
+    restartModalSequentialAnimations(
+      'success',
+      matches.length,
+      hasMore || data.matchedBy === 'accentless_query'
+    );
   }
 
   function renderNotFound(data, programName, queriedName) {
@@ -2358,7 +2455,7 @@
     );
     announceLiveStatus('Không tìm thấy giấy chứng nhận phù hợp.');
     openModal(els.resultModal);
-    restartModalSequentialAnimations('not_found');
+    restartModalSequentialAnimations('not_found', hasVietnameseDiacritics(queriedName) ? 3 : 4, false);
   }
 
   function renderErrorModal(errObj) {
@@ -2448,14 +2545,14 @@
     renderModalFooter(primaryAction);
     announceLiveStatus(title);
     openModal(els.resultModal);
-    restartModalSequentialAnimations('error');
+    restartModalSequentialAnimations('error', 0, Boolean(actionHint));
 
     // Rung nhẹ hộp thoại 1 lần duy nhất (±5px, 300ms) khi chuyển sang trạng thái lỗi / quá tải
     if (
       enteredErrorState &&
       (badgeVariant === 'error' || code === 'E_RATE_LIMIT' || code === 'E_BUSY')
     ) {
-      triggerModalErrorShake(wasAlreadyOpen ? 140 : 320);
+      triggerModalErrorShake(wasAlreadyOpen ? 160 : 340);
     }
   }
 
@@ -2782,40 +2879,53 @@
   }
 
   function initScrollAndReveal() {
-    const staggerGroups = [
-      '.stats-grid .stat-card',
-      '.guide-grid .guide-card',
-      '.contact-grid .contact-card',
-      '.faq-list .faq-item',
-    ];
-    staggerGroups.forEach(function (selector) {
-      document.querySelectorAll(selector).forEach(function (el, idx) {
-        if (!el.style.getPropertyValue('--reveal-delay')) {
-          el.style.setProperty('--reveal-delay', Math.min(idx * 55, 220) + 'ms');
-        }
-      });
-    });
-
     const revealEls = Array.from(document.querySelectorAll('.reveal'));
-    if ('IntersectionObserver' in window) {
-      const revealObserver = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('is-visible', 'is-revealed');
-              revealObserver.unobserve(entry.target);
-            }
-          });
-        },
-        { threshold: 0.15, rootMargin: '0px 0px -10% 0px' }
-      );
+    const reducedMotion = isReducedMotionPreferred();
+
+    if (reducedMotion || !('IntersectionObserver' in window)) {
       revealEls.forEach(function (el) {
-        revealObserver.observe(el);
+        el.style.setProperty('--reveal-delay', '0ms');
+        el.classList.add('is-visible', 'is-revealed');
       });
     } else {
+      const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+      const pendingReveal = [];
+
+      // Hiển thị ngay các phần tử đã nằm trong hoặc phía trên khung nhìn ban đầu (0ms delay)
       revealEls.forEach(function (el) {
-        el.classList.add('is-visible');
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= vh * 0.96) {
+          el.style.setProperty('--reveal-delay', '0ms');
+          el.classList.add('is-visible', 'is-revealed');
+        } else {
+          pendingReveal.push(el);
+        }
       });
+
+      if (pendingReveal.length) {
+        const revealObserver = new IntersectionObserver(
+          function (entries) {
+            let batchIndex = 0;
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting && entry.boundingClientRect.top > 0) {
+                return;
+              }
+              const target = entry.target;
+              // Chỉ giữ độ trễ rất nhẹ 0-45ms khi nhiều khối cùng đi vào khung nhìn 1 lúc
+              const delayMs = entry.boundingClientRect.top < 0 ? 0 : Math.min(batchIndex * 35, 45);
+              target.style.setProperty('--reveal-delay', delayMs + 'ms');
+              target.classList.add('is-visible', 'is-revealed');
+              revealObserver.unobserve(target);
+              batchIndex += 1;
+            });
+          },
+          { threshold: 0.04, rootMargin: '0px 0px 40px 0px' }
+        );
+
+        pendingReveal.forEach(function (el) {
+          revealObserver.observe(el);
+        });
+      }
     }
 
     const sections = ['lookup', 'programs', 'guide', 'faq', 'contact']
@@ -2861,7 +2971,6 @@
 
       if (els.header) {
         els.header.classList.toggle('is-scrolled', scrollY > 12);
-        els.header.classList.toggle('is-compact', scrollY > 80);
 
         const isMobileViewport = window.innerWidth < 767;
         const navOpen = Boolean(els.navMenu && els.navMenu.classList.contains('is-open'));
@@ -2888,16 +2997,8 @@
       if (els.backToTop) {
         const shouldShow = scrollY >= 420;
         els.backToTop.classList.toggle('is-visible', shouldShow);
-        els.backToTop.classList.toggle('is-at-bottom', atBottom);
         els.backToTop.setAttribute('aria-hidden', shouldShow ? 'false' : 'true');
         els.backToTop.tabIndex = shouldShow ? 0 : -1;
-        if (els.backToTopRingFill) {
-          const circumference = 131.95;
-          els.backToTopRingFill.style.strokeDashoffset = (
-            circumference *
-            (1 - ratio)
-          ).toFixed(2);
-        }
       }
 
       if (!isReducedMotionPreferred() && parallaxEls.length && window.innerWidth > 1024) {
