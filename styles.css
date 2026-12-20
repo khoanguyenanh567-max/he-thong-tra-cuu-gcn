@@ -3969,7 +3969,7 @@ section[id],
 }
 
 .modal-dialog.is-error-shaking {
-  animation: modalErrorShake 300ms cubic-bezier(0.36, 0.07, 0.19, 0.97) 1 both;
+  animation: modalErrorShake 580ms cubic-bezier(0.25, 0.46, 0.45, 0.94) 1 both;
 }
 
 .modal--warning .modal-dialog,
@@ -4083,7 +4083,7 @@ section[id],
   color: var(--color-success);
 }
 
-/* Vòng sáng xanh ngọc lan tỏa nhẹ 1 nhịp duy nhất quanh biểu tượng thành công */
+/* Vòng sáng xanh ngọc (#168A9B) lan tỏa nhẹ 1 nhịp duy nhất sau khi dấu tích hoàn tất */
 .modal-status-icon--success::after {
   content: '';
   position: absolute;
@@ -4091,40 +4091,42 @@ section[id],
   border-radius: 20px;
   border: 2px solid var(--color-primary);
   opacity: 0;
-  transform: scale(0.92);
+  transform: scale(0.96);
   pointer-events: none;
 }
 
 .modal.is-open .modal-status-icon--success::after {
-  animation: successSoftPulseRing 720ms cubic-bezier(0.16, 1, 0.3, 1) 140ms 1 forwards;
+  animation: successSoftPulseRing 1200ms cubic-bezier(0.16, 1, 0.3, 1) 1350ms 1 both;
 }
 
-/* Hiệu ứng vẽ vòng tròn & dấu tích xanh bằng stroke-dashoffset (~450ms) */
+/* Hiệu ứng vẽ vòng tròn (600ms) -> dấu tích xanh (750ms) tuần tự bằng stroke-dashoffset */
 .svg-check-circle {
   stroke-dasharray: 62;
   stroke-dashoffset: 62;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
 }
 
 .svg-check-mark {
-  stroke-dasharray: 20;
-  stroke-dashoffset: 20;
+  stroke-dasharray: 14;
+  stroke-dashoffset: 14;
 }
 
 .modal.is-open .svg-check-circle {
-  animation: svgStrokeDraw 240ms cubic-bezier(0.22, 1, 0.36, 1) 80ms forwards;
+  animation: svgStrokeDraw 600ms cubic-bezier(0.22, 1, 0.36, 1) 120ms 1 both;
 }
 
 .modal.is-open .svg-check-mark {
-  animation: svgStrokeDraw 260ms cubic-bezier(0.22, 1, 0.36, 1) 210ms forwards;
+  animation: svgStrokeDraw 750ms cubic-bezier(0.22, 1, 0.36, 1) 660ms 1 both;
 }
 
-/* Hiệu ứng kính lúp nghiêng nhẹ 1 nhịp khi không tìm thấy */
+/* Hiệu ứng kính lúp nghiêng chậm rãi (-8deg -> 6deg -> 0deg, 900ms) khi không tìm thấy */
 .svg-notfound-loupe {
   transform-origin: 50% 50%;
 }
 
 .modal.is-open .svg-notfound-loupe {
-  animation: loupeTiltCheck 620ms cubic-bezier(0.22, 1, 0.36, 1) 140ms 1 both;
+  animation: loupeTiltCheck 900ms cubic-bezier(0.45, 0, 0.55, 1) 200ms 1 both;
 }
 
 .modal-status-icon--warning {
@@ -5230,12 +5232,16 @@ section[id],
 
 @keyframes successSoftPulseRing {
   0% {
-    opacity: 0.45;
-    transform: scale(0.94);
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  18% {
+    opacity: 0.42;
+    transform: scale(1.02);
   }
   100% {
     opacity: 0;
-    transform: scale(1.36);
+    transform: scale(1.42);
   }
 }
 
@@ -5243,10 +5249,16 @@ section[id],
   0% {
     transform: rotate(0deg);
   }
-  32% {
+  26% {
+    transform: rotate(-8deg);
+  }
+  38% {
     transform: rotate(-8deg);
   }
   68% {
+    transform: rotate(6deg);
+  }
+  78% {
     transform: rotate(6deg);
   }
   100% {
@@ -5255,20 +5267,26 @@ section[id],
 }
 
 @keyframes modalErrorShake {
-  0%, 100% {
+  0% {
     transform: translate3d(0, 0, 0);
   }
-  20% {
+  16% {
     transform: translate3d(-5px, 0, 0);
   }
-  42% {
-    transform: translate3d(5px, 0, 0);
+  34% {
+    transform: translate3d(4.5px, 0, 0);
   }
-  65% {
-    transform: translate3d(-4px, 0, 0);
+  52% {
+    transform: translate3d(-3px, 0, 0);
   }
-  85% {
-    transform: translate3d(3px, 0, 0);
+  70% {
+    transform: translate3d(1.8px, 0, 0);
+  }
+  86% {
+    transform: translate3d(-0.7px, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
   }
 }
 

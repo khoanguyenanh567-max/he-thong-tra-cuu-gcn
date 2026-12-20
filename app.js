@@ -1493,6 +1493,9 @@
   function forceHideModalImmediate(modalEl) {
     if (!modalEl) return;
     clearModalOpenFrame(modalEl);
+    if (modalEl === els.resultModal) {
+      clearModalErrorShake();
+    }
     clearModalTimer(modalEl);
     modalEl.classList.remove('is-open', 'is-closing');
     modalEl.hidden = true;
@@ -1651,16 +1654,41 @@
     );
   }
 
-  function triggerModalErrorShake() {
-    if (!els.resultModal || isReducedMotionPreferred()) return;
+  function clearModalErrorShake() {
+    if (state.modalErrorShakeDelayTimer) {
+      window.clearTimeout(state.modalErrorShakeDelayTimer);
+      state.modalErrorShakeDelayTimer = null;
+    }
+    if (state.modalErrorShakeCleanupTimer) {
+      window.clearTimeout(state.modalErrorShakeCleanupTimer);
+      state.modalErrorShakeCleanupTimer = null;
+    }
+    if (!els.resultModal) return;
     const dialog = els.resultModal.querySelector('.modal-dialog');
-    if (!dialog) return;
-    dialog.classList.remove('is-error-shaking');
-    void dialog.offsetWidth;
-    dialog.classList.add('is-error-shaking');
-    window.setTimeout(function () {
+    if (dialog) {
       dialog.classList.remove('is-error-shaking');
-    }, 320);
+    }
+  }
+
+  function triggerModalErrorShake(delayMs) {
+    clearModalErrorShake();
+    if (!els.resultModal || isReducedMotionPreferred()) return;
+    const waitMs = typeof delayMs === 'number' && delayMs >= 0 ? delayMs : 280;
+    state.modalErrorShakeDelayTimer = window.setTimeout(function () {
+      state.modalErrorShakeDelayTimer = null;
+      if (!els.resultModal || els.resultModal.hidden || !els.resultModal.classList.contains('is-open')) {
+        return;
+      }
+      const dialog = els.resultModal.querySelector('.modal-dialog');
+      if (!dialog) return;
+      dialog.classList.remove('is-error-shaking');
+      void dialog.offsetWidth;
+      dialog.classList.add('is-error-shaking');
+      state.modalErrorShakeCleanupTimer = window.setTimeout(function () {
+        state.modalErrorShakeCleanupTimer = null;
+        dialog.classList.remove('is-error-shaking');
+      }, 620);
+    }, waitMs);
   }
 
   function swapModalBodySmoothly(renderFn) {
@@ -1705,6 +1733,7 @@
   }
 
   function setModalHeader(badgeText, badgeVariant, titleText, iconTypeOverride) {
+    clearModalErrorShake();
     const variant = badgeVariant || 'info';
     const iconType = iconTypeOverride || variant;
     if (els.resultModal) {
@@ -2348,13 +2377,15 @@
       };
     }
 
+    const wasAlreadyOpen =
+      els.resultModal && !els.resultModal.hidden && els.resultModal.classList.contains('is-open');
     renderModalFooter(primaryAction);
     announceLiveStatus(title);
     openModal(els.resultModal);
 
-    // Rung nhẹ hộp thoại khi lỗi hệ thống hoặc quá tải
+    // Rung nhẹ hộp thoại 1 lần duy nhất (580ms giảm dần biên độ) khi lỗi hệ thống hoặc quá tải
     if (badgeVariant === 'error' || code === 'E_RATE_LIMIT' || code === 'E_BUSY') {
-      window.setTimeout(triggerModalErrorShake, 260);
+      triggerModalErrorShake(wasAlreadyOpen ? 140 : 280);
     }
   }
 
