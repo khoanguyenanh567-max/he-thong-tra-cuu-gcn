@@ -16,8 +16,8 @@
   --color-navy: #14283d;
   --color-navy-deep: #0c1b2a;
   --color-navy-soft: #223b54;
-  --color-text-muted: #5b6d7c;
-  --color-text-subtle: #647482;
+  --color-text-muted: #4a5c6b;
+  --color-text-subtle: #526372;
   --color-border: #d9e7ef;
   --color-border-strong: #bed5e2;
   --color-border-subtle: rgba(20, 40, 61, 0.08);
@@ -25,7 +25,7 @@
   /* 2. Màu trạng thái hệ thống */
   --color-success: #0d8259;
   --color-success-bg: #e9f7f1;
-  --color-warning: #ad6800;
+  --color-warning: #8f5400;
   --color-warning-bg: #fff5e3;
   --color-danger: #c03939;
   --color-danger-bg: #fdf0f0;
@@ -687,7 +687,6 @@ select:focus-visible {
   border-radius: 50%;
   filter: blur(74px);
   opacity: 0.48;
-  will-change: transform;
 }
 
 .hero-orb--1 {
@@ -724,8 +723,17 @@ select:focus-visible {
   border-radius: 48% 52% 60% 40% / 44% 54% 46% 56%;
   filter: blur(72px);
   pointer-events: none;
-  will-change: transform;
   transform: translate3d(0, 0, 0);
+  animation-play-state: paused;
+}
+
+section.is-in-view .ambient-blob {
+  animation-play-state: running;
+}
+
+html.is-page-hidden .ambient-blob,
+html.is-page-hidden .section-deco-rings {
+  animation-play-state: paused !important;
 }
 
 .ambient-blob--hero-1 {
@@ -2717,7 +2725,7 @@ section[id],
   border-radius: var(--radius-sm);
   background: var(--color-surface-tint);
   border: 1px solid var(--color-border);
-  border-left: 3.5px solid var(--color-primary-soft);
+  border-left: 3.5px solid var(--color-primary-light);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -3902,32 +3910,32 @@ section[id],
   --rm-dur-icon: 460ms;
   --rm-dur-check-circle: 340ms;
   --rm-dur-check-stroke: 450ms;
-  --rm-dur-pulse-ring: 860ms;
-  --rm-dur-loupe-tilt: 640ms;
-  --rm-dur-error-shake: 300ms;
-  --rm-dur-badge: 380ms;
-  --rm-dur-title: 440ms;
-  --rm-dur-desc: 420ms;
-  --rm-dur-meta: 420ms;
-  --rm-dur-item: 420ms;
-  --rm-dur-footer: 440ms;
+  --rm-dur-pulse-ring: 520ms;
+  --rm-dur-loupe-tilt: 360ms;
+  --rm-dur-error-shake: 260ms;
+  --rm-dur-badge: 200ms;
+  --rm-dur-title: 220ms;
+  --rm-dur-desc: 200ms;
+  --rm-dur-meta: 200ms;
+  --rm-dur-item: 220ms;
+  --rm-dur-footer: 200ms;
 
-  /* Khoảng cách giữa thành phần: 120-160ms | Khoảng nghỉ giữa nhóm: 180-240ms | Mỗi mục danh sách: 125ms */
-  --rm-delay-icon: 220ms;
-  --rm-delay-check-circle: 260ms;
-  --rm-delay-check-stroke: 420ms;
-  --rm-delay-pulse-ring: 820ms;
-  --rm-delay-loupe-tilt: 440ms;
-  --rm-delay-badge: 440ms;
-  --rm-delay-title: 580ms;
-  --rm-delay-desc: 780ms;
-  --rm-delay-meta: 780ms;
-  --rm-delay-notice: 940ms;
-  --rm-delay-list-base: 1020ms;
-  --rm-stagger-step: 125ms;
-  --rm-checklist-step: 115ms;
-  --rm-delay-note: 1220ms;
-  --rm-delay-footer: 1340ms;
+  /* Nhịp nhanh (< 260ms) để người dùng đọc kết quả và bấm tải ngay lập tức */
+  --rm-delay-icon: 40ms;
+  --rm-delay-check-circle: 50ms;
+  --rm-delay-check-stroke: 110ms;
+  --rm-delay-pulse-ring: 200ms;
+  --rm-delay-loupe-tilt: 90ms;
+  --rm-delay-badge: 60ms;
+  --rm-delay-title: 80ms;
+  --rm-delay-desc: 100ms;
+  --rm-delay-meta: 100ms;
+  --rm-delay-notice: 110ms;
+  --rm-delay-list-base: 115ms;
+  --rm-stagger-step: 35ms;
+  --rm-checklist-step: 35ms;
+  --rm-delay-note: 180ms;
+  --rm-delay-footer: 140ms;
 }
 
 .modal-backdrop {
@@ -4246,8 +4254,42 @@ section[id],
 }
 
 .modal-body.is-retrying {
-  opacity: 0.4;
+  position: relative;
+  opacity: 0.45;
   pointer-events: none;
+}
+
+.modal-body.is-retrying::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border-radius: 50%;
+  border: 3px solid rgba(22, 138, 155, 0.24);
+  border-top-color: var(--color-primary-dark);
+  animation: modalRetrySpin 0.7s linear infinite;
+}
+
+@keyframes modalRetrySpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.result-load-more-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.btn-load-more {
+  width: 100%;
+  min-height: 42px;
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 .modal-body.is-height-animating {
@@ -4373,9 +4415,14 @@ section[id],
   transform: translateY(-2px);
 }
 
-.result-item[aria-selected='true'] {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px rgba(22, 138, 155, 0.16);
+.modal-title:focus {
+  outline: none;
+}
+
+.modal-title:focus-visible {
+  outline: 2px solid var(--color-primary-dark);
+  outline-offset: 4px;
+  border-radius: 6px;
 }
 
 .result-item__head {
@@ -4635,31 +4682,31 @@ section[id],
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-/* Nhịp chuyển tiếp mượt (600-850ms) khi hòa tan trực tiếp từ Skeleton Loading sang kết quả */
+/* Nhịp chuyển tiếp nhanh khi hòa tan trực tiếp từ Skeleton Loading sang kết quả */
 #result-modal.modal--from-skeleton {
-  --rm-dur-icon: 380ms;
-  --rm-dur-badge: 340ms;
-  --rm-dur-title: 380ms;
-  --rm-dur-desc: 400ms;
-  --rm-dur-meta: 400ms;
-  --rm-dur-item: 400ms;
-  --rm-dur-footer: 380ms;
+  --rm-dur-icon: 200ms;
+  --rm-dur-badge: 180ms;
+  --rm-dur-title: 200ms;
+  --rm-dur-desc: 180ms;
+  --rm-dur-meta: 180ms;
+  --rm-dur-item: 200ms;
+  --rm-dur-footer: 180ms;
 
-  --rm-delay-icon: 100ms;
-  --rm-delay-check-circle: 140ms;
-  --rm-delay-check-stroke: 280ms;
-  --rm-delay-pulse-ring: 680ms;
-  --rm-delay-loupe-tilt: 280ms;
-  --rm-delay-badge: 180ms;
-  --rm-delay-title: 280ms;
-  --rm-delay-desc: 380ms;
-  --rm-delay-meta: 380ms;
-  --rm-delay-notice: 480ms;
-  --rm-delay-list-base: 500ms;
-  --rm-stagger-step: 110ms;
-  --rm-checklist-step: 100ms;
-  --rm-delay-note: 620ms;
-  --rm-delay-footer: 680ms;
+  --rm-delay-icon: 20ms;
+  --rm-delay-check-circle: 30ms;
+  --rm-delay-check-stroke: 80ms;
+  --rm-delay-pulse-ring: 160ms;
+  --rm-delay-loupe-tilt: 70ms;
+  --rm-delay-badge: 40ms;
+  --rm-delay-title: 60ms;
+  --rm-delay-desc: 80ms;
+  --rm-delay-meta: 80ms;
+  --rm-delay-notice: 90ms;
+  --rm-delay-list-base: 95ms;
+  --rm-stagger-step: 30ms;
+  --rm-checklist-step: 30ms;
+  --rm-delay-note: 150ms;
+  --rm-delay-footer: 120ms;
 }
 
 /* Trình tự xuất hiện 7 bước có khoảng nghỉ giữa các nhóm nội dung trong #result-modal (v11) */
@@ -5560,8 +5607,8 @@ section[id],
     --header-height: 70px;
   }
 
-  .site-header.is-hidden-mobile {
-    transform: translateY(-100%);
+  .ambient-blob {
+    animation: none !important;
   }
 
   .container {
@@ -6001,7 +6048,7 @@ section[id],
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 120ms !important;
+    transition-duration: 0.01ms !important;
   }
 
   .reveal,
