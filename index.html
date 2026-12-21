@@ -5,6 +5,10 @@
  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
  <meta name="theme-color" content="#14283D" />
  <meta
+   http-equiv="Content-Security-Policy"
+   content="default-src 'self'; script-src 'self' 'sha256-/x7W7R75k8Roq0WaVRQX9blP4OufE5xbAdzklGxsgpw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'self'; form-action 'self';"
+ />
+ <meta
    name="description"
    content="Tra cứu, xem và tải giấy chứng nhận tham gia các chương trình, hoạt động do Đoàn Thanh niên – Hội Sinh viên Trường Đại học Tây Nguyên tổ chức."
  />
@@ -34,7 +38,7 @@
    rel="stylesheet"
  />
  <script>document.documentElement.classList.add('js');</script>
- <link rel="stylesheet" href="./styles.css?v=20261221-v20" />
+ <link rel="stylesheet" href="./styles.css?v=20261221-v21" />
 </head>
 <body>
  <noscript>
@@ -264,7 +268,7 @@
                      enterkeyhint="search"
                      spellcheck="false"
                      maxlength="100"
-                     aria-describedby="fullname-error"
+                     aria-describedby="fullname-hint fullname-error"
                      required
                    />
                    <span class="input-status-icon" aria-hidden="true">
@@ -288,6 +292,7 @@
                    </button>
                  </div>
 
+                 <p id="fullname-hint" class="form-hint">Hỗ trợ tra cứu có dấu hoặc không dấu tiếng Việt (VD: Nguyễn Văn A).</p>
                  <p id="fullname-error" class="form-error" role="alert" hidden></p>
                </div>
              </div>
@@ -631,6 +636,7 @@
              </button>
            </div>
 
+           <p id="faq-status-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
            <div id="faq-empty-state" class="faq-empty-state" role="status" hidden>
              Không tìm thấy câu hỏi phù hợp — thử từ khóa khác hoặc <a href="#contact" class="faq-inline-link">liên hệ hỗ trợ</a>.
            </div>
@@ -930,6 +936,17 @@
            <h2 id="result-modal-title" class="modal-title" tabindex="-1">Kết quả tra cứu</h2>
          </div>
        </div>
+       <button
+         type="button"
+         id="result-modal-close"
+         class="modal-close-btn"
+         aria-label="Đóng hộp thoại kết quả"
+       >
+         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+           <line x1="18" y1="6" x2="6" y2="18"></line>
+           <line x1="6" y1="6" x2="18" y2="18"></line>
+         </svg>
+       </button>
      </div>
 
      <div id="result-modal-body" class="modal-body"></div>
@@ -948,6 +965,6 @@
  </button>
 
  <script src="./config.js?v=20261216" defer></script>
- <script src="./app.js?v=20261221-v20" defer></script>
+ <script src="./app.js?v=20261221-v21" defer></script>
 </body>
 </html>
