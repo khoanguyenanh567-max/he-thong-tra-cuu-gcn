@@ -3650,7 +3650,7 @@
       }
       if (metric) {
         const isFirstPaint = !els.navIndicator.classList.contains('is-ready');
-        const shouldSnap = Boolean(snap || isFirstPaint);
+        const shouldSnap = Boolean(snap || isFirstPaint || isReducedMotionPreferred());
         if (shouldSnap) {
           els.navIndicator.classList.add('is-snapping');
         }
@@ -3680,17 +3680,22 @@
     state.selectNavSection = function (targetId) {
       if (!targetId) return;
       clearNavClickLock();
-      navClickTargetId = targetId;
       state.lastActiveSectionId = targetId;
       const activeLinkEl = setActiveNavLinks(targetId);
+      const reducedMotion = isReducedMotionPreferred();
+      if (!reducedMotion) {
+        navClickTargetId = targetId;
+      }
       if (activeLinkEl) {
         measureNavIndicatorMetrics();
-        updateNavIndicator(targetId, true, false);
+        updateNavIndicator(targetId, true, reducedMotion);
       }
-      navClickLockTimer = window.setTimeout(function () {
-        navClickTargetId = null;
-        navClickLockTimer = null;
-      }, 750);
+      if (!reducedMotion) {
+        navClickLockTimer = window.setTimeout(function () {
+          navClickTargetId = null;
+          navClickLockTimer = null;
+        }, 750);
+      }
     };
 
     window.addEventListener('wheel', clearNavClickLock, { passive: true });
@@ -3810,9 +3815,7 @@
       if (navListEl) {
         state.navListObserver = new window.ResizeObserver(function () {
           measureNavIndicatorMetrics();
-          if (state.lastActiveSectionId) {
-            updateNavIndicator(state.lastActiveSectionId, true, true);
-          }
+          updateNavIndicator(state.lastActiveSectionId || 'lookup', true, true);
         });
         state.navListObserver.observe(navListEl);
       }

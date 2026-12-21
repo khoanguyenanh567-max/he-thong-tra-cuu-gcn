@@ -89,6 +89,7 @@
   --dur-sheet-in: 320ms;
   --dur-sheet-out: 210ms;
   --dur-backdrop: 300ms;
+  --dur-nav-indicator: 280ms;
   --dur-reveal: 440ms;
   --dur-reveal-card: 360ms;
 
@@ -527,8 +528,8 @@ select:focus-visible {
   .nav-indicator.is-ready {
     opacity: 1;
     transition:
-      transform var(--dur-modal-in) var(--ease-out),
-      width var(--dur-modal-in) var(--ease-out),
+      transform var(--dur-nav-indicator) var(--ease-out),
+      width var(--dur-nav-indicator) var(--ease-out),
       opacity var(--dur-fast) var(--ease-out);
   }
 
@@ -4681,7 +4682,7 @@ section[id],
 
 .modal.is-open.is-seq-animating .result-item {
   animation: resultItemIn var(--rm-dur-item, 220ms) var(--rm-ease-soft) 1 both;
-  animation-delay: calc(var(--rm-delay-list-base, 110ms) + var(--item-index, 0) * var(--rm-stagger-step, 40ms));
+  animation-delay: min(calc(var(--rm-delay-list-base, 110ms) + var(--item-index, 0) * var(--rm-stagger-step, 40ms)), 260ms);
 }
 
 .modal.is-open.is-seq-animating .modal-hint {
@@ -4961,7 +4962,7 @@ section[id],
 /* Hiệu ứng xuất hiện tinh tế cho thẻ chương trình khi tải danh mục lần đầu (tối đa 6 thẻ đầu) */
 .program-card.is-card-enter {
   animation: resultItemIn var(--dur-reveal-card) var(--ease-out) both;
-  animation-delay: calc(var(--card-index, 0) * var(--stagger-tight));
+  animation-delay: min(calc(var(--card-index, 0) * var(--stagger-tight)), 200ms);
 }
 
 /* Hiệu ứng xuất hiện nhẹ cho trạng thái trống / thông báo bộ lọc */
@@ -5700,8 +5701,8 @@ section[id],
   }
 
   .ambient-blob {
-    filter: blur(54px);
-    opacity: 0.78;
+    filter: blur(24px);
+    opacity: 0.72;
   }
 
   .faq-answer__inner {
@@ -5964,6 +5965,10 @@ section[id],
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .nav-indicator.is-ready {
+    transition: none !important;
   }
 
   *,
