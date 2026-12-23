@@ -471,7 +471,7 @@ select:focus-visible {
 }
 
 .brand-org {
-  font-size: 0.7rem;
+  font-size: 0.665rem;
   font-weight: 700;
   letter-spacing: 0.03em;
   color: var(--color-text-muted);
@@ -482,7 +482,7 @@ select:focus-visible {
 }
 
 .brand-system {
-  font-size: 1rem;
+  font-size: 1.1rem;
   font-weight: 800;
   letter-spacing: 0.012em;
   color: var(--color-navy);
@@ -763,6 +763,8 @@ section.is-in-view .section-deco-rings,
 section.is-in-view .section-deco-contour,
 section.is-in-view .section-deco-orbit--guide,
 section.is-in-view .section-deco-geo--guide,
+section.is-in-view .section-deco-orbit--contact,
+section.is-in-view .section-deco-geo--contact,
 section.is-in-view .section-deco-wave--contact,
 section.is-in-view .status-dot--ready::after {
   animation-play-state: running;
@@ -776,6 +778,8 @@ html.is-page-hidden .section-deco-rings,
 html.is-page-hidden .section-deco-contour,
 html.is-page-hidden .section-deco-orbit--guide,
 html.is-page-hidden .section-deco-geo--guide,
+html.is-page-hidden .section-deco-orbit--contact,
+html.is-page-hidden .section-deco-geo--contact,
 html.is-page-hidden .section-deco-wave--contact,
 html.is-page-hidden .status-dot--ready::after {
   animation-play-state: paused !important;
@@ -2579,13 +2583,6 @@ section[id],
   overflow: visible;
 }
 
-.program-card__date {
-  margin: 0;
-  font-size: 0.76rem;
-  font-weight: 500;
-  color: var(--color-text-muted);
-}
-
 .program-card__footer {
   display: flex;
   align-items: center;
@@ -2871,18 +2868,6 @@ section[id],
   pointer-events: none;
 }
 
-.guide-grid.has-step-1::after {
-  transform: scaleX(0.35);
-}
-
-.guide-grid.has-step-2::after {
-  transform: scaleX(0.72);
-}
-
-.guide-grid.has-step-3::after {
-  transform: scaleX(1);
-}
-
 .guide-card {
   position: relative;
   overflow: hidden;
@@ -2919,16 +2904,6 @@ section[id],
 
 .guide-card:hover::before {
   transform: scaleX(1);
-}
-
-.guide-card.is-step-done {
-  border-color: rgba(22, 138, 155, 0.42);
-}
-
-.guide-card.is-step-done .guide-step-num {
-  background: var(--color-primary);
-  color: var(--color-white);
-  border-color: var(--color-primary);
 }
 
 .guide-watermark {
@@ -3038,23 +3013,8 @@ section[id],
 }
 
 /* ==========================================================================
-   Giải đáp thắc mắc (Bố cục 2 cột bất đối xứng)
+   Giải đáp thắc mắc
    ========================================================================== */
-
-.faq-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 0.41fr) minmax(0, 0.59fr);
-  gap: 52px;
-  align-items: start;
-}
-
-.faq-sidebar {
-  position: sticky;
-  top: calc(var(--header-height) + 28px);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
 
 .faq-note-card {
   align-self: stretch;
@@ -3127,13 +3087,6 @@ section[id],
 
 .faq-note-card__link:hover svg {
   transform: translateX(4px);
-}
-
-.faq-list {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  counter-reset: faq-counter;
 }
 
 .faq-search {
@@ -3950,11 +3903,11 @@ section[id],
 
   --rm-dur-popup: var(--dur-modal-in);
   --rm-dur-backdrop: var(--dur-modal-in);
-  --rm-dur-icon: 250ms;
-  --rm-dur-check-circle: 240ms;
-  --rm-dur-check-stroke: 320ms;
-  --rm-dur-pulse-ring: 460ms;
-  --rm-dur-loupe-tilt: 380ms;
+  --rm-dur-icon: 520ms;
+  --rm-dur-check-circle: 480ms;
+  --rm-dur-check-stroke: 640ms;
+  --rm-dur-pulse-ring: 860ms;
+  --rm-dur-loupe-tilt: 740ms;
   --rm-dur-error-shake: 300ms;
   --rm-dur-badge: 210ms;
   --rm-dur-title: 220ms;
@@ -3964,11 +3917,11 @@ section[id],
   --rm-dur-footer: 210ms;
 
   /* 3 tầng rõ ràng: Tầng 1 (Biểu tượng + Tiêu đề) -> Tầng 2 (Nội dung + Danh sách) -> Tầng 3 (Lưu ý + Nút) */
-  --rm-delay-icon: 45ms;
-  --rm-delay-check-circle: 55ms;
-  --rm-delay-check-stroke: 115ms;
-  --rm-delay-pulse-ring: 210ms;
-  --rm-delay-loupe-tilt: 95ms;
+  --rm-delay-icon: 90ms;
+  --rm-delay-check-circle: 140ms;
+  --rm-delay-check-stroke: 320ms;
+  --rm-delay-pulse-ring: 560ms;
+  --rm-delay-loupe-tilt: 190ms;
   --rm-delay-badge: 65ms;
   --rm-delay-title: 80ms;
   --rm-delay-desc: 100ms;
@@ -4732,9 +4685,13 @@ section[id],
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-/* Nhịp chuyển tiếp nhanh khi hòa tan trực tiếp từ Skeleton Loading sang kết quả */
+/* Nhịp chuyển tiếp mượt khi hòa tan trực tiếp từ Skeleton Loading sang kết quả */
 #result-modal.modal--from-skeleton {
-  --rm-dur-icon: 200ms;
+  --rm-dur-icon: 480ms;
+  --rm-dur-check-circle: 460ms;
+  --rm-dur-check-stroke: 600ms;
+  --rm-dur-pulse-ring: 820ms;
+  --rm-dur-loupe-tilt: 700ms;
   --rm-dur-badge: 180ms;
   --rm-dur-title: 240ms;
   --rm-dur-desc: 220ms;
@@ -4742,11 +4699,11 @@ section[id],
   --rm-dur-item: 240ms;
   --rm-dur-footer: 220ms;
 
-  --rm-delay-icon: 60ms;
-  --rm-delay-check-circle: 70ms;
-  --rm-delay-check-stroke: 130ms;
-  --rm-delay-pulse-ring: 230ms;
-  --rm-delay-loupe-tilt: 120ms;
+  --rm-delay-icon: 100ms;
+  --rm-delay-check-circle: 145ms;
+  --rm-delay-check-stroke: 310ms;
+  --rm-delay-pulse-ring: 540ms;
+  --rm-delay-loupe-tilt: 195ms;
   --rm-delay-badge: 80ms;
   --rm-delay-title: 100ms;
   --rm-delay-desc: 120ms;
@@ -5462,7 +5419,7 @@ section[id],
   }
 
   .brand-system {
-    font-size: 0.92rem;
+    font-size: 1.012rem;
   }
 
   .nav-link {
@@ -5602,15 +5559,6 @@ section[id],
     display: none;
   }
 
-  .faq-layout {
-    grid-template-columns: 1fr;
-    gap: 32px;
-  }
-
-  .faq-sidebar {
-    position: static;
-  }
-
   .footer-inner {
     grid-template-columns: 1fr 1fr;
   }
@@ -5664,13 +5612,13 @@ section[id],
 
   .brand-org {
     white-space: normal;
-    font-size: 0.68rem;
+    font-size: 0.646rem;
     letter-spacing: 0.02em;
   }
 
   .brand-system {
     white-space: normal;
-    font-size: 0.91rem;
+    font-size: 1.001rem;
     line-height: 1.22;
   }
 
@@ -5844,6 +5792,8 @@ section[id],
   .section-deco-contour,
   .section-deco-orbit--guide,
   .section-deco-geo--guide,
+  .section-deco-orbit--contact,
+  .section-deco-geo--contact,
   .section-deco-wave--contact {
     animation: none !important;
   }
@@ -6359,14 +6309,6 @@ section[id],
   transform: translate3d(0, -100%, 0);
   opacity: 0.98;
   box-shadow: none;
-}
-
-html.header-is-hidden .faq-sidebar {
-  top: 28px;
-}
-
-.faq-sidebar {
-  transition: top var(--dur-slow) var(--ease-out);
 }
 
 @media (max-width: 1200px) {
@@ -7120,7 +7062,7 @@ html.is-page-hidden .btn-primary::after {
   }
 
   .hero-ticker__label {
-    font-size: 0.6rem;
+    font-size: 0.64rem;
   }
 
   .hero-ticker__item {
@@ -7138,7 +7080,7 @@ html.is-page-hidden .btn-primary::after {
   }
 
   .lookup-card__kicker {
-    font-size: 0.6rem;
+    font-size: 0.64rem;
     margin-bottom: 4px;
   }
 
@@ -7197,7 +7139,7 @@ html.is-page-hidden .btn-primary::after {
   }
 
   .stat-card__label {
-    font-size: 0.58rem;
+    font-size: 0.63rem;
   }
 
   .stat-card__value {
@@ -7330,10 +7272,6 @@ html.is-page-hidden .btn-primary::after {
     line-height: 1.48;
   }
 
-  .program-card__date {
-    font-size: 0.72rem;
-  }
-
   .program-card__footer {
     padding-top: 12px;
   }
@@ -7415,10 +7353,6 @@ html.is-page-hidden .btn-primary::after {
   }
 
   /* 6. FAQ thoáng rộng & cỡ chữ dịu mắt */
-  .faq-layout {
-    gap: 28px;
-  }
-
   .faq-note-card {
     margin-top: 22px;
     padding: 20px 18px;
@@ -7663,7 +7597,7 @@ html.is-page-hidden .btn-primary::after {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    font-size: 0.56rem;
+    font-size: 0.532rem;
     letter-spacing: 0.012em;
   }
 
@@ -7671,7 +7605,7 @@ html.is-page-hidden .btn-primary::after {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    font-size: 0.76rem;
+    font-size: 0.836rem;
   }
 
   .brand-logo {
@@ -7738,8 +7672,8 @@ html.is-page-hidden .btn-primary::after {
   }
 
   .stat-card__label {
-    font-size: 0.59rem;
-    letter-spacing: 0.045em;
+    font-size: 0.625rem;
+    letter-spacing: 0.04em;
   }
 
   .stat-card__value {
@@ -7898,7 +7832,7 @@ html.is-page-hidden .btn-primary::after {
   }
 }
 
-/* 3. Tương tác Flex-Expand tinh tế cho khối Quy trình 3 bước trên Desktop (học từ Elta) */
+/* 3. Tương tác Flex-Expand mượt mà cho khối Quy trình 3 bước trên Desktop (học từ Elta) */
 @media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
   .guide-grid {
     display: flex;
@@ -7909,27 +7843,30 @@ html.is-page-hidden .btn-primary::after {
   .guide-card {
     flex: 1 1 0;
     min-width: 0;
+    will-change: flex-grow, transform;
     transition:
-      flex 300ms var(--ease-out),
-      transform var(--dur-base) var(--ease-out),
-      box-shadow var(--dur-base) var(--ease-out),
-      border-color var(--transition-fast),
-      opacity var(--dur-base) var(--ease-out);
+      flex 520ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 280ms var(--ease-out),
+      opacity 380ms var(--ease-out);
   }
 
   .guide-grid:has(.guide-card:hover) .guide-card:not(:hover),
   .guide-grid:has(.guide-card:focus-within) .guide-card:not(:focus-within) {
-    flex: 0.94 1 0;
-    opacity: 0.9;
+    flex: 0.92 1 0;
+    opacity: 0.88;
+    transform: translate3d(0, 1px, 0);
   }
 
   .guide-grid .guide-card:hover,
   .guide-grid .guide-card:focus-within {
-    flex: 1.12 1 0;
+    flex: 1.16 1 0;
+    transform: translate3d(0, -4px, 0);
     border-color: var(--color-primary);
     box-shadow:
-      0 18px 40px rgba(12, 27, 42, 0.09),
-      0 4px 12px rgba(22, 138, 155, 0.07);
+      0 20px 44px rgba(12, 27, 42, 0.095),
+      0 6px 16px rgba(22, 138, 155, 0.08);
   }
 }
 
@@ -8214,67 +8151,9 @@ html.is-page-hidden .btn-primary::after {
   }
 }
 
-/* 5. Nút "Xem mẫu kết quả" không ma sát & Cấu trúc "Phiếu minh chứng" trong Modal */
-.lookup-form__footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-top: -6px;
-}
-
-.lookup-form__tip {
-  font-size: 0.77rem;
-  font-weight: 500;
-  color: var(--color-text-muted);
-  line-height: 1.48;
-}
-
-.btn-sample-preview {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 5px 13px;
-  border-radius: var(--radius-pill);
-  border: 1px solid rgba(22, 138, 155, 0.26);
-  background: var(--color-surface-tint);
-  color: var(--color-primary-dark);
-  font-size: 0.76rem;
-  font-weight: 700;
-  white-space: nowrap;
-  transition:
-    background-color var(--transition-fast),
-    border-color var(--transition-fast),
-    color var(--transition-fast),
-    transform var(--transition-fast);
-}
-
-.btn-sample-preview svg {
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-}
-
-.btn-sample-preview:hover {
-  background: var(--color-surface-soft);
-  border-color: var(--color-primary);
-  color: var(--color-navy);
-  transform: translateY(-1px);
-}
-
-.btn-sample-preview:active {
-  transform: scale(0.97);
-}
-
+/* 5. Cấu trúc "Phiếu minh chứng" trong Modal kết quả */
 .result-item--credential {
   border-left: 3.5px solid var(--color-primary);
-}
-
-.result-item--sample {
-  border-left-color: var(--color-primary-dark);
-  background: linear-gradient(180deg, #ffffff 0%, #f6fbfd 100%);
 }
 
 .result-item__chips {
@@ -8321,30 +8200,7 @@ html.is-page-hidden .btn-primary::after {
   flex-shrink: 0;
 }
 
-.result-chip--sample {
-  background: rgba(20, 40, 61, 0.06);
-  border-color: rgba(20, 40, 61, 0.14);
-  color: var(--color-navy);
-  font-weight: 700;
-}
-
 @media (max-width: 767px) {
-  .lookup-form__footer {
-    justify-content: center;
-    text-align: center;
-    gap: 10px;
-    margin-top: 0;
-  }
-
-  .lookup-form__tip {
-    font-size: 0.72rem;
-  }
-
-  .btn-sample-preview {
-    min-height: 38px;
-    font-size: 0.74rem;
-  }
-
   .result-chip {
     font-size: 0.68rem;
   }
@@ -8417,5 +8273,136 @@ html.is-page-hidden .btn-primary::after {
 
   .footer-blueprint {
     display: none !important;
+  }
+}
+
+/* ==========================================================================
+   Nâng cấp v29 — Ellipsis ô tìm kiếm, Lớp lưới 160px ở #guide & Họa tiết #contact
+   ========================================================================== */
+
+/* 1. Tự động hiện dấu "..." khi ô tìm kiếm không đủ chỗ cho toàn bộ placeholder */
+.directory-search__input,
+.faq-search__input,
+.form-input {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.directory-search__input::placeholder,
+.faq-search__input::placeholder,
+.form-input::placeholder {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.directory-search__input::-webkit-input-placeholder,
+.faq-search__input::-webkit-input-placeholder,
+.form-input::-webkit-input-placeholder {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 2. Lớp hoa văn lưới điểm & huy hiệu đường nét nhẹ (bán kính 160px) tại #guide */
+.guide-blueprint {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background-image:
+    radial-gradient(rgba(22, 138, 155, 0.26) 1.2px, transparent 1.2px),
+    linear-gradient(to right, rgba(22, 138, 155, 0.085) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(22, 138, 155, 0.085) 1px, transparent 1px),
+    radial-gradient(circle 54px at 56px 56px, transparent 52px, rgba(22, 138, 155, 0.13) 53px, transparent 54px);
+  background-size: 20px 20px, 56px 56px, 56px 56px, 112px 112px;
+  -webkit-mask-image: radial-gradient(
+    circle 160px at var(--gd-mx, -999px) var(--gd-my, -999px),
+    rgba(0, 0, 0, 0.92) 0%,
+    rgba(0, 0, 0, 0.45) 48%,
+    transparent 76%
+  );
+  mask-image: radial-gradient(
+    circle 160px at var(--gd-mx, -999px) var(--gd-my, -999px),
+    rgba(0, 0, 0, 0.92) 0%,
+    rgba(0, 0, 0, 0.45) 48%,
+    transparent 76%
+  );
+  transition: opacity 280ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .section-guide.is-blueprint-active .guide-blueprint {
+    opacity: 1;
+  }
+}
+
+/* 3. Họa tiết trang trí tinh tế cho khu vực Thông tin liên hệ (#contact) */
+.section-ambient-glow--contact-tl {
+  opacity: 0.44;
+}
+
+.section-deco-orbit--contact {
+  position: absolute;
+  top: -110px;
+  left: -105px;
+  width: 340px;
+  height: 340px;
+  color: var(--color-primary);
+  opacity: 0.72;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 14px rgba(22, 138, 155, 0.12));
+  animation: slowRotateReverse 128s linear infinite;
+  animation-play-state: paused;
+}
+
+.section-deco-geo--contact {
+  position: absolute;
+  top: 24px;
+  right: -46px;
+  width: 280px;
+  height: 280px;
+  color: var(--color-primary);
+  opacity: 0.76;
+  pointer-events: none;
+  filter: drop-shadow(0 5px 12px rgba(22, 138, 155, 0.11));
+  animation: ambientArcDrift 26s ease-in-out infinite;
+  animation-play-state: paused;
+}
+
+.contact-card__deco--fanpage {
+  color: var(--color-primary);
+  filter: none;
+  opacity: 0.85;
+}
+
+@media (max-width: 767px) {
+  .section-deco-orbit--contact {
+    width: 210px;
+    height: 210px;
+    top: -72px;
+    left: -74px;
+    opacity: 0.46;
+  }
+
+  .section-deco-geo--contact {
+    width: 170px;
+    height: 170px;
+    top: 10px;
+    right: -40px;
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-blueprint {
+    display: none !important;
+  }
+
+  .section-deco-orbit--contact,
+  .section-deco-geo--contact {
+    animation: none !important;
   }
 }
