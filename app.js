@@ -94,6 +94,15 @@
     hasCompletedSearch: false,
     lastActiveSectionId: 'lookup',
     lastScrollY: 0,
+    headerHidden: false,
+    tickerTimer: null,
+    tickerSwapTimer: null,
+    tickerPrograms: [],
+    tickerIndex: 0,
+    tickerPaused: false,
+    statCountFrame: null,
+    statProgramsAnimatedTo: null,
+    updateFaqRail: null,
     warmSeq: 0,
     lastSearchOptions: null,
     searchLoadingTimers: [],
@@ -120,6 +129,10 @@
 
     lookupCard: document.getElementById('lookup-card'),
     lookupStatusLive: document.getElementById('lookup-status-live'),
+    heroTicker: document.getElementById('hero-program-ticker'),
+    heroTickerBtn: document.getElementById('hero-ticker-btn'),
+    heroTickerText: document.getElementById('hero-ticker-text'),
+    faqRailThumb: document.getElementById('faq-rail-thumb'),
     lookupForm: document.getElementById('lookup-form'),
     programSelect: document.getElementById('program-select'),
     programRefreshBtn: document.getElementById('program-refresh-btn'),
@@ -162,6 +175,8 @@
     faqEmptyState: document.getElementById('faq-empty-state'),
 
     toastContainer: document.getElementById('toast-container'),
+    mobileDock: document.getElementById('mobile-bottom-dock'),
+    mobileDockLinks: Array.from(document.querySelectorAll('#mobile-bottom-dock .mobile-dock__item')),
     backToTop: document.getElementById('back-to-top'),
   };
 
@@ -1498,6 +1513,117 @@
     }
   }
 
+  function animateStatProgramsCount(targetCount) {
+    if (!els.statPrograms) return;
+    const count = Math.max(0, Number(targetCount) || 0);
+    if (state.statCountFrame) {
+      window.cancelAnimationFrame(state.statCountFrame);
+      state.statCountFrame = null;
+    }
+    if (isReducedMotionPreferred() || count <= 1 || state.statProgramsAnimatedTo === count) {
+      state.statProgramsAnimatedTo = count;
+      els.statPrograms.textContent = String(count).padStart(2, '0') + ' chương trình';
+      return;
+    }
+    state.statProgramsAnimatedTo = count;
+    const startVal = 0;
+    const duration = Math.min(720, 320 + count * 22);
+    const startTime = performance.now();
+    const tick = function (now) {
+      const t = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const current = Math.round(startVal + (count - startVal) * eased);
+      els.statPrograms.textContent = String(current).padStart(2, '0') + ' chương trình';
+      if (t < 1) {
+        state.statCountFrame = window.requestAnimationFrame(tick);
+      } else {
+        state.statCountFrame = null;
+      }
+    };
+    state.statCountFrame = window.requestAnimationFrame(tick);
+  }
+
+  function clearHeroTickerTimers() {
+    if (state.tickerTimer) {
+      window.clearInterval(state.tickerTimer);
+      state.tickerTimer = null;
+    }
+    if (state.tickerSwapTimer) {
+      window.clearTimeout(state.tickerSwapTimer);
+      state.tickerSwapTimer = null;
+    }
+  }
+
+  function renderHeroTickerItem(prog, animate) {
+    if (!els.heroTickerBtn || !els.heroTickerText) return;
+    if (!prog) {
+      els.heroTickerBtn.disabled = true;
+      els.heroTickerBtn.removeAttribute('data-program-id');
+      els.heroTickerText.textContent = 'Hiện chưa có chương trình nào mở tra cứu';
+      return;
+    }
+    const applyText = function () {
+      els.heroTickerBtn.disabled = false;
+      els.heroTickerBtn.dataset.programId = prog.id;
+      els.heroTickerBtn.title = 'Chọn nhanh: ' + prog.name;
+      els.heroTickerText.textContent = prog.name;
+    };
+    if (!animate || isReducedMotionPreferred()) {
+      els.heroTickerBtn.classList.remove('is-leaving', 'is-entering');
+      applyText();
+      return;
+    }
+    if (state.tickerSwapTimer) {
+      window.clearTimeout(state.tickerSwapTimer);
+      state.tickerSwapTimer = null;
+    }
+    els.heroTickerBtn.classList.add('is-leaving');
+    state.tickerSwapTimer = window.setTimeout(function () {
+      state.tickerSwapTimer = null;
+      applyText();
+      els.heroTickerBtn.classList.remove('is-leaving');
+      els.heroTickerBtn.classList.add('is-entering');
+      void els.heroTickerBtn.offsetWidth;
+      window.requestAnimationFrame(function () {
+        if (els.heroTickerBtn) {
+          els.heroTickerBtn.classList.remove('is-entering');
+        }
+      });
+    }, 360);
+  }
+
+  function updateHeroTicker(programs) {
+    if (!els.heroTicker || !els.heroTickerBtn || !els.heroTickerText) return;
+    clearHeroTickerTimers();
+    const list = Array.isArray(programs) ? programs.slice(0, 8) : [];
+    state.tickerPrograms = list;
+    state.tickerIndex = 0;
+
+    if (!list.length) {
+      renderHeroTickerItem(null, false);
+      return;
+    }
+
+    renderHeroTickerItem(list[0], false);
+
+    if (list.length <= 1 || isReducedMotionPreferred()) {
+      return;
+    }
+
+    state.tickerTimer = window.setInterval(function () {
+      if (
+        state.tickerPaused ||
+        document.visibilityState === 'hidden' ||
+        isReducedMotionPreferred() ||
+        state.tickerPrograms.length <= 1
+      ) {
+        return;
+      }
+      state.tickerIndex = (state.tickerIndex + 1) % state.tickerPrograms.length;
+      renderHeroTickerItem(state.tickerPrograms[state.tickerIndex], true);
+    }, 3400);
+  }
+
   function applyProgramsPayload(programs, syncedAt, isFreshNetwork) {
     const nextSyncedAt = syncedAt || '';
     if (state.syncedAt && nextSyncedAt && state.syncedAt !== nextSyncedAt) {
@@ -1511,11 +1637,9 @@
     applyProgramFromUrlParam(Boolean(isFreshNetwork));
     renderProgramsSelect();
     renderProgramsDirectory();
+    updateHeroTicker(state.programs);
 
-    if (els.statPrograms) {
-      els.statPrograms.textContent =
-        String(state.programs.length).padStart(2, '0') + ' chương trình';
-    }
+    animateStatProgramsCount(state.programs.length);
     if (isFreshNetwork) {
       state.serverVerified = true;
       state.healthConsecutiveFailures = 0;
@@ -1655,6 +1779,11 @@
           els.programSelect.disabled = true;
         }
         if (els.statPrograms) els.statPrograms.textContent = '--';
+        if (els.heroTickerBtn && els.heroTickerText) {
+          clearHeroTickerTimers();
+          els.heroTickerBtn.disabled = true;
+          els.heroTickerText.textContent = 'Chưa thể tải danh mục chương trình';
+        }
         renderProgramsDirectory();
         setStatus('error', 'Hệ thống tạm thời gián đoạn');
       } else {
@@ -1743,6 +1872,7 @@
       document.querySelector('main'),
       document.querySelector('footer'),
       els.inappBanner,
+      els.mobileDock,
       els.backToTop,
     ];
     bgTargets.forEach(function (el) {
@@ -1870,6 +2000,12 @@
       }
       if (dialog) {
         dialog.removeEventListener('transitionend', onTransitionEnd);
+        dialog.classList.remove('is-dragging');
+        dialog.style.transform = '';
+      }
+      if (els.resultModalBackdrop) {
+        els.resultModalBackdrop.classList.remove('is-dragging');
+        els.resultModalBackdrop.style.opacity = '';
       }
       state.modalCloseCleanups.delete(modalEl);
       modalEl.classList.remove(
@@ -2461,6 +2597,22 @@
       infoWrap.appendChild(metaEl);
     }
 
+    const matchReason = typeof match.matchReason === 'string' ? match.matchReason.trim() : '';
+    if (matchReason) {
+      const reasonEl = document.createElement('span');
+      reasonEl.className = 'result-item__reason';
+      reasonEl.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">' +
+        '<circle cx="12" cy="12" r="10"></circle>' +
+        '<line x1="12" y1="16" x2="12" y2="12"></line>' +
+        '<line x1="12" y1="8" x2="12.01" y2="8"></line>' +
+        '</svg>';
+      const reasonText = document.createElement('span');
+      reasonText.textContent = matchReason;
+      reasonEl.appendChild(reasonText);
+      infoWrap.appendChild(reasonEl);
+    }
+
     head.appendChild(iconWrap);
     head.appendChild(infoWrap);
 
@@ -2910,6 +3062,75 @@
   }
 
   function renderNotFound(data, programName, queriedName) {
+    const isEmptyProgram = Boolean(data && data.emptyProgram === true);
+    if (isEmptyProgram) {
+      setModalHeader('CHƯA CẬP NHẬT', 'info', 'Chương trình chưa có giấy chứng nhận', 'info');
+      swapModalBodySmoothly(function () {
+        els.resultModalBody.innerHTML = '';
+
+        const msg = document.createElement('p');
+        msg.className = 'modal-message';
+        msg.textContent =
+          (data && data.message) ||
+          'Chương trình “' +
+            programName +
+            '” hiện chưa có tệp giấy chứng nhận hợp lệ nào được cập nhật trên hệ thống.';
+
+        const hint = document.createElement('div');
+        hint.className = 'modal-hint';
+
+        const hintTitle = document.createElement('strong');
+        hintTitle.textContent = 'Thông tin thêm: ';
+        hint.appendChild(hintTitle);
+        hint.appendChild(
+          document.createTextNode(
+            'Thư mục giấy chứng nhận của chương trình này đang trống hoặc đang trong quá trình hoàn tất phát hành. Bạn không cần nhập lại họ và tên — hãy quay lại sau khi có thông báo mới trên Fanpage hoặc liên hệ Ban Tuyên giáo – Truyền thông để được xác nhận tiến độ.'
+          )
+        );
+
+        els.resultModalBody.appendChild(msg);
+        els.resultModalBody.appendChild(hint);
+      });
+
+      renderModalFooter(
+        {
+          label: 'Chọn chương trình khác',
+          onClick: function () {
+            const programsEl = document.getElementById('programs');
+            if (programsEl && typeof programsEl.scrollIntoView === 'function') {
+              programsEl.scrollIntoView({
+                behavior: isReducedMotionPreferred() ? 'auto' : 'smooth',
+                block: 'start',
+              });
+            } else if (els.programSelect) {
+              els.programSelect.focus();
+            }
+          },
+        },
+        {
+          label: 'Liên hệ hỗ trợ',
+          onClick: function () {
+            const contactEl = document.getElementById('contact');
+            if (contactEl && typeof contactEl.scrollIntoView === 'function') {
+              contactEl.scrollIntoView({
+                behavior: isReducedMotionPreferred() ? 'auto' : 'smooth',
+                block: 'start',
+              });
+              window.setTimeout(function () {
+                if (typeof contactEl.focus === 'function') {
+                  contactEl.focus({ preventScroll: true });
+                }
+              }, 350);
+            }
+          },
+        }
+      );
+      announceLiveStatus('Chương trình hiện chưa có giấy chứng nhận được cập nhật.');
+      openModal(els.resultModal);
+      restartModalSequentialAnimations('not_found', 0, true);
+      return;
+    }
+
     setModalHeader('TRA CỨU THẤT BẠI', 'warning', 'Không tìm thấy giấy chứng nhận phù hợp', 'not_found');
     swapModalBodySmoothly(function () {
       els.resultModalBody.innerHTML = '';
@@ -3322,6 +3543,10 @@
 
     if (els.fullnameInput) {
       els.fullnameInput.classList.add('is-valid');
+      // Ẩn bàn phím ảo trên điện thoại khi gửi tra cứu để bottom-sheet mở toàn khung
+      if (isTouchCoarsePointer() && document.activeElement === els.fullnameInput) {
+        els.fullnameInput.blur();
+      }
     }
     syncStepCompletionUI();
 
@@ -3499,6 +3724,7 @@
       document.querySelector('main'),
       document.querySelector('footer'),
       els.inappBanner,
+      els.mobileDock,
       els.backToTop,
     ];
     bgTargets.forEach(function (el) {
@@ -3516,6 +3742,11 @@
   function setMobileNav(open, restoreFocus) {
     if (!els.navMenu || !els.navToggle || !els.navBackdrop) return;
     if (open && els.header) {
+      if (state.headerHidden) {
+        state.headerHidden = false;
+        els.header.classList.remove('is-scroll-hidden');
+        document.documentElement.classList.remove('header-is-hidden');
+      }
       const headerBottom = Math.max(0, Math.round(els.header.getBoundingClientRect().bottom));
       document.documentElement.style.setProperty('--nav-drawer-top', headerBottom + 'px');
     }
@@ -3681,6 +3912,18 @@
           link.removeAttribute('aria-current');
         }
       });
+      if (els.mobileDockLinks && els.mobileDockLinks.length) {
+        const dockTarget = targetId === 'guide' ? 'programs' : targetId;
+        els.mobileDockLinks.forEach(function (item) {
+          const isMatch = (item.dataset.dockTarget || '') === dockTarget;
+          item.classList.toggle('is-active', isMatch);
+          if (isMatch) {
+            item.setAttribute('aria-current', 'location');
+          } else {
+            item.removeAttribute('aria-current');
+          }
+        });
+      }
       return activeLinkEl;
     }
 
@@ -3810,7 +4053,55 @@
 
       if (els.header) {
         els.header.classList.toggle('is-scrolled', scrollY > 12);
+        const delta = scrollY - state.lastScrollY;
+        const canHideHeader =
+          !isReducedMotionPreferred() &&
+          !(els.navMenu && els.navMenu.classList.contains('is-open')) &&
+          !(els.resultModal && !els.resultModal.hidden) &&
+          !els.header.contains(document.activeElement);
+
+        if (!canHideHeader || scrollY <= 120) {
+          if (state.headerHidden) {
+            state.headerHidden = false;
+            els.header.classList.remove('is-scroll-hidden');
+            document.documentElement.classList.remove('header-is-hidden');
+          }
+        } else if (delta > 10 && scrollY > 160 && !navClickTargetId) {
+          if (!state.headerHidden) {
+            state.headerHidden = true;
+            els.header.classList.add('is-scroll-hidden');
+            document.documentElement.classList.add('header-is-hidden');
+          }
+        } else if (delta < -6) {
+          if (state.headerHidden) {
+            state.headerHidden = false;
+            els.header.classList.remove('is-scroll-hidden');
+            document.documentElement.classList.remove('header-is-hidden');
+          }
+        }
         state.lastScrollY = scrollY;
+      }
+
+      if (els.guideGrid) {
+        if (isReducedMotionPreferred()) {
+          els.guideGrid.style.setProperty('--guide-progress', '1');
+          els.guideGrid.querySelectorAll('.guide-card').forEach(function (card) {
+            card.classList.add('is-step-reached');
+          });
+        } else {
+          const rect = els.guideGrid.getBoundingClientRect();
+          const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+          const startY = vh * 0.88;
+          const endY = vh * 0.24;
+          const rawProgress = (startY - rect.top) / Math.max(1, startY - endY);
+          const progress = Math.min(1, Math.max(0, rawProgress));
+          els.guideGrid.style.setProperty('--guide-progress', progress.toFixed(3));
+          const stepThresholds = [0.12, 0.46, 0.78];
+          els.guideGrid.querySelectorAll('.guide-card').forEach(function (card, idx) {
+            const threshold = stepThresholds[idx] !== undefined ? stepThresholds[idx] : 0.5;
+            card.classList.toggle('is-step-reached', progress >= threshold);
+          });
+        }
       }
 
       if (els.scrollProgress) {
@@ -3997,6 +4288,43 @@
         setFieldError('');
         syncStepCompletionUI();
         els.fullnameInput.focus();
+      });
+    }
+
+    if (els.heroTicker && els.heroTickerBtn) {
+      els.heroTicker.addEventListener('mouseenter', function () {
+        state.tickerPaused = true;
+      });
+      els.heroTicker.addEventListener('mouseleave', function () {
+        state.tickerPaused = false;
+      });
+      els.heroTicker.addEventListener('focusin', function () {
+        state.tickerPaused = true;
+      });
+      els.heroTicker.addEventListener('focusout', function (e) {
+        if (!els.heroTicker.contains(e.relatedTarget)) {
+          state.tickerPaused = false;
+        }
+      });
+      els.heroTickerBtn.addEventListener('click', function () {
+        const pid = els.heroTickerBtn.dataset.programId;
+        if (!pid) return;
+        const found = state.programs.find(function (p) {
+          return p.id === pid;
+        });
+        if (found) {
+          selectProgramAndScroll(found);
+        }
+      });
+    }
+
+    if (els.header) {
+      els.header.addEventListener('focusin', function () {
+        if (state.headerHidden) {
+          state.headerHidden = false;
+          els.header.classList.remove('is-scroll-hidden');
+          document.documentElement.classList.remove('header-is-hidden');
+        }
       });
     }
 
@@ -4272,14 +4600,56 @@
       }
     });
 
+    if (els.mobileDockLinks && els.mobileDockLinks.length) {
+      els.mobileDockLinks.forEach(function (item) {
+        item.addEventListener('click', function (e) {
+          const targetId = item.dataset.dockTarget || '';
+          if (targetId && typeof state.selectNavSection === 'function') {
+            state.selectNavSection(targetId);
+          }
+          if (targetId === 'lookup' && els.lookupCard) {
+            const rect = els.lookupCard.getBoundingClientRect();
+            const alreadyNearForm = rect.top >= 0 && rect.top <= window.innerHeight * 0.45;
+            if (alreadyNearForm) {
+              e.preventDefault();
+              if (els.programSelect && !els.programSelect.value && !els.programSelect.disabled) {
+                els.programSelect.focus();
+              } else if (els.fullnameInput) {
+                els.fullnameInput.focus();
+              }
+            }
+          }
+        });
+      });
+    }
+
     if (window.visualViewport) {
+      let baseViewportHeight = Math.max(
+        window.innerHeight || 0,
+        Math.round(window.visualViewport.height || 0)
+      );
       const syncVisualViewport = function () {
-        const h = Math.round(window.visualViewport.height || window.innerHeight);
-        if (h > 200) {
-          document.documentElement.style.setProperty('--vvh', h + 'px');
+        const vvHeight = Math.round(window.visualViewport.height || window.innerHeight);
+        if (vvHeight > 200) {
+          document.documentElement.style.setProperty('--vvh', vvHeight + 'px');
         }
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        const isInputFocused =
+          activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
+        if (!isInputFocused && vvHeight > baseViewportHeight - 40) {
+          baseViewportHeight = Math.max(vvHeight, window.innerHeight || 0);
+        }
+        const heightDrop = baseViewportHeight - vvHeight;
+        const isKeyboardOpen =
+          window.innerWidth <= 900 &&
+          ((isInputFocused && heightDrop > 110) || heightDrop > 160);
+        document.documentElement.classList.toggle('is-keyboard-open', isKeyboardOpen);
       };
       window.visualViewport.addEventListener('resize', syncVisualViewport);
+      window.addEventListener('focusin', syncVisualViewport);
+      window.addEventListener('focusout', function () {
+        window.setTimeout(syncVisualViewport, 120);
+      });
       syncVisualViewport();
     }
 
@@ -4293,6 +4663,8 @@
       clearSearchMemCache();
       clearSearchLoadingTimers();
       clearErrorCountdownTimer();
+      clearHeroTickerTimers();
+      if (state.statCountFrame) window.cancelAnimationFrame(state.statCountFrame);
       if (state.healthInitialTimer) window.clearTimeout(state.healthInitialTimer);
       if (state.healthPollTimer) window.clearInterval(state.healthPollTimer);
       if (state.highlightTimer) window.clearTimeout(state.highlightTimer);
@@ -4434,6 +4806,9 @@
             if (typeof state.recalcLayout === 'function') {
               state.recalcLayout();
             }
+            if (typeof state.updateFaqRail === 'function') {
+              state.updateFaqRail();
+            }
           };
 
           return;
@@ -4486,6 +4861,9 @@
           animStateMap.delete(item);
           if (typeof state.recalcLayout === 'function') {
             state.recalcLayout();
+          }
+          if (typeof state.updateFaqRail === 'function') {
+            state.updateFaqRail(item);
           }
           const rect = item.getBoundingClientRect();
           if (rect.bottom > window.innerHeight - 16 || rect.top < 80) {
@@ -4643,6 +5021,11 @@
       if (typeof state.recalcLayout === 'function') {
         state.recalcLayout();
       }
+      if (typeof state.updateFaqRail === 'function') {
+        window.requestAnimationFrame(function () {
+          state.updateFaqRail();
+        });
+      }
     }
 
     els.faqSearchInput.addEventListener('input', function () {
@@ -4762,6 +5145,18 @@
       if (typeof state.cancelAllFaqAnimations === 'function') {
         state.cancelAllFaqAnimations();
       }
+      clearHeroTickerTimers();
+      if (state.headerHidden && els.header) {
+        state.headerHidden = false;
+        els.header.classList.remove('is-scroll-hidden');
+        document.documentElement.classList.remove('header-is-hidden');
+      }
+      if (els.guideGrid) {
+        els.guideGrid.style.setProperty('--guide-progress', '1');
+        els.guideGrid.querySelectorAll('.guide-card').forEach(function (card) {
+          card.classList.add('is-step-reached');
+        });
+      }
       clearModalErrorShake();
     };
     if (typeof mq.addEventListener === 'function') {
@@ -4771,11 +5166,296 @@
     }
   }
 
+  function initFaqRail() {
+    if (!els.faqRailThumb) return;
+    const stack = document.querySelector('.faq-items-stack');
+    if (!stack) return;
+    const items = Array.from(stack.querySelectorAll('details.faq-item'));
+    if (!items.length) return;
+
+    function moveThumbTo(targetItem) {
+      if (!els.faqRailThumb) return;
+      const visibleItems = items.filter(function (el) {
+        return !el.hidden;
+      });
+      if (!visibleItems.length) {
+        els.faqRailThumb.classList.remove('is-ready');
+        return;
+      }
+      let active =
+        targetItem && !targetItem.hidden
+          ? targetItem
+          : visibleItems.find(function (el) {
+              return el.open && !el.classList.contains('is-closing');
+            }) || visibleItems[0];
+      if (!active) return;
+
+      const stackRect = stack.getBoundingClientRect();
+      const itemRect = active.getBoundingClientRect();
+      if (!stackRect.height || !itemRect.height) return;
+
+      const topOffset = Math.max(0, Math.round(itemRect.top - stackRect.top));
+      const thumbHeight = Math.max(36, Math.round(itemRect.height));
+      els.faqRailThumb.style.transform = 'translate3d(0, ' + topOffset + 'px, 0)';
+      els.faqRailThumb.style.height = thumbHeight + 'px';
+      els.faqRailThumb.classList.add('is-ready');
+    }
+
+    state.updateFaqRail = moveThumbTo;
+
+    items.forEach(function (item) {
+      item.addEventListener('mouseenter', function () {
+        moveThumbTo(item);
+      });
+      item.addEventListener('focusin', function () {
+        moveThumbTo(item);
+      });
+      item.addEventListener('toggle', function () {
+        moveThumbTo(item.open ? item : null);
+      });
+    });
+
+    stack.addEventListener('mouseleave', function () {
+      moveThumbTo(null);
+    });
+
+    window.addEventListener(
+      'resize',
+      function () {
+        moveThumbTo(null);
+      },
+      { passive: true }
+    );
+
+    window.requestAnimationFrame(function () {
+      moveThumbTo(null);
+    });
+  }
+
+  function initCardSpotlight() {
+    if (
+      isReducedMotionPreferred() ||
+      !window.matchMedia ||
+      !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    ) {
+      return;
+    }
+    const selector = '.program-card, .guide-card, .contact-card:not(.contact-card--highlight)';
+    let pendingCard = null;
+    let lastClientX = 0;
+    let lastClientY = 0;
+    let rafId = 0;
+
+    function flushSpotlight() {
+      rafId = 0;
+      if (!pendingCard) return;
+      const rect = pendingCard.getBoundingClientRect();
+      if (rect.width && rect.height) {
+        const x = Math.round(lastClientX - rect.left);
+        const y = Math.round(lastClientY - rect.top);
+        pendingCard.style.setProperty('--spot-x', x + 'px');
+        pendingCard.style.setProperty('--spot-y', y + 'px');
+      }
+    }
+
+    document.addEventListener(
+      'pointermove',
+      function (e) {
+        const card = e.target && e.target.closest ? e.target.closest(selector) : null;
+        if (!card) {
+          pendingCard = null;
+          return;
+        }
+        pendingCard = card;
+        lastClientX = e.clientX;
+        lastClientY = e.clientY;
+        if (!rafId) {
+          rafId = window.requestAnimationFrame(flushSpotlight);
+        }
+      },
+      { passive: true }
+    );
+  }
+
+  function initModalSwipeToDismiss() {
+    if (!els.resultModal) return;
+    const dialog = els.resultModal.querySelector('.modal-dialog');
+    const header = els.resultModal.querySelector('.modal-header');
+    const body = els.resultModalBody;
+    const backdrop = els.resultModalBackdrop;
+    if (!dialog || !header) return;
+
+    let tracking = false;
+    let dragging = false;
+    let startY = 0;
+    let startX = 0;
+    let currentDy = 0;
+    let startTime = 0;
+
+    function resetDragVisual(animateBack) {
+      dialog.classList.remove('is-dragging');
+      if (backdrop) backdrop.classList.remove('is-dragging');
+      if (animateBack) {
+        dialog.style.transform = '';
+        if (backdrop) backdrop.style.opacity = '';
+      }
+    }
+
+    function canStartSwipe(target) {
+      if (window.innerWidth > 640) return false;
+      if (state.isSearching || els.resultModal.hidden || !els.resultModal.classList.contains('is-open')) {
+        return false;
+      }
+      if (target && target.closest && target.closest('button, a, input, select')) {
+        return false;
+      }
+      if (header.contains(target)) return true;
+      if (body && body.contains(target) && body.scrollTop <= 0) return true;
+      return false;
+    }
+
+    dialog.addEventListener(
+      'touchstart',
+      function (e) {
+        if (!e.touches || e.touches.length !== 1) return;
+        if (!canStartSwipe(e.target)) return;
+        tracking = true;
+        dragging = false;
+        startY = e.touches[0].clientY;
+        startX = e.touches[0].clientX;
+        currentDy = 0;
+        startTime = Date.now();
+      },
+      { passive: true }
+    );
+
+    dialog.addEventListener(
+      'touchmove',
+      function (e) {
+        if (!tracking || !e.touches || e.touches.length !== 1) return;
+        const dy = e.touches[0].clientY - startY;
+        const dx = Math.abs(e.touches[0].clientX - startX);
+
+        if (!dragging) {
+          if (dy < 8 || (dx > dy && dx > 10)) {
+            if (dy < -8 || dx > 14) tracking = false;
+            return;
+          }
+          if (body && body.contains(e.target) && body.scrollTop > 0) {
+            tracking = false;
+            return;
+          }
+          dragging = true;
+          dialog.classList.add('is-dragging');
+          if (backdrop) backdrop.classList.add('is-dragging');
+        }
+
+        if (dy > 0) {
+          currentDy = dy;
+          if (e.cancelable) e.preventDefault();
+          dialog.style.transform = 'translate3d(0, ' + Math.round(dy) + 'px, 0)';
+          if (backdrop) {
+            backdrop.style.opacity = String(Math.max(0.18, 1 - dy / 340).toFixed(3));
+          }
+        }
+      },
+      { passive: false }
+    );
+
+    function finishSwipe() {
+      if (!tracking) return;
+      tracking = false;
+      if (!dragging) return;
+      dragging = false;
+      const elapsed = Math.max(1, Date.now() - startTime);
+      const velocity = currentDy / elapsed;
+      const shouldDismiss = currentDy > 95 || (currentDy > 42 && velocity > 0.55);
+
+      if (shouldDismiss) {
+        dialog.classList.remove('is-dragging');
+        if (backdrop) backdrop.classList.remove('is-dragging');
+        dialog.style.transform = '';
+        if (backdrop) backdrop.style.opacity = '';
+        closeModalElement(els.resultModal);
+      } else {
+        resetDragVisual(true);
+      }
+      currentDy = 0;
+    }
+
+    dialog.addEventListener('touchend', finishSwipe, { passive: true });
+    dialog.addEventListener('touchcancel', finishSwipe, { passive: true });
+  }
+
+  function initResponsiveImageFallback() {
+    function applyFallback(img) {
+      if (!img || img.dataset.fallbackApplied === '1') return;
+      const fallbackSrc = img.getAttribute('data-fallback-src');
+      if (!fallbackSrc) return;
+      img.dataset.fallbackApplied = '1';
+      const picture = img.closest('picture');
+      if (picture) {
+        picture.querySelectorAll('source').forEach(function (srcEl) {
+          srcEl.remove();
+        });
+      }
+      img.removeAttribute('srcset');
+      img.removeAttribute('sizes');
+      img.src = fallbackSrc;
+    }
+
+    document.querySelectorAll('img[data-fallback-src]').forEach(function (img) {
+      img.addEventListener('error', function () {
+        applyFallback(img);
+      });
+      if (img.complete && img.naturalWidth === 0) {
+        applyFallback(img);
+      }
+    });
+  }
+
+  function syncRuntimeSocialMeta() {
+    try {
+      const configuredSiteUrl =
+        typeof CONFIG.siteUrl === 'string' && /^https?:\/\//i.test(CONFIG.siteUrl.trim())
+          ? CONFIG.siteUrl.trim().replace(/\/+$/, '')
+          : '';
+      const origin =
+        configuredSiteUrl ||
+        (window.location && /^https?:$/i.test(window.location.protocol)
+          ? window.location.origin.replace(/\/+$/, '')
+          : '');
+      if (!origin) return;
+
+      const canonical = document.querySelector('link[rel="canonical"]');
+      if (canonical && /YOUR-DOMAIN/i.test(canonical.getAttribute('href') || '')) {
+        canonical.setAttribute('href', origin + '/');
+      }
+      document
+        .querySelectorAll(
+          'meta[property="og:url"], meta[property="og:image"], meta[property="og:image:secure_url"], meta[name="twitter:image"]'
+        )
+        .forEach(function (meta) {
+          const val = meta.getAttribute('content') || '';
+          if (/YOUR-DOMAIN/i.test(val)) {
+            meta.setAttribute('content', val.replace(/^https?:\/\/YOUR-DOMAIN/i, origin));
+          }
+        });
+    } catch (_) {
+      // Bỏ qua nếu môi trường không hỗ trợ
+    }
+  }
+
   function init() {
+    initResponsiveImageFallback();
+    syncRuntimeSocialMeta();
     bindEvents();
     initMicroInteractions();
+    initCardSpotlight();
+    initModalSwipeToDismiss();
     initFaqAccordion();
     initFaqSearch();
+    initFaqRail();
     initScrollAndReveal();
     initAmbientViewportObserver();
     initReducedMotionListener();

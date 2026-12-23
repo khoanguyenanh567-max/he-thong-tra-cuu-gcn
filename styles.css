@@ -4,6 +4,12 @@
    Hệ thống thiết kế: Modern Corporate – Clean, Premium & Professional
    ========================================================================== */
 
+@property --cemiar-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
 :root {
   /* 1. Bảng màu nhận diện cốt lõi */
   --color-white: #ffffff;
@@ -6260,4 +6266,1391 @@ section[id],
     background: var(--color-primary-dark);
     color: var(--color-white);
   }
+}
+
+/* ==========================================================================
+   Nâng cấp v22 — UX/UI & Animation chọn lọc theo cảm hứng Cemiar
+   Giữ nguyên 100% font Montserrat & bảng màu nhận diện ĐTN – HSV ĐH Tây Nguyên
+   ========================================================================== */
+
+/* 1. Smart Scroll-Direction Header & Frosted Floating Mobile Drawer */
+.site-header {
+  transition:
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 280ms ease,
+    box-shadow var(--transition-base),
+    background-color var(--transition-base),
+    border-color var(--transition-base);
+}
+
+.site-header.is-scroll-hidden {
+  transform: translate3d(0, -100%, 0);
+  opacity: 0.96;
+  box-shadow: none;
+}
+
+html.header-is-hidden .faq-sidebar {
+  top: 28px;
+}
+
+.faq-sidebar {
+  transition: top 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (max-width: 1200px) {
+  .site-header {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+  }
+
+  .site-nav {
+    top: calc(var(--nav-drawer-top, var(--header-height)) + 10px);
+    right: 12px;
+    bottom: auto;
+    width: min(336px, calc(100vw - 24px));
+    max-height: calc(100vh - var(--nav-drawer-top, 80px) - 24px);
+    padding: 18px 16px 20px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(22px) saturate(170%);
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    border: 1px solid rgba(22, 138, 155, 0.22);
+    box-shadow:
+      0 20px 54px rgba(12, 27, 42, 0.18),
+      0 4px 14px rgba(22, 138, 155, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    opacity: 0;
+    transform: translate3d(0, -12px, 0) scale(0.97);
+    transform-origin: top right;
+    transition:
+      transform 240ms cubic-bezier(0.4, 0, 1, 1),
+      opacity 200ms ease,
+      visibility 0s linear 240ms;
+  }
+
+  .site-nav.is-open {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition:
+      transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 260ms ease,
+      visibility 0s linear 0s;
+  }
+
+  .nav-link {
+    border: 1px solid transparent;
+  }
+
+  .nav-link.is-active {
+    border-color: rgba(22, 138, 155, 0.2);
+  }
+}
+
+/* 2. Directional Left-Origin Underline Hover (Cemiar [underline-hover]) */
+.footer-links a,
+.faq-note-card__link,
+.faq-inline-link {
+  position: relative;
+}
+
+.footer-links a::after,
+.faq-note-card__link::after,
+.faq-inline-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: currentColor;
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0.85;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.footer-links a::after {
+  background: var(--color-primary-light);
+}
+
+.footer-links a:hover::after,
+.footer-links a:focus-visible::after,
+.faq-note-card__link:hover::after,
+.faq-note-card__link:focus-visible::after,
+.faq-inline-link:hover::after,
+.faq-inline-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.faq-inline-link {
+  text-decoration: none;
+}
+
+/* 3. Editorial Vertical Accent Tick cho Section Eyebrow */
+.section-eyebrow {
+  gap: 9px;
+  padding: 6px 15px 6px 12px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(22, 138, 155, 0.22);
+  box-shadow: 0 2px 10px rgba(20, 40, 61, 0.04);
+}
+
+.section-eyebrow::before {
+  width: 2.5px;
+  height: 12px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--color-primary-light) 0%, var(--color-primary-dark) 100%);
+}
+
+/* 4. Hero Dual-Segment Glass Pill Badge */
+.hero-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  padding: 4px;
+  margin-bottom: 22px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid rgba(22, 138, 155, 0.24);
+  box-shadow:
+    0 4px 16px rgba(20, 40, 61, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  max-width: 100%;
+}
+
+.hero-badge-pill__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--gradient-navy-card);
+  color: var(--color-white);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.hero-badge-pill__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-primary-light);
+  box-shadow: 0 0 0 3px rgba(127, 201, 214, 0.28);
+}
+
+.hero-badge-pill__label {
+  padding: 5px 14px 5px 12px;
+  font-size: 0.77rem;
+  font-weight: 700;
+  color: var(--color-navy);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 5. Hero Vertical Slot-Machine Program Ticker */
+.hero-ticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(640px, 100%);
+  margin: 22px auto 0;
+  padding: 6px 8px 6px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  border: 1px solid rgba(22, 138, 155, 0.24);
+  box-shadow:
+    0 6px 20px rgba(20, 40, 61, 0.055),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.hero-ticker:hover,
+.hero-ticker:focus-within {
+  border-color: var(--color-primary);
+  box-shadow:
+    0 8px 24px rgba(22, 138, 155, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.hero-ticker__label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-primary-dark);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.hero-ticker__sep {
+  width: 1px;
+  height: 16px;
+  background: rgba(22, 138, 155, 0.28);
+  flex-shrink: 0;
+}
+
+.hero-ticker__viewport {
+  position: relative;
+  overflow: hidden;
+  height: 30px;
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+}
+
+.hero-ticker__item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  height: 30px;
+  padding: 0 8px 0 2px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-navy);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: left;
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  transition:
+    transform 420ms cubic-bezier(0.76, 0, 0.24, 1),
+    opacity 320ms ease,
+    color var(--transition-fast);
+}
+
+.hero-ticker__item:disabled {
+  cursor: default;
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.hero-ticker__item:not(:disabled):hover {
+  color: var(--color-primary-dark);
+}
+
+.hero-ticker__item.is-leaving {
+  transform: translate3d(0, -100%, 0);
+  opacity: 0;
+}
+
+.hero-ticker__item.is-entering {
+  transform: translate3d(0, 100%, 0);
+  opacity: 0;
+  transition: none;
+}
+
+.hero-ticker__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hero-ticker__arrow {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-surface-soft);
+  color: var(--color-primary-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+}
+
+.hero-ticker__arrow svg {
+  width: 12px;
+  height: 12px;
+}
+
+.hero-ticker__item:disabled .hero-ticker__arrow {
+  opacity: 0.4;
+}
+
+.hero-ticker__item:not(:disabled):hover .hero-ticker__arrow {
+  background: var(--color-primary);
+  color: var(--color-white);
+  transform: translateX(2px);
+}
+
+/* 6. Hero Staggered Editorial Entrance (không chặn hiển thị bằng splash curtain) */
+@keyframes cemiarHeroReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+html.js [data-hero-anim] {
+  animation: cemiarHeroReveal 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html.js [data-hero-anim="1"] { animation-delay: 20ms; }
+html.js [data-hero-anim="2"] { animation-delay: 90ms; }
+html.js [data-hero-anim="3"] { animation-delay: 160ms; }
+html.js [data-hero-anim="4"] { animation-delay: 230ms; }
+html.js [data-hero-anim="5"] { animation-delay: 290ms; }
+
+/* 7. Conic-Gradient Traveling Border Beam (@property --cemiar-angle) */
+@keyframes cemiarBorderSpin {
+  0% {
+    --cemiar-angle: 0deg;
+  }
+  100% {
+    --cemiar-angle: 360deg;
+  }
+}
+
+.lookup-card::after,
+.stats-panel::after,
+.contact-card--highlight::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--cemiar-angle),
+    transparent 0deg,
+    transparent 245deg,
+    rgba(127, 201, 214, 0.42) 292deg,
+    rgba(22, 138, 155, 0.95) 332deg,
+    rgba(127, 201, 214, 0.95) 348deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.72;
+  animation: cemiarBorderSpin 4.6s linear infinite;
+  animation-play-state: paused;
+  transition: opacity var(--transition-base);
+}
+
+.stats-panel::after,
+.contact-card--highlight::after {
+  background: conic-gradient(
+    from var(--cemiar-angle),
+    transparent 0deg,
+    transparent 235deg,
+    rgba(127, 201, 214, 0.32) 286deg,
+    rgba(127, 201, 214, 0.96) 334deg,
+    rgba(255, 255, 255, 0.75) 348deg,
+    transparent 360deg
+  );
+  animation-duration: 5.2s;
+}
+
+.lookup-card:focus-within::after,
+.lookup-card.is-searching::after {
+  opacity: 1;
+  animation-duration: 2.8s;
+}
+
+section.is-in-view .lookup-card::after,
+section.is-in-view .stats-panel::after,
+section.is-in-view .contact-card--highlight::after {
+  animation-play-state: running;
+}
+
+html.is-page-hidden .lookup-card::after,
+html.is-page-hidden .stats-panel::after,
+html.is-page-hidden .contact-card--highlight::after,
+html.is-page-hidden .btn-nav-cta::after,
+html.is-page-hidden .btn-primary::after {
+  animation-play-state: paused !important;
+}
+
+/* Viền ánh sáng chạy nhẹ trên nút CTA chính khi hover/focus */
+.btn-nav-cta::after,
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--cemiar-angle),
+    transparent 0deg,
+    transparent 220deg,
+    rgba(127, 201, 214, 0.5) 280deg,
+    rgba(255, 255, 255, 0.92) 338deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+
+.btn-nav-cta:hover::after,
+.btn-nav-cta:focus-visible::after,
+.btn-primary:hover:not(:disabled):not(.is-disabled-soft)::after,
+.btn-primary:focus-visible:not(:disabled):not(.is-disabled-soft)::after {
+  opacity: 1;
+  animation: cemiarBorderSpin 2.6s linear infinite;
+}
+
+/* 8. Scroll-Scrubbed Progress Connector & SVG Step Rings trong #guide */
+.guide-grid {
+  --guide-progress: 0;
+}
+
+.guide-grid::after {
+  transform: scaleX(var(--guide-progress, 0));
+  transition: transform 140ms linear;
+  background: linear-gradient(90deg, var(--color-primary-dark) 0%, var(--color-primary) 65%, var(--color-primary-light) 100%);
+  box-shadow: 0 0 10px rgba(22, 138, 155, 0.35);
+}
+
+.guide-card__icon {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+}
+
+.guide-card__ring {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.guide-card__ring-bg {
+  opacity: 0.16;
+}
+
+.guide-card__ring-fill {
+  stroke-dasharray: 164;
+  stroke-dashoffset: 164;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 680ms cubic-bezier(0.22, 1, 0.36, 1), stroke var(--transition-fast);
+}
+
+.guide-card.is-step-reached .guide-card__ring-fill,
+.guide-card:hover .guide-card__ring-fill {
+  stroke-dashoffset: 0;
+}
+
+.guide-card.is-step-reached {
+  border-color: rgba(22, 138, 155, 0.34);
+}
+
+.guide-card:hover .guide-card__ring-fill {
+  stroke: var(--color-primary-light);
+}
+
+/* 9. Interactive Sliding Vertical Rail trong #faq (Cemiar Section 8) */
+.faq-items-shell {
+  position: relative;
+  display: grid;
+  grid-template-columns: 4px minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+
+.faq-rail {
+  position: relative;
+  width: 4px;
+  border-radius: var(--radius-pill);
+  background: rgba(22, 138, 155, 0.14);
+  overflow: hidden;
+}
+
+.faq-rail__thumb {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 56px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, var(--color-primary-light) 0%, var(--color-primary) 55%, var(--color-primary-dark) 100%);
+  box-shadow: 0 0 12px rgba(22, 138, 155, 0.38);
+  transform: translate3d(0, 0, 0);
+  opacity: 0;
+  transition:
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease;
+}
+
+.faq-rail__thumb.is-ready {
+  opacity: 1;
+}
+
+.faq-items-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* 10. Subtle Cursor-Following Luminous Surface Spotlight (Desktop Fine Pointers) */
+@media (hover: hover) and (pointer: fine) {
+  .program-card::after {
+    inset: 0;
+    right: auto;
+    bottom: auto;
+    width: auto;
+    height: auto;
+    border-radius: inherit;
+    background: radial-gradient(
+      260px circle at var(--spot-x, 85%) var(--spot-y, 85%),
+      rgba(127, 201, 214, 0.24),
+      rgba(22, 138, 155, 0.06) 44%,
+      transparent 72%
+    );
+  }
+
+  .guide-card::after,
+  .contact-card:not(.contact-card--highlight)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      280px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      rgba(127, 201, 214, 0.2),
+      transparent 68%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 260ms ease;
+    z-index: 0;
+  }
+
+  .guide-card:hover::after,
+  .contact-card:not(.contact-card--highlight):hover::after {
+    opacity: 1;
+  }
+}
+
+/* 11. Responsive điều chỉnh cho các thành phần mới */
+@media (max-width: 767px) {
+  .hero-badge-pill {
+    margin-bottom: 14px;
+    padding: 3px;
+  }
+
+  .hero-badge-pill__tag {
+    padding: 4px 9px;
+    font-size: 0.65rem;
+  }
+
+  .hero-badge-pill__label {
+    padding: 4px 10px 4px 8px;
+    font-size: 0.7rem;
+  }
+
+  .hero-ticker {
+    margin-top: 14px;
+    width: 100%;
+    padding: 5px 6px 5px 12px;
+    gap: 8px;
+  }
+
+  .hero-ticker__label {
+    font-size: 0.64rem;
+  }
+
+  .hero-ticker__item {
+    font-size: 0.77rem;
+  }
+
+  .faq-items-shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .faq-rail {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-badge-pill__label {
+    max-width: 56vw;
+  }
+
+  .hero-ticker__label {
+    display: none;
+  }
+
+  .hero-ticker__sep {
+    display: none;
+  }
+}
+
+/* 12. Tôn trọng tuyệt đối prefers-reduced-motion cho toàn bộ nâng cấp v22 */
+@media (prefers-reduced-motion: reduce) {
+  html.js [data-hero-anim] {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .lookup-card::after,
+  .stats-panel::after,
+  .contact-card--highlight::after,
+  .btn-nav-cta::after,
+  .btn-primary::after {
+    animation: none !important;
+    display: none !important;
+  }
+
+  .site-header.is-scroll-hidden {
+    transform: none !important;
+  }
+
+  .guide-card__ring-fill {
+    stroke-dashoffset: 0 !important;
+    transition: none !important;
+  }
+
+  .hero-ticker__item,
+  .faq-rail__thumb {
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Nâng cấp v23 — Tối ưu chuyên sâu UX/UI trên điện thoại (Mobile-First Polish)
+   Giữ nguyên 100% font Montserrat & bảng màu nhận diện ĐTN – HSV ĐH Tây Nguyên
+   ========================================================================== */
+
+/* 1. Phản hồi chạm mượt kiểu ứng dụng (loại bỏ khung xám tap-highlight mặc định) */
+.mobile-dock__item,
+.program-card,
+.program-card__trigger,
+.btn-primary,
+.btn-nav-cta,
+.btn-outline-sm,
+.btn-outline-md,
+.btn-icon-subtle,
+.btn-result-primary,
+.btn-result-secondary,
+.btn-result-copy,
+.btn-hotline-call,
+.btn-hotline-copy,
+.btn-banner-copy,
+.btn-banner-dismiss,
+.faq-question,
+.fanpage-item__link,
+.hero-ticker__item,
+.nav-link,
+.nav-toggle,
+.modal-close-btn,
+.back-to-top {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* 2. Mobile Bottom Quick-Nav Dock (ẩn trên desktop, chỉ hiển thị trên điện thoại <= 767px) */
+.mobile-dock {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  /* Hỗ trợ safe-area tai thỏ / Dynamic Island */
+  .inapp-banner {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .inapp-banner__inner {
+    gap: 10px;
+    padding-top: 8px;
+    padding-bottom: 10px;
+  }
+
+  .inapp-banner__text {
+    font-size: 0.76rem;
+    line-height: 1.44;
+    gap: 8px;
+  }
+
+  .inapp-banner__actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+
+  .btn-banner-copy,
+  .btn-banner-dismiss {
+    min-height: 40px;
+    justify-content: center;
+    padding: 6px 12px;
+  }
+
+  .site-header {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .header-inner {
+    min-height: 60px;
+    gap: 10px;
+  }
+
+  /* Thanh điều hướng đáy vùng ngón cái (Thumb-zone Frosted Dock) */
+  .mobile-dock {
+    position: fixed;
+    left: max(12px, env(safe-area-inset-left, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    z-index: 940;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    padding: 5px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(22px) saturate(175%);
+    -webkit-backdrop-filter: blur(22px) saturate(175%);
+    border: 1px solid rgba(22, 138, 155, 0.22);
+    box-shadow:
+      0 12px 32px rgba(12, 27, 42, 0.14),
+      0 2px 8px rgba(22, 138, 155, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+    transition:
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 220ms ease;
+  }
+
+  body.modal-open .mobile-dock,
+  body.nav-open .mobile-dock,
+  html.is-keyboard-open .mobile-dock {
+    transform: translate3d(0, calc(100% + 24px), 0);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .mobile-dock__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 50px;
+    padding: 6px 4px;
+    border-radius: 15px;
+    color: var(--color-text-muted);
+    font-size: 0.66rem;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+    transition:
+      background-color 200ms ease,
+      color 200ms ease,
+      transform 140ms ease;
+  }
+
+  .mobile-dock__item:active {
+    transform: scale(0.94);
+  }
+
+  .mobile-dock__icon {
+    width: 20px;
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mobile-dock__icon svg {
+    width: 19px;
+    height: 19px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .mobile-dock__label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  .mobile-dock__item.is-active {
+    background: var(--color-surface-soft);
+    color: var(--color-primary-dark);
+    font-weight: 800;
+    box-shadow: inset 0 0 0 1px rgba(22, 138, 155, 0.16);
+  }
+
+  .mobile-dock__item.is-active .mobile-dock__icon {
+    color: var(--color-primary);
+  }
+
+  /* Dịch chuyển Back-to-top, Toast & Footer padding tránh bị Dock che */
+  .back-to-top {
+    right: max(14px, env(safe-area-inset-right, 0px));
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    width: 44px;
+    height: 44px;
+  }
+
+  html.is-keyboard-open .back-to-top {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  .toast-container {
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .site-footer {
+    padding: 48px 0 calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .footer-inner {
+    gap: 28px;
+    padding-bottom: 28px;
+  }
+
+  .footer-bottom {
+    padding-top: 18px;
+    font-size: 0.76rem;
+    gap: 6px;
+  }
+
+  /* 3. Tối ưu Hero hiển thị gọn ngay khung nhìn đầu tiên trên điện thoại */
+  .hero-stage {
+    padding: 16px 0 46px;
+  }
+
+  .hero-stack {
+    gap: 16px;
+  }
+
+  .hero-title {
+    margin-bottom: 12px;
+    gap: 6px;
+  }
+
+  .hero-title__prefix {
+    font-size: clamp(1.12rem, 4.6vw, 1.38rem);
+    line-height: 1.24;
+  }
+
+  .hero-title__accent {
+    font-size: clamp(1.44rem, 6.2vw, 1.92rem);
+    line-height: 1.24;
+  }
+
+  .hero-lead {
+    font-size: 0.87rem;
+    line-height: 1.56;
+  }
+
+  .lookup-card {
+    padding: 22px 16px 18px;
+    border-radius: 18px;
+  }
+
+  .lookup-card__header {
+    padding: 0 42px 14px;
+    margin-bottom: 16px;
+  }
+
+  .lookup-card__kicker {
+    font-size: 0.64rem;
+    margin-bottom: 3px;
+  }
+
+  .lookup-card__title {
+    font-size: 1.18rem;
+  }
+
+  .lookup-form {
+    gap: 16px;
+  }
+
+  .lookup-form__fields {
+    gap: 14px;
+  }
+
+  .form-group {
+    gap: 7px;
+  }
+
+  .form-label {
+    font-size: 0.82rem;
+  }
+
+  .form-label-link {
+    font-size: 0.72rem;
+    padding: 3px 9px;
+  }
+
+  .form-control {
+    height: 50px;
+    min-height: 50px;
+    border-radius: 12px;
+  }
+
+  .btn-primary {
+    min-height: 52px;
+    font-size: 0.93rem;
+    border-radius: 13px;
+  }
+
+  /* 4. Dải thống kê & Danh mục chương trình gọn gàng, dễ quét bằng mắt */
+  .section {
+    padding: 48px 0;
+  }
+
+  .section-programs {
+    padding-top: 52px;
+  }
+
+  .section-header {
+    margin-bottom: 22px;
+  }
+
+  .section-title {
+    font-size: clamp(1.36rem, 5.4vw, 1.68rem);
+    margin-bottom: 8px;
+  }
+
+  .section-subtitle {
+    font-size: 0.87rem;
+    line-height: 1.6;
+  }
+
+  .directory-toolbar {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .directory-search {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .directory-search__input {
+    min-height: 46px;
+    padding: 8px 44px 8px 40px;
+  }
+
+  .btn-outline-sm {
+    min-height: 46px;
+    padding: 8px 14px;
+    flex-shrink: 0;
+  }
+
+  .programs-grid {
+    gap: 12px;
+  }
+
+  .program-card {
+    padding: 16px 16px 14px;
+    gap: 11px;
+    border-radius: 16px;
+  }
+
+  .program-card__icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+  }
+
+  .program-card__icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .program-card__title {
+    font-size: 0.92rem;
+    line-height: 1.42;
+  }
+
+  .program-card__footer {
+    padding-top: 10px;
+  }
+
+  .program-card__cta {
+    font-size: 0.78rem;
+  }
+
+  /* 5. Phản hồi chạm tức thì trên thiết bị cảm ứng */
+  .program-card:active {
+    transform: scale(0.985);
+    border-color: var(--color-primary);
+    background: var(--color-surface-tint);
+  }
+
+  .fanpage-item__link {
+    min-height: 52px;
+    padding: 12px 14px;
+  }
+
+  .fanpage-item__link:active {
+    transform: scale(0.985);
+    border-color: var(--color-primary);
+  }
+
+  .fanpage-item__name {
+    font-size: 0.86rem;
+  }
+
+  .guide-card,
+  .contact-card {
+    padding: 20px 18px;
+    border-radius: 18px;
+  }
+
+  .guide-card__top {
+    margin-bottom: 14px;
+  }
+
+  .guide-card__icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .guide-card__icon svg:not(.guide-card__ring) {
+    width: 19px;
+    height: 19px;
+  }
+
+  .guide-card__title {
+    font-size: 1.02rem;
+    margin-bottom: 6px;
+  }
+
+  .guide-card__desc {
+    font-size: 0.85rem;
+    line-height: 1.62;
+    margin-bottom: 14px;
+  }
+
+  .guide-watermark {
+    font-size: 4.2rem;
+    right: 12px;
+    bottom: -10px;
+  }
+
+  /* 6. FAQ gọn gàng, tối ưu đọc trên màn hình nhỏ */
+  .faq-note-card {
+    margin-top: 18px;
+    padding: 18px 16px;
+    gap: 12px;
+  }
+
+  .faq-question {
+    padding: 15px 14px;
+    font-size: 0.88rem;
+  }
+
+  .faq-question__text {
+    gap: 10px;
+  }
+
+  .faq-question__text::before {
+    font-size: 1.2rem;
+    min-width: 1.8rem;
+  }
+
+  .faq-chevron {
+    width: 28px;
+    height: 28px;
+  }
+
+  .faq-answer {
+    padding: 0 14px;
+    font-size: 0.85rem;
+    line-height: 1.65;
+  }
+}
+
+/* 7. Thanh tiến trình cuộn dọc cho Quy trình 3 bước trên Tablet/Mobile (<= 900px) */
+@media (max-width: 900px) {
+  .guide-grid {
+    padding-left: 22px;
+  }
+
+  .guide-grid::before,
+  .guide-grid::after {
+    display: block;
+    top: 22px;
+    bottom: 22px;
+    left: 6px;
+    right: auto;
+    width: 2.5px;
+    height: auto;
+  }
+
+  .guide-grid::before {
+    background-image: linear-gradient(180deg, rgba(22, 138, 155, 0.34) 55%, transparent 45%);
+    background-size: 2.5px 12px;
+  }
+
+  .guide-grid::after {
+    border-radius: var(--radius-pill);
+    background: linear-gradient(180deg, var(--color-primary-dark) 0%, var(--color-primary) 65%, var(--color-primary-light) 100%);
+    transform-origin: top center;
+    transform: scaleY(var(--guide-progress, 0));
+  }
+}
+
+/* 8. Bottom-Sheet Modal hỗ trợ kéo xuống để đóng & bố cục nút 2+1 gọn gàng */
+@media (max-width: 640px) {
+  .modal-header {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+  }
+
+  .modal-header::before {
+    width: 44px;
+    height: 4.5px;
+    top: 9px;
+    background: rgba(20, 40, 61, 0.22);
+    transition: background-color 160ms ease, width 160ms ease;
+  }
+
+  .modal-dialog.is-dragging {
+    transition: none !important;
+    will-change: transform;
+  }
+
+  .modal-dialog.is-dragging .modal-header {
+    cursor: grabbing;
+  }
+
+  .modal-dialog.is-dragging .modal-header::before {
+    width: 54px;
+    background: var(--color-primary);
+  }
+
+  .modal-backdrop.is-dragging {
+    transition: none !important;
+  }
+
+  .modal-body {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    padding: 16px;
+  }
+
+  .modal-footer {
+    padding: 12px 16px max(14px, env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+}
+
+@media (max-width: 600px) {
+  /* Xếp 2 nút chính (Xem bản gốc + Tải xuống) song song, nút Sao chép liên kết trải ngang bên dưới */
+  .result-item {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .result-item__actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding-top: 12px;
+  }
+
+  .result-item__actions .btn-result-copy {
+    grid-column: 1 / -1;
+    min-height: 40px;
+  }
+
+  .result-item__actions .btn-result-primary,
+  .result-item__actions .btn-result-secondary {
+    padding: 10px 8px;
+    font-size: 0.8rem;
+  }
+}
+
+/* 9. Tinh chỉnh riêng cho màn hình điện thoại nhỏ (<= 540px & <= 420px) */
+@media (max-width: 540px) {
+  .brand-org {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.62rem;
+    letter-spacing: 0.015em;
+  }
+
+  .brand-system {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.84rem;
+  }
+
+  .brand-logo {
+    height: 30px;
+  }
+
+  /* Nút làm mới gọn thành nút icon 46x46 thẳng hàng cùng thanh tìm kiếm */
+  #programs-directory-refresh {
+    width: 46px;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  #programs-directory-refresh span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .modal-footer {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .modal-footer > button {
+    flex: 1 1 132px;
+    width: auto;
+  }
+
+  .modal-footer > button:last-child {
+    flex: 1.35 1 150px;
+  }
+}
+
+@media (max-width: 420px) {
+  /* Giữ bố cục 2 ô trên + 1 ô dưới gọn gàng thay vì xếp dọc dài 3 tầng */
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stat-card {
+    padding: 12px 11px;
+    gap: 9px;
+  }
+
+  .stat-card__icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .stat-card__icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .stat-card__label {
+    font-size: 0.59rem;
+    letter-spacing: 0.045em;
+  }
+
+  .stat-card__value {
+    font-size: 0.85rem;
+  }
+
+  .stat-card:nth-child(2)::before {
+    left: 0;
+    right: auto;
+    top: 18%;
+    bottom: 18%;
+    width: 1px;
+    height: auto;
+  }
+
+  .stat-card:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+
+  .stat-card:nth-child(3)::before {
+    left: 14px;
+    right: 14px;
+    top: 0;
+    bottom: auto;
+    width: auto;
+    height: 1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-dock,
+  .mobile-dock__item {
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Bổ sung v24 — Badge lý do gợi ý (matchReason) & Wrapper logo responsive
+   ========================================================================== */
+
+.brand-picture {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.footer-picture {
+  display: inline-block;
+  line-height: 0;
+}
+
+.result-item__reason {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--color-warning-bg);
+  border: 1px solid rgba(143, 84, 0, 0.22);
+  color: var(--color-warning);
+  font-size: 0.73rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.result-item__reason svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
 }
