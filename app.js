@@ -17,7 +17,7 @@
   const REQUEST_TIMEOUT_MS = Number(CONFIG.timeoutMs) > 0 ? Number(CONFIG.timeoutMs) : 30000;
   const INITIAL_VISIBLE_PROGRAMS = 6;
   const FILTER_DEBOUNCE_MS = 120;
-  const MODAL_CLOSE_DURATION_MS = 220;
+  const MODAL_CLOSE_DURATION_MS = 210;
 
   // Cấu hình tối ưu nền (cache danh mục công khai, làm ấm chỉ mục, kiểm tra sức khỏe & retry lỗi tạm thời)
   const PROGRAMS_SESSION_CACHE_KEY = 'ttn_cert_programs_cache_v1';
@@ -1588,7 +1588,7 @@
           els.heroTickerBtn.classList.remove('is-entering');
         }
       });
-    }, 340);
+    }, 195);
   }
 
   function updateHeroTicker(programs) {
@@ -2124,14 +2124,14 @@
     els.resultModal.classList.toggle('modal--from-skeleton', fromSkeleton);
 
     // Nhịp xuất hiện có thứ tự rõ ràng: header -> tóm tắt -> danh sách -> ghi chú -> chân hộp thoại
-    const listBase = fromSkeleton ? (hasNotice ? 140 : 120) : (hasNotice ? 190 : 165);
-    const step = 55;
+    const listBase = fromSkeleton ? (hasNotice ? 105 : 90) : (hasNotice ? 130 : 115);
+    const step = 42;
     const lastItemStart = listBase + Math.max(0, count - 1) * step;
-    const noteDelay = Math.min(lastItemStart + 60, 360);
-    const footerDelay = Math.max(fromSkeleton ? 185 : 220, noteDelay + 40);
+    const noteDelay = Math.min(lastItemStart + 45, 270);
+    const footerDelay = Math.max(fromSkeleton ? 145 : 175, noteDelay + 30);
 
     els.resultModal.style.setProperty('--rm-delay-list-base', listBase + 'ms');
-    els.resultModal.style.setProperty('--rm-delay-list-step', step + 'ms');
+    els.resultModal.style.setProperty('--rm-stagger-step', step + 'ms');
     els.resultModal.style.setProperty('--rm-delay-note', noteDelay + 'ms');
     els.resultModal.style.setProperty('--rm-delay-footer', footerDelay + 'ms');
   }
@@ -2278,7 +2278,7 @@
         if (exitingSkeleton.parentNode) {
           exitingSkeleton.parentNode.removeChild(exitingSkeleton);
         }
-      }, 320);
+      }, 260);
     }
 
     if (Math.abs(targetHeight - startHeight) < 4) {
@@ -2301,7 +2301,7 @@
       if (!els.resultModalBody) return;
       els.resultModalBody.classList.remove('is-height-animating');
       els.resultModalBody.style.height = '';
-    }, 300);
+    }, 265);
   }
 
   function resolveModalResultState(variant, iconType) {
@@ -3785,7 +3785,7 @@
           if (!els.navMenu.classList.contains('is-open')) {
             els.navBackdrop.hidden = true;
           }
-        }, 280);
+        }, 210);
       }
     }
     document.body.classList.toggle('nav-open', open);
@@ -3855,7 +3855,7 @@
               }
             }
           },
-          { threshold: 0.04, rootMargin: '0px 0px 40px 0px' }
+          { threshold: 0.06, rootMargin: '0px 0px -36px 0px' }
         );
 
         state.revealObserver = revealObserver;
@@ -4742,7 +4742,7 @@
           const containerAnim = answer.animate(
             [{ height: currentHeight + 'px' }, { height: '0px' }],
             {
-              duration: 250,
+              duration: 195,
               easing: 'cubic-bezier(0.4, 0, 1, 1)',
             }
           );
@@ -4756,7 +4756,7 @@
               { opacity: 0, transform: 'translateY(-4px)' },
             ],
             {
-              duration: 200,
+              duration: 160,
               easing: 'cubic-bezier(0.4, 0, 1, 1)',
               fill: 'forwards',
             }
@@ -4808,7 +4808,7 @@
         const containerAnim = answer.animate(
           [{ height: startHeight + 'px' }, { height: targetHeight + 'px' }],
           {
-            duration: 310,
+            duration: 250,
             easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
           }
         );
@@ -4819,7 +4819,7 @@
             { opacity: 1, transform: 'translateY(0)' },
           ],
           {
-            duration: 310,
+            duration: 250,
             easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
           }
         );

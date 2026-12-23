@@ -84,23 +84,23 @@
   --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-reveal: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --dur-micro: 150ms;
-  --dur-fast: 160ms;
+  --dur-micro: 140ms;
+  --dur-fast: 170ms;
   --dur-base: 220ms;
-  --dur-slow: 300ms;
+  --dur-slow: 280ms;
   --dur-enter: 240ms;
   --dur-exit: 190ms;
-  --dur-modal-in: 300ms;
+  --dur-modal-in: 260ms;
   --dur-modal-out: 200ms;
-  --dur-sheet-in: 320ms;
+  --dur-sheet-in: 290ms;
   --dur-sheet-out: 210ms;
-  --dur-backdrop: 300ms;
-  --dur-nav-indicator: 280ms;
-  --dur-reveal: 440ms;
-  --dur-reveal-card: 360ms;
+  --dur-backdrop: 260ms;
+  --dur-nav-indicator: 260ms;
+  --dur-reveal: 500ms;
+  --dur-reveal-card: 440ms;
 
   --stagger-tight: 40ms;
-  --stagger-base: 60ms;
+  --stagger-base: 65ms;
   --dist-xs: 6px;
   --dist-sm: 10px;
   --dist-md: 14px;
@@ -2109,6 +2109,35 @@ section[id],
   );
 }
 
+/* Khi Section Heading căn giữa trang: chuyển Accent Bar xuống bên dưới tiêu đề */
+.section-header--center .section-title {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 13px;
+  margin-bottom: 14px;
+}
+
+.section-header--center .section-title::before {
+  content: none;
+  display: none;
+}
+
+.section-header--center .section-title::after {
+  content: '';
+  display: block;
+  width: 52px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    90deg,
+    var(--color-primary-dark) 0%,
+    var(--color-primary) 52%,
+    var(--color-primary-light) 100%
+  );
+  flex-shrink: 0;
+}
+
 .section-subtitle {
   margin: 0;
   font-size: 0.96rem;
@@ -2124,12 +2153,24 @@ section[id],
   padding-top: 100px;
 }
 
+/* Giữ tiêu đề "Các chương trình có thể tra cứu" gọn trên 1 dòng, tự xuống hàng thanh tìm kiếm khi hẹp */
+.section-programs .section-header__copy {
+  max-width: 760px;
+  flex: 1 1 540px;
+}
+
+.section-programs .section-title {
+  font-size: clamp(1.52rem, 2.3vw, 2.04rem);
+  white-space: nowrap;
+  text-wrap: nowrap;
+}
+
 .directory-toolbar {
   display: flex;
   align-items: center;
   gap: 12px;
   flex: 1 1 380px;
-  max-width: 520px;
+  max-width: 460px;
 }
 
 .directory-search {
@@ -2690,7 +2731,7 @@ section[id],
   flex-direction: column;
   gap: 14px;
   opacity: 1;
-  transition: opacity 290ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 240ms var(--ease-out);
 }
 
 /* Lớp phủ Skeleton mờ dần khi crossfade sang kết quả thực tế (không chiếm thêm không gian layout) */
@@ -3208,7 +3249,7 @@ section[id],
   transform-origin: top center;
   transform: scaleY(0);
   opacity: 0;
-  transition: transform 280ms var(--ease-out), opacity var(--dur-base) var(--ease-out);
+  transition: transform 240ms var(--ease-out), opacity var(--dur-base) var(--ease-out);
 }
 
 .faq-item:hover {
@@ -3294,7 +3335,7 @@ section[id],
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: transform 280ms var(--ease-enter), background var(--transition-fast), color var(--transition-fast);
+  transition: transform 240ms var(--ease-out), background var(--transition-fast), color var(--transition-fast);
 }
 
 .faq-item.is-closing .faq-chevron {
@@ -3902,42 +3943,42 @@ section[id],
 }
 
 #result-modal {
-  /* Hệ thống nhịp độ 3 tầng đồng bộ cho hộp thoại kết quả (v16) */
+  /* Hệ thống nhịp độ 3 tầng đồng bộ cho hộp thoại kết quả (tinh gọn, không trễ) */
   --rm-ease-out: var(--ease-out);
   --rm-ease-soft: var(--ease-soft);
   --rm-ease-in-out: var(--ease-in-out);
 
   --rm-dur-popup: var(--dur-modal-in);
   --rm-dur-backdrop: var(--dur-modal-in);
-  --rm-dur-icon: 320ms;
-  --rm-dur-check-circle: 300ms;
-  --rm-dur-check-stroke: 420ms;
-  --rm-dur-pulse-ring: 560ms;
-  --rm-dur-loupe-tilt: 500ms;
-  --rm-dur-error-shake: 340ms;
-  --rm-dur-badge: 240ms;
-  --rm-dur-title: 260ms;
-  --rm-dur-desc: 240ms;
-  --rm-dur-meta: 240ms;
-  --rm-dur-item: 260ms;
-  --rm-dur-footer: 240ms;
+  --rm-dur-icon: 250ms;
+  --rm-dur-check-circle: 240ms;
+  --rm-dur-check-stroke: 320ms;
+  --rm-dur-pulse-ring: 460ms;
+  --rm-dur-loupe-tilt: 380ms;
+  --rm-dur-error-shake: 300ms;
+  --rm-dur-badge: 210ms;
+  --rm-dur-title: 220ms;
+  --rm-dur-desc: 210ms;
+  --rm-dur-meta: 210ms;
+  --rm-dur-item: 230ms;
+  --rm-dur-footer: 210ms;
 
   /* 3 tầng rõ ràng: Tầng 1 (Biểu tượng + Tiêu đề) -> Tầng 2 (Nội dung + Danh sách) -> Tầng 3 (Lưu ý + Nút) */
-  --rm-delay-icon: 120ms;
-  --rm-delay-check-circle: 130ms;
-  --rm-delay-check-stroke: 200ms;
-  --rm-delay-pulse-ring: 300ms;
-  --rm-delay-loupe-tilt: 170ms;
-  --rm-delay-badge: 145ms;
-  --rm-delay-title: 165ms;
-  --rm-delay-desc: 185ms;
-  --rm-delay-meta: 185ms;
-  --rm-delay-notice: 200ms;
-  --rm-delay-list-base: 210ms;
-  --rm-stagger-step: 55ms;
-  --rm-checklist-step: 55ms;
-  --rm-delay-note: 260ms;
-  --rm-delay-footer: 300ms;
+  --rm-delay-icon: 45ms;
+  --rm-delay-check-circle: 55ms;
+  --rm-delay-check-stroke: 115ms;
+  --rm-delay-pulse-ring: 210ms;
+  --rm-delay-loupe-tilt: 95ms;
+  --rm-delay-badge: 65ms;
+  --rm-delay-title: 80ms;
+  --rm-delay-desc: 100ms;
+  --rm-delay-meta: 100ms;
+  --rm-delay-notice: 115ms;
+  --rm-delay-list-base: 120ms;
+  --rm-stagger-step: 42ms;
+  --rm-checklist-step: 42ms;
+  --rm-delay-note: 160ms;
+  --rm-delay-footer: 185ms;
 }
 
 .modal-backdrop {
@@ -3947,7 +3988,7 @@ section[id],
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   opacity: 0;
-  transition: opacity var(--dur-modal-in) var(--ease-soft);
+  transition: opacity var(--dur-modal-in) var(--ease-out);
 }
 
 .modal.is-open .modal-backdrop {
@@ -3974,10 +4015,10 @@ section[id],
   box-shadow: var(--shadow-lg);
   overflow: hidden;
   opacity: 0;
-  transform: translate3d(0, var(--dist-md), 0) scale(var(--scale-modal));
+  transform: translate3d(0, var(--dist-sm), 0) scale(var(--scale-modal));
   transition:
-    opacity var(--dur-modal-in) var(--ease-soft),
-    transform var(--dur-modal-in) var(--ease-soft);
+    opacity var(--dur-modal-in) var(--ease-out),
+    transform var(--dur-modal-in) var(--ease-out);
 }
 
 .modal.is-open .modal-dialog,
@@ -4316,8 +4357,8 @@ section[id],
 .modal-body.is-height-animating {
   overflow: hidden;
   transition:
-    height 260ms cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    height 250ms var(--ease-out),
+    opacity 210ms var(--ease-out);
 }
 
 .modal-body.is-swapped-in {
@@ -4850,7 +4891,7 @@ section[id],
   box-shadow: var(--shadow-md);
   border-left: 4px solid var(--color-primary-light);
   pointer-events: auto;
-  animation: toastSlideIn 280ms var(--ease-enter) both;
+  animation: toastSlideIn 240ms var(--ease-out) both;
 }
 
 .toast__icon {
@@ -4876,7 +4917,7 @@ section[id],
 }
 
 .toast.is-leaving {
-  animation: toastSlideOut 240ms var(--ease-exit) forwards;
+  animation: toastSlideOut 190ms var(--ease-exit) forwards;
 }
 
 .toast__close {
@@ -5129,22 +5170,22 @@ section[id],
 @keyframes toastSlideIn {
   from {
     opacity: 0;
-    transform: translateX(16px);
+    transform: translate3d(0, 10px, 0) scale(0.985);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 @keyframes toastSlideOut {
   from {
     opacity: 1;
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
   to {
     opacity: 0;
-    transform: translateX(16px);
+    transform: translate3d(0, 8px, 0) scale(0.985);
   }
 }
 
@@ -6352,20 +6393,20 @@ html.header-is-hidden .faq-sidebar {
       0 4px 14px rgba(22, 138, 155, 0.08),
       inset 0 1px 0 rgba(255, 255, 255, 0.9);
     opacity: 0;
-    transform: translate3d(0, -12px, 0) scale(0.97);
+    transform: translate3d(0, -10px, 0) scale(0.975);
     transform-origin: top right;
     transition:
-      transform 240ms cubic-bezier(0.4, 0, 1, 1),
-      opacity 200ms ease,
-      visibility 0s linear 240ms;
+      transform 190ms var(--ease-exit),
+      opacity 170ms var(--ease-exit),
+      visibility 0s linear 190ms;
   }
 
   .site-nav.is-open {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
     transition:
-      transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 260ms ease,
+      transform 240ms var(--ease-out),
+      opacity 200ms var(--ease-out),
       visibility 0s linear 0s;
   }
 
@@ -6399,7 +6440,7 @@ html.header-is-hidden .faq-sidebar {
   transform-origin: left center;
   transform: scaleX(0);
   opacity: 0.85;
-  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 200ms var(--ease-out);
 }
 
 .footer-links a::after {
@@ -6501,8 +6542,8 @@ html.header-is-hidden .faq-sidebar {
   transform: translate3d(0, 0, 0);
   opacity: 1;
   transition:
-    transform 340ms var(--ease-out),
-    opacity 280ms var(--ease-out),
+    transform 300ms var(--ease-out),
+    opacity 250ms var(--ease-out),
     color var(--transition-fast);
 }
 
@@ -6517,12 +6558,15 @@ html.header-is-hidden .faq-sidebar {
 }
 
 .hero-ticker__item.is-leaving {
-  transform: translate3d(0, -100%, 0);
+  transform: translate3d(0, -88%, 0);
   opacity: 0;
+  transition:
+    transform 190ms var(--ease-exit),
+    opacity 170ms var(--ease-exit);
 }
 
 .hero-ticker__item.is-entering {
-  transform: translate3d(0, 100%, 0);
+  transform: translate3d(0, 88%, 0);
   opacity: 0;
   transition: none;
 }
@@ -6566,7 +6610,7 @@ html.header-is-hidden .faq-sidebar {
 @keyframes cemiarHeroReveal {
   0% {
     opacity: 0;
-    transform: translate3d(0, 14px, 0);
+    transform: translate3d(0, 12px, 0);
   }
   100% {
     opacity: 1;
@@ -6575,15 +6619,15 @@ html.header-is-hidden .faq-sidebar {
 }
 
 html.js [data-hero-anim] {
-  animation: cemiarHeroReveal 480ms var(--ease-out) both;
+  animation: cemiarHeroReveal 520ms var(--ease-out) both;
 }
 
 html.js [data-hero-anim="1"] { animation-delay: 0ms; }
-html.js [data-hero-anim="2"] { animation-delay: 55ms; }
-html.js [data-hero-anim="3"] { animation-delay: 110ms; }
-html.js [data-hero-anim="4"] { animation-delay: 165ms; }
+html.js [data-hero-anim="2"] { animation-delay: 50ms; }
+html.js [data-hero-anim="3"] { animation-delay: 100ms; }
+html.js [data-hero-anim="4"] { animation-delay: 150ms; }
 
-/* 7. Conic-Gradient Traveling Border Beam (@property --cemiar-angle) */
+/* 7. Conic-Gradient Traveling Border Beam — Chỉ kích hoạt có chủ đích khi tương tác, không chạy nền cạnh tranh */
 @keyframes cemiarBorderSpin {
   0% {
     --cemiar-angle: 0deg;
@@ -6594,7 +6638,6 @@ html.js [data-hero-anim="4"] { animation-delay: 165ms; }
 }
 
 .lookup-card::after,
-.stats-panel::after,
 .contact-card--highlight::after {
   content: '';
   position: absolute;
@@ -6616,13 +6659,12 @@ html.js [data-hero-anim="4"] { animation-delay: 165ms; }
   mask-composite: exclude;
   pointer-events: none;
   z-index: 2;
-  opacity: 0.72;
-  animation: cemiarBorderSpin 4.6s linear infinite;
+  opacity: 0;
+  animation: cemiarBorderSpin 3.6s linear infinite;
   animation-play-state: paused;
-  transition: opacity var(--transition-base);
+  transition: opacity var(--dur-base) var(--ease-out);
 }
 
-.stats-panel::after,
 .contact-card--highlight::after {
   background: conic-gradient(
     from var(--cemiar-angle),
@@ -6633,23 +6675,24 @@ html.js [data-hero-anim="4"] { animation-delay: 165ms; }
     rgba(255, 255, 255, 0.75) 348deg,
     transparent 360deg
   );
-  animation-duration: 5.2s;
 }
 
+.lookup-card:hover::after,
 .lookup-card:focus-within::after,
-.lookup-card.is-searching::after {
-  opacity: 1;
-  animation-duration: 2.8s;
-}
-
-section.is-in-view .lookup-card::after,
-section.is-in-view .stats-panel::after,
-section.is-in-view .contact-card--highlight::after {
+.lookup-card.is-searching::after,
+.lookup-card.is-highlighted::after,
+.contact-card--highlight:hover::after,
+.contact-card--highlight:focus-within::after {
+  opacity: 0.92;
   animation-play-state: running;
 }
 
+.lookup-card.is-searching::after {
+  opacity: 1;
+  animation-duration: 2.6s;
+}
+
 html.is-page-hidden .lookup-card::after,
-html.is-page-hidden .stats-panel::after,
 html.is-page-hidden .contact-card--highlight::after,
 html.is-page-hidden .btn-nav-cta::after,
 html.is-page-hidden .btn-primary::after {
@@ -6678,7 +6721,7 @@ html.is-page-hidden .btn-primary::after {
   mask-composite: exclude;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 240ms ease;
+  transition: opacity 180ms var(--ease-out);
 }
 
 .btn-nav-cta:hover::after,
@@ -6941,8 +6984,8 @@ html.is-page-hidden .btn-primary::after {
     transform: translate3d(0, 0, 0);
     opacity: 1;
     transition:
-      transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 220ms ease;
+      transform 260ms var(--ease-out),
+      opacity 200ms var(--ease-out);
   }
 
   body.modal-open .mobile-dock,
@@ -6968,9 +7011,9 @@ html.is-page-hidden .btn-primary::after {
     line-height: 1.15;
     letter-spacing: 0.01em;
     transition:
-      background-color 200ms ease,
-      color 200ms ease,
-      transform 140ms ease;
+      background-color 180ms var(--ease-out),
+      color 180ms var(--ease-out),
+      transform 140ms var(--ease-out);
   }
 
   .mobile-dock__item:active {
@@ -7184,12 +7227,34 @@ html.is-page-hidden .btn-primary::after {
     font-size: clamp(1.18rem, 4.7vw, 1.44rem);
     line-height: 1.28;
     margin-bottom: 10px;
-    gap: 11px;
+    gap: 10px;
   }
 
   .section-title::before {
     flex: 0 0 3.5px;
     width: 3.5px;
+  }
+
+  .section-header--center .section-title {
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .section-header--center .section-title::after {
+    width: 44px;
+    height: 3.5px;
+  }
+
+  .section-programs .section-header__copy {
+    flex-basis: 100%;
+    max-width: 100%;
+  }
+
+  .section-programs .section-title {
+    font-size: clamp(0.96rem, 4.1vw, 1.32rem);
+    white-space: nowrap;
+    text-wrap: nowrap;
+    gap: 9px;
   }
 
   .section-subtitle {
@@ -7198,6 +7263,9 @@ html.is-page-hidden .btn-primary::after {
   }
 
   .directory-toolbar {
+    width: 100%;
+    max-width: none;
+    flex: 1 1 100%;
     flex-wrap: nowrap;
     gap: 10px;
   }
@@ -7698,6 +7766,13 @@ html.is-page-hidden .btn-primary::after {
     bottom: auto;
     width: auto;
     height: 1px;
+  }
+}
+
+@media (max-width: 345px) {
+  .section-programs .section-title {
+    white-space: normal;
+    text-wrap: balance;
   }
 }
 
