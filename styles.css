@@ -2031,6 +2031,9 @@ section[id],
 }
 
 .section-header--center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
   max-width: 720px;
   margin-left: auto;
@@ -2046,13 +2049,16 @@ section[id],
 }
 
 .section-header__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   max-width: 620px;
 }
 
 .section-eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   padding: 6px 14px;
   border-radius: var(--radius-pill);
   background: rgba(22, 138, 155, 0.09);
@@ -2066,20 +2072,41 @@ section[id],
 
 .section-eyebrow::before {
   content: '';
-  width: 6px;
-  height: 6px;
+  flex: 0 0 7px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: var(--color-primary);
+  background: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-primary) 100%);
+  box-shadow: 0 0 0 2px rgba(22, 138, 155, 0.14);
 }
 
 .section-title {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 14px;
   margin: 0 0 12px;
   font-size: clamp(1.72rem, 2.7vw, 2.32rem);
   font-weight: 800;
   color: var(--color-navy);
   line-height: 1.24;
   letter-spacing: -0.022em;
+  text-align: left;
   text-wrap: balance;
+}
+
+.section-title::before {
+  content: '';
+  flex: 0 0 4px;
+  width: 4px;
+  min-height: 1.05em;
+  margin-block: 0.14em;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    180deg,
+    var(--color-primary-light) 0%,
+    var(--color-primary) 52%,
+    var(--color-primary-dark) 100%
+  );
 }
 
 .section-subtitle {
@@ -2983,9 +3010,13 @@ section[id],
 .faq-sidebar {
   position: sticky;
   top: calc(var(--header-height) + 28px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .faq-note-card {
+  align-self: stretch;
   position: relative;
   overflow: hidden;
   margin-top: 28px;
@@ -6276,8 +6307,8 @@ section[id],
 /* 1. Smart Scroll-Direction Header & Frosted Floating Mobile Drawer */
 .site-header {
   transition:
-    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 280ms ease,
+    transform var(--dur-slow) var(--ease-out),
+    opacity var(--dur-base) var(--ease-out),
     box-shadow var(--transition-base),
     background-color var(--transition-base),
     border-color var(--transition-base);
@@ -6285,7 +6316,7 @@ section[id],
 
 .site-header.is-scroll-hidden {
   transform: translate3d(0, -100%, 0);
-  opacity: 0.96;
+  opacity: 0.98;
   box-shadow: none;
 }
 
@@ -6294,7 +6325,7 @@ html.header-is-hidden .faq-sidebar {
 }
 
 .faq-sidebar {
-  transition: top 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: top var(--dur-slow) var(--ease-out);
 }
 
 @media (max-width: 1200px) {
@@ -6388,74 +6419,13 @@ html.header-is-hidden .faq-sidebar {
   text-decoration: none;
 }
 
-/* 3. Editorial Vertical Accent Tick cho Section Eyebrow */
+/* 3. Tinh chỉnh nhẹ nền Section Eyebrow giữ đồng bộ chấm tròn gradient */
 .section-eyebrow {
-  gap: 9px;
-  padding: 6px 15px 6px 12px;
   background: rgba(255, 255, 255, 0.72);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(22, 138, 155, 0.22);
   box-shadow: 0 2px 10px rgba(20, 40, 61, 0.04);
-}
-
-.section-eyebrow::before {
-  width: 2.5px;
-  height: 12px;
-  border-radius: 2px;
-  background: linear-gradient(180deg, var(--color-primary-light) 0%, var(--color-primary-dark) 100%);
-}
-
-/* 4. Hero Dual-Segment Glass Pill Badge */
-.hero-badge-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0;
-  padding: 4px;
-  margin-bottom: 22px;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.76);
-  backdrop-filter: blur(14px) saturate(150%);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  border: 1px solid rgba(22, 138, 155, 0.24);
-  box-shadow:
-    0 4px 16px rgba(20, 40, 61, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92);
-  max-width: 100%;
-}
-
-.hero-badge-pill__tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 12px;
-  border-radius: var(--radius-pill);
-  background: var(--gradient-navy-card);
-  color: var(--color-white);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.hero-badge-pill__dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--color-primary-light);
-  box-shadow: 0 0 0 3px rgba(127, 201, 214, 0.28);
-}
-
-.hero-badge-pill__label {
-  padding: 5px 14px 5px 12px;
-  font-size: 0.77rem;
-  font-weight: 700;
-  color: var(--color-navy);
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 /* 5. Hero Vertical Slot-Machine Program Ticker */
@@ -6531,8 +6501,8 @@ html.header-is-hidden .faq-sidebar {
   transform: translate3d(0, 0, 0);
   opacity: 1;
   transition:
-    transform 420ms cubic-bezier(0.76, 0, 0.24, 1),
-    opacity 320ms ease,
+    transform 340ms var(--ease-out),
+    opacity 280ms var(--ease-out),
     color var(--transition-fast);
 }
 
@@ -6592,11 +6562,11 @@ html.header-is-hidden .faq-sidebar {
   transform: translateX(2px);
 }
 
-/* 6. Hero Staggered Editorial Entrance (không chặn hiển thị bằng splash curtain) */
+/* 6. Hero Staggered Entrance (nhịp mượt, ngắn gọn, đồng bộ với --ease-out) */
 @keyframes cemiarHeroReveal {
   0% {
     opacity: 0;
-    transform: translate3d(0, 18px, 0);
+    transform: translate3d(0, 14px, 0);
   }
   100% {
     opacity: 1;
@@ -6605,14 +6575,13 @@ html.header-is-hidden .faq-sidebar {
 }
 
 html.js [data-hero-anim] {
-  animation: cemiarHeroReveal 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: cemiarHeroReveal 480ms var(--ease-out) both;
 }
 
-html.js [data-hero-anim="1"] { animation-delay: 20ms; }
-html.js [data-hero-anim="2"] { animation-delay: 90ms; }
-html.js [data-hero-anim="3"] { animation-delay: 160ms; }
-html.js [data-hero-anim="4"] { animation-delay: 230ms; }
-html.js [data-hero-anim="5"] { animation-delay: 290ms; }
+html.js [data-hero-anim="1"] { animation-delay: 0ms; }
+html.js [data-hero-anim="2"] { animation-delay: 55ms; }
+html.js [data-hero-anim="3"] { animation-delay: 110ms; }
+html.js [data-hero-anim="4"] { animation-delay: 165ms; }
 
 /* 7. Conic-Gradient Traveling Border Beam (@property --cemiar-angle) */
 @keyframes cemiarBorderSpin {
@@ -6720,59 +6689,7 @@ html.is-page-hidden .btn-primary::after {
   animation: cemiarBorderSpin 2.6s linear infinite;
 }
 
-/* 8. Scroll-Scrubbed Progress Connector & SVG Step Rings trong #guide */
-.guide-grid {
-  --guide-progress: 0;
-}
-
-.guide-grid::after {
-  transform: scaleX(var(--guide-progress, 0));
-  transition: transform 140ms linear;
-  background: linear-gradient(90deg, var(--color-primary-dark) 0%, var(--color-primary) 65%, var(--color-primary-light) 100%);
-  box-shadow: 0 0 10px rgba(22, 138, 155, 0.35);
-}
-
-.guide-card__icon {
-  position: relative;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-}
-
-.guide-card__ring {
-  position: absolute;
-  inset: -4px;
-  width: calc(100% + 8px);
-  height: calc(100% + 8px);
-  transform: rotate(-90deg);
-  pointer-events: none;
-}
-
-.guide-card__ring-bg {
-  opacity: 0.16;
-}
-
-.guide-card__ring-fill {
-  stroke-dasharray: 164;
-  stroke-dashoffset: 164;
-  stroke-linecap: round;
-  transition: stroke-dashoffset 680ms cubic-bezier(0.22, 1, 0.36, 1), stroke var(--transition-fast);
-}
-
-.guide-card.is-step-reached .guide-card__ring-fill,
-.guide-card:hover .guide-card__ring-fill {
-  stroke-dashoffset: 0;
-}
-
-.guide-card.is-step-reached {
-  border-color: rgba(22, 138, 155, 0.34);
-}
-
-.guide-card:hover .guide-card__ring-fill {
-  stroke: var(--color-primary-light);
-}
-
-/* 9. Interactive Sliding Vertical Rail trong #faq (Cemiar Section 8) */
+/* 9. Interactive Sliding Vertical Rail trong #faq */
 .faq-items-shell {
   position: relative;
   display: grid;
@@ -6801,9 +6718,9 @@ html.is-page-hidden .btn-primary::after {
   transform: translate3d(0, 0, 0);
   opacity: 0;
   transition:
-    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
-    height 340ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 220ms ease;
+    transform var(--dur-slow) var(--ease-out),
+    height var(--dur-slow) var(--ease-out),
+    opacity var(--dur-base) var(--ease-out);
 }
 
 .faq-rail__thumb.is-ready {
@@ -6859,21 +6776,6 @@ html.is-page-hidden .btn-primary::after {
 
 /* 11. Responsive điều chỉnh cho các thành phần mới */
 @media (max-width: 767px) {
-  .hero-badge-pill {
-    margin-bottom: 14px;
-    padding: 3px;
-  }
-
-  .hero-badge-pill__tag {
-    padding: 4px 9px;
-    font-size: 0.65rem;
-  }
-
-  .hero-badge-pill__label {
-    padding: 4px 10px 4px 8px;
-    font-size: 0.7rem;
-  }
-
   .hero-ticker {
     margin-top: 14px;
     width: 100%;
@@ -6900,10 +6802,6 @@ html.is-page-hidden .btn-primary::after {
 }
 
 @media (max-width: 480px) {
-  .hero-badge-pill__label {
-    max-width: 56vw;
-  }
-
   .hero-ticker__label {
     display: none;
   }
@@ -6932,11 +6830,6 @@ html.is-page-hidden .btn-primary::after {
 
   .site-header.is-scroll-hidden {
     transform: none !important;
-  }
-
-  .guide-card__ring-fill {
-    stroke-dashoffset: 0 !important;
-    transition: none !important;
   }
 
   .hero-ticker__item,
@@ -7244,6 +7137,12 @@ html.is-page-hidden .btn-primary::after {
   .section-title {
     font-size: clamp(1.36rem, 5.4vw, 1.68rem);
     margin-bottom: 8px;
+    gap: 11px;
+  }
+
+  .section-title::before {
+    flex: 0 0 3.5px;
+    width: 3.5px;
   }
 
   .section-subtitle {
@@ -7342,7 +7241,7 @@ html.is-page-hidden .btn-primary::after {
     height: 44px;
   }
 
-  .guide-card__icon svg:not(.guide-card__ring) {
+  .guide-card__icon svg {
     width: 19px;
     height: 19px;
   }
@@ -7394,36 +7293,6 @@ html.is-page-hidden .btn-primary::after {
     padding: 0 14px;
     font-size: 0.85rem;
     line-height: 1.65;
-  }
-}
-
-/* 7. Thanh tiến trình cuộn dọc cho Quy trình 3 bước trên Tablet/Mobile (<= 900px) */
-@media (max-width: 900px) {
-  .guide-grid {
-    padding-left: 22px;
-  }
-
-  .guide-grid::before,
-  .guide-grid::after {
-    display: block;
-    top: 22px;
-    bottom: 22px;
-    left: 6px;
-    right: auto;
-    width: 2.5px;
-    height: auto;
-  }
-
-  .guide-grid::before {
-    background-image: linear-gradient(180deg, rgba(22, 138, 155, 0.34) 55%, transparent 45%);
-    background-size: 2.5px 12px;
-  }
-
-  .guide-grid::after {
-    border-radius: var(--radius-pill);
-    background: linear-gradient(180deg, var(--color-primary-dark) 0%, var(--color-primary) 65%, var(--color-primary-light) 100%);
-    transform-origin: top center;
-    transform: scaleY(var(--guide-progress, 0));
   }
 }
 

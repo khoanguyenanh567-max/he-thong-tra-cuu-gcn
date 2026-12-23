@@ -168,7 +168,6 @@
     overviewHealthNotice: document.getElementById('overview-health-notice'),
     overviewHealthNoticeText: document.getElementById('overview-health-notice-text'),
     directorySearch: document.querySelector('.directory-search'),
-    guideGrid: document.getElementById('guide-grid'),
     faqSearchInput: document.getElementById('faq-search-input'),
     faqSearchClear: document.getElementById('faq-search-clear'),
     faqStatusLive: document.getElementById('faq-status-live'),
@@ -1589,7 +1588,7 @@
           els.heroTickerBtn.classList.remove('is-entering');
         }
       });
-    }, 360);
+    }, 340);
   }
 
   function updateHeroTicker(programs) {
@@ -4082,28 +4081,6 @@
         state.lastScrollY = scrollY;
       }
 
-      if (els.guideGrid) {
-        if (isReducedMotionPreferred()) {
-          els.guideGrid.style.setProperty('--guide-progress', '1');
-          els.guideGrid.querySelectorAll('.guide-card').forEach(function (card) {
-            card.classList.add('is-step-reached');
-          });
-        } else {
-          const rect = els.guideGrid.getBoundingClientRect();
-          const vh = window.innerHeight || document.documentElement.clientHeight || 800;
-          const startY = vh * 0.88;
-          const endY = vh * 0.24;
-          const rawProgress = (startY - rect.top) / Math.max(1, startY - endY);
-          const progress = Math.min(1, Math.max(0, rawProgress));
-          els.guideGrid.style.setProperty('--guide-progress', progress.toFixed(3));
-          const stepThresholds = [0.12, 0.46, 0.78];
-          els.guideGrid.querySelectorAll('.guide-card').forEach(function (card, idx) {
-            const threshold = stepThresholds[idx] !== undefined ? stepThresholds[idx] : 0.5;
-            card.classList.toggle('is-step-reached', progress >= threshold);
-          });
-        }
-      }
-
       if (els.scrollProgress) {
         els.scrollProgress.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
         els.scrollProgress.classList.toggle('is-near-end', ratio > 0.9 || atBottom);
@@ -5150,12 +5127,6 @@
         state.headerHidden = false;
         els.header.classList.remove('is-scroll-hidden');
         document.documentElement.classList.remove('header-is-hidden');
-      }
-      if (els.guideGrid) {
-        els.guideGrid.style.setProperty('--guide-progress', '1');
-        els.guideGrid.querySelectorAll('.guide-card').forEach(function (card) {
-          card.classList.add('is-step-reached');
-        });
       }
       clearModalErrorShake();
     };
