@@ -103,6 +103,8 @@
     statCountFrame: null,
     statProgramsAnimatedTo: null,
     updateFaqRail: null,
+    selectFaqStageItem: null,
+    syncFaqStage: null,
     warmSeq: 0,
     lastSearchOptions: null,
     searchLoadingTimers: [],
@@ -172,6 +174,14 @@
     faqSearchClear: document.getElementById('faq-search-clear'),
     faqStatusLive: document.getElementById('faq-status-live'),
     faqEmptyState: document.getElementById('faq-empty-state'),
+    faqStageFrame: document.getElementById('faq-stage-frame'),
+    faqStageIndex: document.getElementById('faq-stage-index'),
+    faqStageQuestion: document.getElementById('faq-stage-question'),
+    faqStageAnswer: document.getElementById('faq-stage-answer'),
+    faqConnectorNode: document.getElementById('faq-connector-node'),
+    sampleResultBtn: document.getElementById('sample-result-btn'),
+    siteFooter: document.getElementById('site-footer'),
+    footerBlueprint: document.getElementById('footer-blueprint'),
 
     toastContainer: document.getElementById('toast-container'),
     mobileDock: document.getElementById('mobile-bottom-dock'),
@@ -2550,8 +2560,9 @@
 
   function buildMatchCard(match, index, cardOptions) {
     const prioritizeView = Boolean(cardOptions && cardOptions.prioritizeView);
+    const isExactMatch = Boolean(cardOptions && cardOptions.isExact);
     const item = document.createElement('article');
-    item.className = 'result-item';
+    item.className = 'result-item result-item--credential';
     if (typeof index === 'number') {
       item.style.setProperty('--item-index', String(Math.min(index, 4)));
     }
@@ -2577,26 +2588,55 @@
     nameEl.textContent = match.fileName || match.name || 'Giấy chứng nhận điện tử';
     infoWrap.appendChild(nameEl);
 
-    const metaParts = [];
+    const chipsWrap = document.createElement('div');
+    chipsWrap.className = 'result-item__chips';
+
+    let formatLabel = '';
     if (isPdf) {
-      metaParts.push('PDF');
+      formatLabel = 'PDF';
     } else if (mime.indexOf('png') !== -1) {
-      metaParts.push('PNG');
+      formatLabel = 'PNG';
     } else if (mime.indexOf('jpeg') !== -1 || mime.indexOf('jpg') !== -1) {
-      metaParts.push('JPG');
+      formatLabel = 'JPG';
     }
+    if (formatLabel) {
+      const fmtChip = document.createElement('span');
+      fmtChip.className = 'result-chip result-chip--format';
+      fmtChip.textContent = formatLabel;
+      chipsWrap.appendChild(fmtChip);
+    }
+
     const sizeText = formatFileSizeVi(match.fileSize);
-    if (sizeText) metaParts.push(sizeText);
+    if (sizeText) {
+      const sizeChip = document.createElement('span');
+      sizeChip.className = 'result-chip';
+      sizeChip.textContent = sizeText;
+      chipsWrap.appendChild(sizeChip);
+    }
+
     const updatedText = formatDateVi(match.updatedAt, false);
-    if (updatedText) metaParts.push('Cập nhật ' + updatedText);
-    if (metaParts.length) {
-      const metaEl = document.createElement('p');
-      metaEl.className = 'result-item__meta';
-      metaEl.textContent = metaParts.join(' · ');
-      infoWrap.appendChild(metaEl);
+    if (updatedText) {
+      const dateChip = document.createElement('span');
+      dateChip.className = 'result-chip';
+      dateChip.textContent = 'Cập nhật ' + updatedText;
+      chipsWrap.appendChild(dateChip);
     }
 
     const matchReason = typeof match.matchReason === 'string' ? match.matchReason.trim() : '';
+    if (isExactMatch && !matchReason) {
+      const verifiedChip = document.createElement('span');
+      verifiedChip.className = 'result-chip result-chip--verified';
+      verifiedChip.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true">' +
+        '<polyline points="20 6 9 17 4 12"></polyline>' +
+        '</svg><span>Khớp chính xác</span>';
+      chipsWrap.appendChild(verifiedChip);
+    }
+
+    if (chipsWrap.childNodes.length) {
+      infoWrap.appendChild(chipsWrap);
+    }
+
     if (matchReason) {
       const reasonEl = document.createElement('span');
       reasonEl.className = 'result-item__reason';
@@ -2787,7 +2827,12 @@
 
       const list = document.createElement('div');
       list.className = 'result-list';
-      list.appendChild(buildMatchCard(matches[0], 0, { prioritizeView: isAccentlessMatch }));
+      list.appendChild(
+        buildMatchCard(matches[0], 0, {
+          prioritizeView: isAccentlessMatch,
+          isExact: !isAccentlessMatch,
+        })
+      );
       els.resultModalBody.appendChild(list);
 
       if (Number(data.accentlessExtraCount) > 0 && hasVietnameseDiacritics(queriedName)) {
@@ -2820,6 +2865,113 @@
       1,
       data.matchedBy === 'accentless_query' || data.matchedBy === 'accentless_file'
     );
+  }
+
+  function renderSamplePreviewModal() {
+    if (state.isSearching) return;
+    const sampleProgram =
+      (state.programs.length && state.programs[0].name) ||
+      'Chương trình Chào Tân sinh viên (Mẫu minh họa)';
+    const sampleName = 'Nguyễn Văn Minh';
+
+    setModalHeader('MẪU MINH HỌA', 'info', 'Giao diện phiếu kết quả tra cứu mẫu', 'info');
+    swapModalBodySmoothly(function () {
+      els.resultModalBody.innerHTML = '';
+
+      els.resultModalBody.appendChild(buildResultSummary(sampleProgram, sampleName, 1));
+
+      const list = document.createElement('div');
+      list.className = 'result-list';
+
+      const item = document.createElement('article');
+      item.className = 'result-item result-item--credential result-item--sample';
+      item.style.setProperty('--item-index', '0');
+
+      const head = document.createElement('div');
+      head.className = 'result-item__head';
+
+      const iconWrap = document.createElement('span');
+      iconWrap.className = 'result-item__icon';
+      iconWrap.setAttribute('aria-hidden', 'true');
+      iconWrap.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>';
+
+      const infoWrap = document.createElement('div');
+      infoWrap.className = 'result-item__info';
+
+      const nameEl = document.createElement('h3');
+      nameEl.className = 'result-item__name';
+      nameEl.textContent = 'Nguyễn Văn Minh.pdf';
+      infoWrap.appendChild(nameEl);
+
+      const chips = document.createElement('div');
+      chips.className = 'result-item__chips';
+      chips.innerHTML =
+        '<span class="result-chip result-chip--format">PDF</span>' +
+        '<span class="result-chip">245 KB</span>' +
+        '<span class="result-chip">Cập nhật 20/12/2026</span>' +
+        '<span class="result-chip result-chip--sample">Bản mẫu minh họa</span>';
+      infoWrap.appendChild(chips);
+
+      head.appendChild(iconWrap);
+      head.appendChild(infoWrap);
+
+      const actions = document.createElement('div');
+      actions.className = 'result-item__actions';
+
+      const demoViewBtn = document.createElement('button');
+      demoViewBtn.type = 'button';
+      demoViewBtn.className = 'btn-result-secondary';
+      demoViewBtn.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
+        '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>' +
+        '<circle cx="12" cy="12" r="3"></circle>' +
+        '</svg><span>Xem bản gốc</span>';
+      demoViewBtn.addEventListener('click', function () {
+        showToast('Đây là bản mẫu — khi tra cứu thật, nút này sẽ mở tệp gốc trên Google Drive.');
+      });
+
+      const demoDownloadBtn = document.createElement('button');
+      demoDownloadBtn.type = 'button';
+      demoDownloadBtn.className = 'btn-result-primary';
+      demoDownloadBtn.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">' +
+        '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>' +
+        '<polyline points="7 10 12 15 17 10"></polyline>' +
+        '<line x1="12" y1="15" x2="12" y2="3"></line>' +
+        '</svg><span>Tải xuống</span>';
+      demoDownloadBtn.addEventListener('click', function () {
+        showToast('Đây là bản mẫu — hãy nhập họ và tên thật của bạn để tải giấy chứng nhận.');
+      });
+
+      actions.appendChild(demoViewBtn);
+      actions.appendChild(demoDownloadBtn);
+
+      item.appendChild(head);
+      item.appendChild(actions);
+      list.appendChild(item);
+      els.resultModalBody.appendChild(list);
+
+      const hint = document.createElement('div');
+      hint.className = 'modal-hint';
+      hint.innerHTML =
+        '<strong>Hướng dẫn nhanh:</strong> Chọn đúng chương trình bạn tham gia, nhập đầy đủ họ và tên (có dấu hoặc không dấu), sau đó nhấn <strong>Tra cứu giấy chứng nhận</strong> để nhận phiếu kết quả tương tự mẫu trên.';
+      els.resultModalBody.appendChild(hint);
+    });
+
+    renderModalFooter({
+      label: 'Bắt đầu tra cứu ngay',
+      onClick: function () {
+        if (els.programSelect && !els.programSelect.value && !els.programSelect.disabled) {
+          els.programSelect.focus();
+        } else if (els.fullnameInput) {
+          els.fullnameInput.focus();
+        }
+      },
+    });
+    announceLiveStatus('Đang hiển thị mẫu kết quả tra cứu minh họa.');
+    openModal(els.resultModal);
+    restartModalSequentialAnimations('success', 1, false);
   }
 
   function renderMulti(data, programName, queriedName, programIdArg) {
@@ -2891,7 +3043,12 @@
       const list = document.createElement('div');
       list.className = 'result-list';
       matches.forEach(function (match, idx) {
-        list.appendChild(buildMatchCard(match, idx, { prioritizeView: true }));
+        list.appendChild(
+          buildMatchCard(match, idx, {
+            prioritizeView: true,
+            isExact: !isAccentlessMatch,
+          })
+        );
       });
       els.resultModalBody.appendChild(list);
 
@@ -4226,6 +4383,12 @@
       });
     }
 
+    if (els.sampleResultBtn) {
+      els.sampleResultBtn.addEventListener('click', function () {
+        renderSamplePreviewModal();
+      });
+    }
+
     if (els.programSelect) {
       els.programSelect.addEventListener('change', function () {
         state.selectedProgramId = els.programSelect.value;
@@ -4710,6 +4873,9 @@
       if (!summary || !answer) return;
 
       summary.addEventListener('click', function (e) {
+        if (window.innerWidth >= 1025 && typeof state.selectFaqStageItem === 'function') {
+          return;
+        }
         // Khi người dùng bật giảm chuyển động hoặc trình duyệt cũ không hỗ trợ WAAPI, chuyển trạng thái tức thời
         if (isReducedMotionPreferred() || typeof answer.animate !== 'function') {
           cancelRunning(item);
@@ -4988,6 +5154,9 @@
       if (els.faqEmptyState) {
         els.faqEmptyState.hidden = visibleCount > 0;
       }
+      if (els.faqStageFrame) {
+        els.faqStageFrame.hidden = visibleCount === 0;
+      }
       if (els.faqStatusLive) {
         els.faqStatusLive.textContent = q
           ? visibleCount > 0
@@ -4997,6 +5166,11 @@
       }
       if (typeof state.recalcLayout === 'function') {
         state.recalcLayout();
+      }
+      if (typeof state.syncFaqStage === 'function') {
+        window.requestAnimationFrame(function () {
+          state.syncFaqStage(false);
+        });
       }
       if (typeof state.updateFaqRail === 'function') {
         window.requestAnimationFrame(function () {
@@ -5417,13 +5591,192 @@
     }
   }
 
+  function initFaqStage() {
+    if (!els.faqStageFrame || !els.faqStageQuestion || !els.faqStageAnswer) return;
+    const items = Array.from(els.faqStageFrame.querySelectorAll('details.faq-item'));
+    if (!items.length) return;
+
+    function isDesktopStage() {
+      return window.innerWidth >= 1025;
+    }
+
+    function positionConnectorNode(activeItem) {
+      if (!els.faqConnectorNode || !isDesktopStage() || !activeItem || activeItem.hidden) {
+        if (els.faqConnectorNode) els.faqConnectorNode.classList.remove('is-ready');
+        return;
+      }
+      const frameRect = els.faqStageFrame.getBoundingClientRect();
+      const itemRect = activeItem.getBoundingClientRect();
+      if (!frameRect.height || !itemRect.height) return;
+      const centerY = Math.round(itemRect.top - frameRect.top + itemRect.height / 2);
+      els.faqConnectorNode.style.transform = 'translate3d(0, ' + centerY + 'px, 0)';
+      els.faqConnectorNode.classList.add('is-ready');
+    }
+
+    function selectFaqStageItem(targetItem, animate) {
+      const visibleItems = items.filter(function (el) {
+        return !el.hidden;
+      });
+      if (!visibleItems.length) {
+        if (els.faqConnectorNode) els.faqConnectorNode.classList.remove('is-ready');
+        return;
+      }
+      const active =
+        targetItem && !targetItem.hidden
+          ? targetItem
+          : visibleItems.find(function (el) {
+              return el.classList.contains('is-stage-active');
+            }) || visibleItems[0];
+      if (!active) return;
+
+      const activeIdx = items.indexOf(active);
+      items.forEach(function (el) {
+        const isCurrent = el === active;
+        el.classList.toggle('is-stage-active', isCurrent);
+        if (isDesktopStage()) {
+          el.open = isCurrent;
+        }
+      });
+
+      if (els.faqStageIndex) {
+        els.faqStageIndex.textContent = 'CÂU HỎI ' + String(activeIdx + 1).padStart(2, '0');
+      }
+
+      const qSource = active.querySelector('.faq-question__text');
+      if (qSource) {
+        els.faqStageQuestion.innerHTML = '';
+        Array.from(qSource.childNodes).forEach(function (node) {
+          els.faqStageQuestion.appendChild(node.cloneNode(true));
+        });
+      }
+
+      const aSource = active.querySelector('.faq-answer__inner');
+      if (aSource) {
+        els.faqStageAnswer.innerHTML = '';
+        Array.from(aSource.childNodes).forEach(function (node) {
+          els.faqStageAnswer.appendChild(node.cloneNode(true));
+        });
+      }
+
+      if (animate && !isReducedMotionPreferred()) {
+        els.faqStageAnswer.classList.remove('is-swapping');
+        void els.faqStageAnswer.offsetWidth;
+        els.faqStageAnswer.classList.add('is-swapping');
+      } else {
+        els.faqStageAnswer.classList.remove('is-swapping');
+      }
+
+      window.requestAnimationFrame(function () {
+        positionConnectorNode(active);
+      });
+    }
+
+    state.selectFaqStageItem = selectFaqStageItem;
+    state.syncFaqStage = function (animate) {
+      selectFaqStageItem(null, Boolean(animate));
+    };
+
+    items.forEach(function (item) {
+      const summary = item.querySelector('summary.faq-question');
+      if (!summary) return;
+      summary.addEventListener('click', function (e) {
+        if (!isDesktopStage()) return;
+        e.preventDefault();
+        selectFaqStageItem(item, true);
+      });
+    });
+
+    let resizeFaqTimer = null;
+    window.addEventListener(
+      'resize',
+      function () {
+        if (resizeFaqTimer) window.clearTimeout(resizeFaqTimer);
+        resizeFaqTimer = window.setTimeout(function () {
+          const active =
+            items.find(function (el) {
+              return !el.hidden && el.classList.contains('is-stage-active');
+            }) || items[0];
+          positionConnectorNode(active);
+        }, 120);
+      },
+      { passive: true }
+    );
+
+    selectFaqStageItem(items[0], false);
+
+    if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
+      document.fonts.ready.then(function () {
+        const active =
+          items.find(function (el) {
+            return !el.hidden && el.classList.contains('is-stage-active');
+          }) || items[0];
+        positionConnectorNode(active);
+      });
+    }
+  }
+
+  function initFooterBlueprint() {
+    if (
+      !els.siteFooter ||
+      !els.footerBlueprint ||
+      isReducedMotionPreferred() ||
+      !window.matchMedia ||
+      !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    ) {
+      return;
+    }
+
+    let rafId = 0;
+    let lastX = 0;
+    let lastY = 0;
+
+    function flushBlueprint() {
+      rafId = 0;
+      const rect = els.siteFooter.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      els.footerBlueprint.style.setProperty('--ft-mx', Math.round(lastX - rect.left) + 'px');
+      els.footerBlueprint.style.setProperty('--ft-my', Math.round(lastY - rect.top) + 'px');
+    }
+
+    els.siteFooter.addEventListener(
+      'pointerenter',
+      function (e) {
+        lastX = e.clientX;
+        lastY = e.clientY;
+        els.siteFooter.classList.add('is-blueprint-active');
+        if (!rafId) rafId = window.requestAnimationFrame(flushBlueprint);
+      },
+      { passive: true }
+    );
+
+    els.siteFooter.addEventListener(
+      'pointermove',
+      function (e) {
+        lastX = e.clientX;
+        lastY = e.clientY;
+        if (!rafId) rafId = window.requestAnimationFrame(flushBlueprint);
+      },
+      { passive: true }
+    );
+
+    els.siteFooter.addEventListener(
+      'pointerleave',
+      function () {
+        els.siteFooter.classList.remove('is-blueprint-active');
+      },
+      { passive: true }
+    );
+  }
+
   function init() {
     initResponsiveImageFallback();
     syncRuntimeSocialMeta();
     bindEvents();
     initMicroInteractions();
     initCardSpotlight();
+    initFooterBlueprint();
     initModalSwipeToDismiss();
+    initFaqStage();
     initFaqAccordion();
     initFaqSearch();
     initFaqRail();

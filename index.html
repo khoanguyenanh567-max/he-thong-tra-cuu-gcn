@@ -47,7 +47,7 @@
    rel="stylesheet"
  />
  <script>document.documentElement.classList.add('js');</script>
- <link rel="stylesheet" href="./styles.css?v=20261223-v27" />
+ <link rel="stylesheet" href="./styles.css?v=20261223-v28" />
 </head>
 <body>
  <noscript>
@@ -350,6 +350,17 @@
                </span>
                <span class="btn-submit__label">Tra cứu giấy chứng nhận</span>
              </button>
+
+             <div class="lookup-form__footer">
+               <span class="lookup-form__tip">Hỗ trợ nhập họ tên có dấu hoặc không dấu · Không phân biệt chữ hoa, thường</span>
+               <button type="button" id="sample-result-btn" class="btn-sample-preview">
+                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                   <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                   <circle cx="12" cy="12" r="3"></circle>
+                 </svg>
+                 <span>Xem mẫu kết quả</span>
+               </button>
+             </div>
            </form>
          </div>
        </div>
@@ -618,76 +629,57 @@
      </svg>
 
      <div class="container">
-       <div class="faq-layout">
-         <aside class="faq-sidebar reveal">
+       <div class="section-header section-header--split faq-header reveal">
+         <div class="section-header__copy">
            <span class="section-eyebrow">HỖ TRỢ NGƯỜI DÙNG</span>
            <h2 class="section-title">Câu hỏi thường gặp</h2>
            <p class="section-subtitle">
              Giải đáp những thắc mắc phổ biến trong quá trình tra cứu, kiểm tra và tải giấy chứng nhận.
            </p>
+         </div>
 
-           <div class="faq-note-card">
-             <div class="faq-note-card__icon" aria-hidden="true">
-               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                 <circle cx="12" cy="12" r="10"></circle>
-                 <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
-                 <line x1="12" y1="17" x2="12.01" y2="17"></line>
-               </svg>
-             </div>
-             <div class="faq-note-card__body">
-               <h3>Bạn cần hỗ trợ thêm?</h3>
-               <p>Nếu bạn không tìm thấy giấy chứng nhận hoặc cần điều chỉnh thông tin cá nhân, hãy liên hệ Ban Tuyên giáo – Truyền thông để được hỗ trợ.</p>
-               <a href="#contact" class="faq-note-card__link">
-                 <span>Xem thông tin liên hệ</span>
-                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                   <line x1="5" y1="12" x2="19" y2="12"></line>
-                   <polyline points="12 5 19 12 12 19"></polyline>
-                 </svg>
-               </a>
-             </div>
-           </div>
-         </aside>
+         <div class="faq-search" role="search" aria-label="Tìm kiếm nhanh câu hỏi thường gặp">
+           <span class="faq-search__icon" aria-hidden="true">
+             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+               <circle cx="11" cy="11" r="7"></circle>
+               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+             </svg>
+           </span>
+           <input
+             type="search"
+             id="faq-search-input"
+             class="faq-search__input"
+             placeholder="Tìm nhanh câu hỏi (VD: Zalo, trùng tên, tải xuống...)"
+             aria-label="Tìm nhanh câu hỏi thường gặp"
+           />
+           <button
+             type="button"
+             id="faq-search-clear"
+             class="faq-search__clear"
+             aria-label="Xóa từ khóa tìm câu hỏi"
+             hidden
+           >
+             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+               <line x1="18" y1="6" x2="6" y2="18"></line>
+               <line x1="6" y1="6" x2="18" y2="18"></line>
+             </svg>
+           </button>
+         </div>
+       </div>
 
-         <div class="faq-list reveal">
-           <div class="faq-search" role="search" aria-label="Tìm kiếm nhanh câu hỏi thường gặp">
-             <span class="faq-search__icon" aria-hidden="true">
-               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                 <circle cx="11" cy="11" r="7"></circle>
-                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-               </svg>
-             </span>
-             <input
-               type="search"
-               id="faq-search-input"
-               class="faq-search__input"
-               placeholder="Tìm nhanh câu hỏi (VD: Zalo, trùng tên, tải xuống...)"
-               aria-label="Tìm nhanh câu hỏi thường gặp"
-             />
-             <button
-               type="button"
-               id="faq-search-clear"
-               class="faq-search__clear"
-               aria-label="Xóa từ khóa tìm câu hỏi"
-               hidden
-             >
-               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                 <line x1="18" y1="6" x2="6" y2="18"></line>
-                 <line x1="6" y1="6" x2="18" y2="18"></line>
-               </svg>
-             </button>
-           </div>
+       <p id="faq-status-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+       <div id="faq-empty-state" class="faq-empty-state" role="status" hidden>
+         Không tìm thấy câu hỏi phù hợp — thử từ khóa khác hoặc <a href="#contact" class="faq-inline-link">liên hệ hỗ trợ</a>.
+       </div>
 
-           <p id="faq-status-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
-           <div id="faq-empty-state" class="faq-empty-state" role="status" hidden>
-             Không tìm thấy câu hỏi phù hợp — thử từ khóa khác hoặc <a href="#contact" class="faq-inline-link">liên hệ hỗ trợ</a>.
-           </div>
-
+       <div id="faq-stage-frame" class="faq-stage-frame reveal">
+         <div class="faq-stage__list">
            <div class="faq-items-shell">
              <div class="faq-rail" aria-hidden="true">
                <span id="faq-rail-thumb" class="faq-rail__thumb"></span>
              </div>
              <div class="faq-items-stack">
-           <details class="faq-item" open>
+           <details class="faq-item is-stage-active" open>
              <summary class="faq-question">
                <span class="faq-question__text">Vì sao tôi đã nhập đúng họ và tên nhưng không tìm thấy kết quả?</span>
                <span class="faq-chevron" aria-hidden="true">
@@ -770,6 +762,49 @@
            </details>
              </div>
            </div>
+         </div>
+
+         <div class="faq-stage__divider" aria-hidden="true">
+           <span id="faq-connector-node" class="faq-stage__node"></span>
+         </div>
+
+         <div id="faq-stage-panel" class="faq-stage__panel" aria-live="polite">
+           <div class="faq-stage__panel-head">
+             <span id="faq-stage-index" class="faq-stage__index">CÂU HỎI 01</span>
+             <h3 id="faq-stage-question" class="faq-stage__question"></h3>
+           </div>
+           <div id="faq-stage-answer" class="faq-stage__answer"></div>
+           <div class="faq-stage__support">
+             <span class="faq-stage__support-text">Cần hỗ trợ kiểm tra danh sách hoặc điều chỉnh thông tin?</span>
+             <a href="#contact" class="faq-note-card__link">
+               <span>Xem thông tin liên hệ</span>
+               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                 <line x1="5" y1="12" x2="19" y2="12"></line>
+                 <polyline points="12 5 19 12 12 19"></polyline>
+               </svg>
+             </a>
+           </div>
+         </div>
+       </div>
+
+       <div class="faq-note-card faq-note-card--mobile reveal">
+         <div class="faq-note-card__icon" aria-hidden="true">
+           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+             <circle cx="12" cy="12" r="10"></circle>
+             <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+             <line x1="12" y1="17" x2="12.01" y2="17"></line>
+           </svg>
+         </div>
+         <div class="faq-note-card__body">
+           <h3>Bạn cần hỗ trợ thêm?</h3>
+           <p>Nếu bạn không tìm thấy giấy chứng nhận hoặc cần điều chỉnh thông tin cá nhân, hãy liên hệ Ban Tuyên giáo – Truyền thông để được hỗ trợ.</p>
+           <a href="#contact" class="faq-note-card__link">
+             <span>Xem thông tin liên hệ</span>
+             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+               <line x1="5" y1="12" x2="19" y2="12"></line>
+               <polyline points="12 5 19 12 12 19"></polyline>
+             </svg>
+           </a>
          </div>
        </div>
      </div>
@@ -910,8 +945,9 @@
  </main>
 
  <!-- Chân trang -->
- <footer class="site-footer">
+ <footer id="site-footer" class="site-footer">
    <div class="footer-accent-line" aria-hidden="true"></div>
+   <div id="footer-blueprint" class="footer-blueprint" aria-hidden="true"></div>
    <div class="container footer-inner">
      <div class="footer-brand">
        <picture class="footer-picture">
@@ -1063,6 +1099,6 @@
  </button>
 
  <script src="./config.js?v=20261216" defer></script>
- <script src="./app.js?v=20261223-v27" defer></script>
+ <script src="./app.js?v=20261223-v28" defer></script>
 </body>
 </html>

@@ -7819,3 +7819,603 @@ html.is-page-hidden .btn-primary::after {
   height: 13px;
   flex-shrink: 0;
 }
+
+/* ==========================================================================
+   Nâng cấp v28 — 6 cải tiến chọn lọc từ Elta Europe, Druva & Stairwell
+   Giữ nguyên 100% font Montserrat & bảng màu ĐTN – HSV Trường ĐH Tây Nguyên
+   ========================================================================== */
+
+/* 1. Viền kính phản xạ ánh sáng định hướng tĩnh (học từ Druva mask-composite) — 0% chi phí paint khi nghỉ */
+.stats-panel::after,
+.contact-card--highlight::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(
+    135deg,
+    rgba(127, 201, 214, 0.62) 0%,
+    rgba(255, 255, 255, 0.28) 22%,
+    rgba(127, 201, 214, 0.1) 52%,
+    transparent 78%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.85;
+  animation: none;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.contact-card--highlight:hover::after,
+.contact-card--highlight:focus-within::after {
+  opacity: 1;
+  animation: none;
+}
+
+.lookup-card {
+  box-shadow:
+    var(--shadow-md),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 1px 0 0 rgba(127, 201, 214, 0.28);
+}
+
+/* 2. Phản hồi thẻ phẳng-nổi mềm & mũi tên định hướng nhất quán (học từ Elta UI v2) */
+.program-card {
+  border-color: rgba(22, 138, 155, 0.16);
+  box-shadow: 0 1px 3px rgba(20, 40, 61, 0.035), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .program-card:hover {
+    transform: translate3d(0, -3px, 0);
+    border-color: var(--color-primary);
+    box-shadow:
+      0 18px 38px rgba(12, 27, 42, 0.09),
+      0 4px 12px rgba(22, 138, 155, 0.07);
+  }
+
+  .program-card__arrow svg,
+  .fanpage-item__icon svg,
+  .fanpage-item__arrow svg,
+  .hero-ticker__arrow svg {
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .program-card:hover .program-card__arrow svg,
+  .fanpage-item__link:hover .fanpage-item__arrow svg,
+  .faq-note-card__link:hover svg,
+  .hero-ticker__item:not(:disabled):hover .hero-ticker__arrow svg {
+    transform: translateX(3px);
+  }
+
+  .fanpage-item__link:hover .fanpage-item__icon svg {
+    transform: translate(2px, -2px);
+  }
+}
+
+/* 3. Tương tác Flex-Expand tinh tế cho khối Quy trình 3 bước trên Desktop (học từ Elta) */
+@media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
+  .guide-grid {
+    display: flex;
+    align-items: stretch;
+    gap: 24px;
+  }
+
+  .guide-card {
+    flex: 1 1 0;
+    min-width: 0;
+    transition:
+      flex 300ms var(--ease-out),
+      transform var(--dur-base) var(--ease-out),
+      box-shadow var(--dur-base) var(--ease-out),
+      border-color var(--transition-fast),
+      opacity var(--dur-base) var(--ease-out);
+  }
+
+  .guide-grid:has(.guide-card:hover) .guide-card:not(:hover),
+  .guide-grid:has(.guide-card:focus-within) .guide-card:not(:focus-within) {
+    flex: 0.94 1 0;
+    opacity: 0.9;
+  }
+
+  .guide-grid .guide-card:hover,
+  .guide-grid .guide-card:focus-within {
+    flex: 1.12 1 0;
+    border-color: var(--color-primary);
+    box-shadow:
+      0 18px 40px rgba(12, 27, 42, 0.09),
+      0 4px 12px rgba(22, 138, 155, 0.07);
+  }
+}
+
+/* 4. Khu vực FAQ 2 cột khung mảnh có đường nối động trên Desktop (học từ Stairwell) */
+.faq-header {
+  align-items: flex-end;
+  gap: 24px;
+}
+
+.faq-header .faq-search {
+  flex: 0 1 420px;
+  width: 100%;
+  max-width: 420px;
+  margin-bottom: 0;
+}
+
+.faq-stage__panel,
+.faq-stage__divider {
+  display: none;
+}
+
+.faq-note-card--mobile {
+  margin-top: 24px;
+}
+
+@media (min-width: 1025px) {
+  .faq-stage-frame {
+    display: grid;
+    grid-template-columns: minmax(0, 0.47fr) 1px minmax(0, 0.53fr);
+    align-items: stretch;
+    background: var(--color-white);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .faq-stage__list {
+    padding: 26px 28px 26px 24px;
+    background: linear-gradient(180deg, #fafdfe 0%, #f4fafc 100%);
+  }
+
+  .faq-stage__list .faq-items-shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .faq-stage__list .faq-rail {
+    display: none;
+  }
+
+  .faq-stage__list .faq-items-stack {
+    gap: 12px;
+    counter-reset: faq-counter;
+  }
+
+  .faq-stage__list .faq-item {
+    overflow: visible;
+    border-radius: var(--radius-md);
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 1px 2px rgba(20, 40, 61, 0.03);
+    transition:
+      border-color var(--transition-fast),
+      background-color var(--transition-fast),
+      box-shadow var(--dur-base) var(--ease-out),
+      transform var(--transition-fast);
+  }
+
+  .faq-stage__list .faq-item::before {
+    border-radius: var(--radius-md) 0 0 var(--radius-md);
+  }
+
+  .faq-stage__list .faq-item:hover {
+    border-color: var(--color-primary-light);
+    background: var(--color-white);
+  }
+
+  .faq-stage__list .faq-item[open]:not(.is-stage-active) {
+    background: var(--color-white);
+    border-color: var(--color-border);
+    box-shadow: 0 1px 2px rgba(20, 40, 61, 0.03);
+  }
+
+  .faq-stage__list .faq-item[open]:not(.is-stage-active)::before {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+
+  .faq-stage__list .faq-item.is-stage-active {
+    background: var(--color-white);
+    border-color: var(--color-primary);
+    box-shadow:
+      0 10px 26px rgba(22, 138, 155, 0.12),
+      inset 0 0 0 1px rgba(22, 138, 155, 0.12);
+  }
+
+  .faq-stage__list .faq-item.is-stage-active::before {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+
+  /* Đường nối ngang chiếu từ câu hỏi đang chọn vào vạch chia trung tâm */
+  .faq-stage__list .faq-item::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 1px);
+    width: 28px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+    transform-origin: left center;
+    transform: translateY(-50%) scaleX(0);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 2;
+    transition: transform 240ms var(--ease-out), opacity 180ms var(--ease-out);
+  }
+
+  .faq-stage__list .faq-item.is-stage-active::after {
+    transform: translateY(-50%) scaleX(1);
+    opacity: 1;
+  }
+
+  .faq-stage__list .faq-question {
+    padding: 18px 18px 18px 20px;
+    font-size: 0.91rem;
+  }
+
+  .faq-stage__list .faq-question__text {
+    gap: 13px;
+  }
+
+  .faq-stage__list .faq-question__text::before {
+    font-size: 1.32rem;
+    min-width: 2rem;
+  }
+
+  .faq-stage__list .faq-chevron {
+    width: 30px;
+    height: 30px;
+    transform: rotate(-90deg);
+  }
+
+  .faq-stage__list .faq-item[open]:not(.is-stage-active) .faq-chevron {
+    transform: rotate(-90deg);
+    background: var(--color-surface-soft);
+    color: var(--color-primary-dark);
+  }
+
+  .faq-stage__list .faq-item.is-stage-active .faq-chevron {
+    transform: rotate(-90deg) translateY(2px);
+    background: var(--color-primary);
+    color: var(--color-white);
+  }
+
+  .faq-stage__list .faq-answer {
+    display: none !important;
+  }
+
+  .faq-stage__divider {
+    display: block;
+    position: relative;
+    width: 1px;
+    background: linear-gradient(
+      180deg,
+      rgba(22, 138, 155, 0.12) 0%,
+      rgba(22, 138, 155, 0.34) 50%,
+      rgba(22, 138, 155, 0.12) 100%
+    );
+  }
+
+  .faq-stage__node {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 10px;
+    height: 10px;
+    margin-left: -5px;
+    margin-top: -5px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    border: 2px solid var(--color-white);
+    box-shadow: 0 0 0 3px rgba(22, 138, 155, 0.22);
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+    transition: transform 260ms var(--ease-out), opacity 180ms var(--ease-out);
+  }
+
+  .faq-stage__node.is-ready {
+    opacity: 1;
+  }
+
+  .faq-stage__panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 32px 36px 26px;
+    background: var(--color-white);
+  }
+
+  .faq-stage__panel-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--color-surface-soft);
+  }
+
+  .faq-stage__index {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-soft);
+    border: 1px solid rgba(22, 138, 155, 0.2);
+    color: var(--color-primary-dark);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+  }
+
+  .faq-stage__question {
+    margin: 0;
+    font-size: 1.18rem;
+    font-weight: 800;
+    color: var(--color-navy);
+    line-height: 1.42;
+    letter-spacing: -0.015em;
+  }
+
+  .faq-stage__answer {
+    flex: 1;
+    color: var(--color-text-muted);
+    font-size: 0.94rem;
+    line-height: 1.76;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .faq-stage__answer.is-swapping {
+    animation: modalSeqFadeUp 220ms var(--ease-out) both;
+  }
+
+  .faq-stage__answer p {
+    margin: 0;
+  }
+
+  .faq-stage__support {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-top: 18px;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .faq-stage__support-text {
+    font-size: 0.83rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+
+  .faq-note-card--mobile {
+    display: none;
+  }
+}
+
+@media (max-width: 1024px) {
+  .faq-header .faq-search {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .faq-stage__list .faq-items-stack {
+    counter-reset: faq-counter;
+  }
+}
+
+/* 5. Nút "Xem mẫu kết quả" không ma sát & Cấu trúc "Phiếu minh chứng" trong Modal */
+.lookup-form__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: -6px;
+}
+
+.lookup-form__tip {
+  font-size: 0.77rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  line-height: 1.48;
+}
+
+.btn-sample-preview {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 13px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(22, 138, 155, 0.26);
+  background: var(--color-surface-tint);
+  color: var(--color-primary-dark);
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.btn-sample-preview svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.btn-sample-preview:hover {
+  background: var(--color-surface-soft);
+  border-color: var(--color-primary);
+  color: var(--color-navy);
+  transform: translateY(-1px);
+}
+
+.btn-sample-preview:active {
+  transform: scale(0.97);
+}
+
+.result-item--credential {
+  border-left: 3.5px solid var(--color-primary);
+}
+
+.result-item--sample {
+  border-left-color: var(--color-primary-dark);
+  background: linear-gradient(180deg, #ffffff 0%, #f6fbfd 100%);
+}
+
+.result-item__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.result-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--color-surface-tint);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-chip--format {
+  background: var(--color-surface-soft);
+  border-color: rgba(22, 138, 155, 0.24);
+  color: var(--color-primary-dark);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.result-chip--verified {
+  background: var(--color-success-bg);
+  border-color: rgba(10, 112, 76, 0.22);
+  color: var(--color-success);
+  font-weight: 700;
+}
+
+.result-chip--verified svg {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+}
+
+.result-chip--sample {
+  background: rgba(20, 40, 61, 0.06);
+  border-color: rgba(20, 40, 61, 0.14);
+  color: var(--color-navy);
+  font-weight: 700;
+}
+
+@media (max-width: 767px) {
+  .lookup-form__footer {
+    justify-content: center;
+    text-align: center;
+    gap: 10px;
+    margin-top: 0;
+  }
+
+  .lookup-form__tip {
+    font-size: 0.72rem;
+  }
+
+  .btn-sample-preview {
+    min-height: 38px;
+    font-size: 0.74rem;
+  }
+
+  .result-chip {
+    font-size: 0.68rem;
+  }
+}
+
+/* 6. Header Desktop Dual-Pill sắc nét & Họa tiết lưới theo con trỏ ở Footer (học từ Stairwell) */
+@media (min-width: 1201px) {
+  .site-nav {
+    gap: 12px;
+  }
+
+  .nav-list {
+    background: rgba(234, 245, 249, 0.76);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(22, 138, 155, 0.18);
+    box-shadow:
+      0 2px 10px rgba(20, 40, 61, 0.045),
+      inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  }
+}
+
+.footer-blueprint {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background-image:
+    linear-gradient(to right, rgba(127, 201, 214, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(127, 201, 214, 0.22) 1px, transparent 1px),
+    linear-gradient(to right, rgba(127, 201, 214, 0.34) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(127, 201, 214, 0.34) 1px, transparent 1px);
+  background-size: 28px 28px, 28px 28px, 112px 112px, 112px 112px;
+  -webkit-mask-image: radial-gradient(
+    circle 180px at var(--ft-mx, -999px) var(--ft-my, -999px),
+    rgba(0, 0, 0, 0.94) 0%,
+    rgba(0, 0, 0, 0.45) 46%,
+    transparent 74%
+  );
+  mask-image: radial-gradient(
+    circle 180px at var(--ft-mx, -999px) var(--ft-my, -999px),
+    rgba(0, 0, 0, 0.94) 0%,
+    rgba(0, 0, 0, 0.45) 46%,
+    transparent 74%
+  );
+  transition: opacity 260ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-footer.is-blueprint-active .footer-blueprint {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-card,
+  .faq-stage__node,
+  .faq-stage__answer,
+  .footer-blueprint {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .guide-grid:has(.guide-card:hover) .guide-card:not(:hover),
+  .guide-grid .guide-card:hover {
+    flex: 1 1 0 !important;
+    opacity: 1 !important;
+  }
+
+  .footer-blueprint {
+    display: none !important;
+  }
+}
