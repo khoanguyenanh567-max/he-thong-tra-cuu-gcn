@@ -7360,6 +7360,7 @@ html.js [data-hero-anim="4"] { animation-delay: 150ms; }
   }
 }
 
+
 @media (prefers-reduced-motion: reduce) {
   .mobile-dock,
   .mobile-dock__item {
@@ -12406,5 +12407,964 @@ p {
   .section-programs .section-title {
     white-space: normal;
     text-wrap: balance;
+  }
+}
+
+/* ==========================================================================
+   Nâng cấp v43 — Hệ thống Popup Kết quả chuẩn Design DNA của MTX Finance
+   Đồng bộ sân khấu Header Navy tối + Không gian nội dung trắng tinh gọn,
+   phân hóa ngữ nghĩa rõ ràng cho cả 6 trạng thái (Loading, Success, Multi,
+   Not Found, Empty Program, Error) & chuyển động Expo-Out nhất quán
+   ========================================================================== */
+
+/* --- 1. Backdrop & Modal Shell (MTX Portal Framing) --- */
+#result-modal .modal-backdrop {
+  background: rgba(12, 27, 42, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: opacity 380ms var(--mtx-ease);
+}
+
+#result-modal.is-closing .modal-backdrop {
+  transition: opacity 220ms var(--ease-exit);
+}
+
+#result-modal .modal-dialog {
+  max-width: 620px;
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--color-white);
+  box-shadow: 0 40px 90px -36px rgba(4, 12, 22, 0.74);
+  transform: translate3d(0, 16px, 0) scale(0.972);
+  transition:
+    opacity 420ms var(--mtx-ease),
+    transform 420ms var(--mtx-ease);
+}
+
+#result-modal.modal--warning .modal-dialog,
+#result-modal.modal--error .modal-dialog,
+#result-modal.modal--info .modal-dialog,
+#result-modal.modal--loading .modal-dialog {
+  max-width: 540px;
+}
+
+#result-modal .modal-dialog::before {
+  display: none;
+}
+
+#result-modal.is-open .modal-dialog {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+#result-modal.is-closing .modal-dialog {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0) scale(0.976);
+  transition:
+    opacity 220ms var(--ease-exit),
+    transform 220ms var(--ease-exit);
+}
+
+/* --- 2. Unified MTX Dark Navy Inset Header Stage (đồng bộ #hero & #faq) --- */
+#result-modal .modal-header {
+  position: relative;
+  overflow: hidden;
+  padding: 28px 56px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background:
+    radial-gradient(ellipse 72% 96% at 50% 0%, rgba(22, 138, 155, 0.22) 0%, transparent 72%),
+    linear-gradient(180deg, #0c1b2a 0%, #12263a 100%);
+  color: var(--type-ink-dark-primary);
+}
+
+#result-modal .modal-header::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(127, 201, 214, 0.16) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 84% 88% at 50% 42%, rgba(0, 0, 0, 0.78) 0%, transparent 82%);
+  mask-image: radial-gradient(ellipse 84% 88% at 50% 42%, rgba(0, 0, 0, 0.78) 0%, transparent 82%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+#result-modal .modal-header__main,
+#result-modal .modal-close-btn {
+  position: relative;
+  z-index: 1;
+}
+
+#result-modal .modal-header :focus-visible {
+  outline: 2px solid var(--color-primary-light);
+  outline-offset: 3px;
+}
+
+/* Nút đóng ô vuông bo 12px hairline chuẩn MTX */
+#result-modal .modal-close-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(234, 245, 249, 0.84);
+  transition:
+    background-color 320ms var(--mtx-ease),
+    border-color 320ms var(--mtx-ease),
+    color 320ms var(--mtx-ease),
+    transform 240ms var(--mtx-ease);
+}
+
+#result-modal .modal-close-btn:hover {
+  background: var(--color-white);
+  border-color: var(--color-white);
+  color: var(--color-navy-deep);
+}
+
+#result-modal .modal-close-btn:active {
+  transform: scale(0.94);
+}
+
+#result-modal .modal-close-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+#result-modal .modal-title {
+  color: var(--type-ink-dark-primary);
+}
+
+/* --- 3. Semantic Identity tinh tế trên nền Header tối cho từng trạng thái kết quả --- */
+/* A. Success / Multi-Match */
+#result-modal.modal--success .modal-header {
+  background:
+    radial-gradient(ellipse 72% 96% at 50% 0%, rgba(16, 185, 129, 0.2) 0%, transparent 72%),
+    linear-gradient(180deg, #0c1b2a 0%, #12263a 100%);
+}
+
+#result-modal .modal-status-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: rgba(127, 201, 214, 0.14);
+  border: 1px solid rgba(127, 201, 214, 0.3);
+  color: var(--color-primary-light);
+}
+
+#result-modal .modal-status-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+#result-modal .modal-status-icon--success {
+  background: rgba(16, 185, 129, 0.15);
+  border-color: rgba(52, 211, 153, 0.36);
+  color: #34d399;
+}
+
+#result-modal .modal-status-icon--success::after {
+  border-color: rgba(127, 201, 214, 0.85);
+}
+
+#result-modal .modal-badge {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(127, 201, 214, 0.14);
+  border: 1px solid rgba(127, 201, 214, 0.28);
+  color: #a5dce6;
+}
+
+#result-modal .modal-badge--success {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.34);
+  color: #6ee7b7;
+}
+
+/* B. Not Found / Warning */
+#result-modal.modal--warning .modal-header {
+  background:
+    radial-gradient(ellipse 72% 96% at 50% 0%, rgba(245, 158, 11, 0.17) 0%, transparent 72%),
+    linear-gradient(180deg, #0c1b2a 0%, #12263a 100%);
+}
+
+#result-modal .modal-status-icon--warning {
+  background: rgba(245, 158, 11, 0.15);
+  border-color: rgba(251, 191, 36, 0.36);
+  color: #fbbf24;
+}
+
+#result-modal .modal-badge--warning {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(251, 191, 36, 0.34);
+  color: #fde68a;
+}
+
+/* C. Error / Network / Timeout */
+#result-modal.modal--error .modal-header {
+  background:
+    radial-gradient(ellipse 72% 96% at 50% 0%, rgba(239, 68, 68, 0.19) 0%, transparent 72%),
+    linear-gradient(180deg, #0c1b2a 0%, #12263a 100%);
+}
+
+#result-modal .modal-status-icon--error {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.38);
+  color: #fca5a5;
+}
+
+#result-modal .modal-badge--error {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.34);
+  color: #fecaca;
+}
+
+/* D. Loading & Empty Program Info */
+#result-modal .modal-status-icon--info,
+#result-modal .modal-status-icon--loading {
+  background: rgba(127, 201, 214, 0.14);
+  border-color: rgba(127, 201, 214, 0.34);
+  color: var(--color-primary-light);
+}
+
+#result-modal .modal-loading-spinner {
+  border-color: rgba(127, 201, 214, 0.24);
+  border-top-color: var(--color-primary-light);
+}
+
+#result-modal .modal-badge--info {
+  background: rgba(127, 201, 214, 0.15);
+  border-color: rgba(127, 201, 214, 0.3);
+  color: #a5dce6;
+}
+
+/* --- 4. Crisp White MTX Workspace Body & Cards --- */
+#result-modal .modal-body {
+  gap: 16px;
+  padding: 22px 24px 22px;
+  background: var(--color-white);
+}
+
+#result-modal .modal-body.is-swapped-in {
+  animation: mtxPtIn 450ms var(--mtx-ease) both;
+}
+
+/* Khay tóm tắt kết quả (đồng bộ vân chéo #6 như .stats-panel) */
+#result-modal .result-summary {
+  padding: 15px 18px;
+  border-radius: 18px;
+  background-color: var(--color-surface-tint);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(20, 40, 61, 0.024) 0,
+    rgba(20, 40, 61, 0.024) 1px,
+    transparent 1px,
+    transparent 10px
+  );
+  border: 1px solid rgba(20, 40, 61, 0.09);
+}
+
+#result-modal .result-summary__row + .result-summary__row {
+  border-top-color: rgba(20, 40, 61, 0.07);
+}
+
+/* Thẻ giấy chứng nhận (đồng bộ chuẩn MTX Card: bỏ dải viền dày, dùng hairline + hover 500ms) */
+#result-modal .result-item,
+#result-modal .result-item--credential {
+  padding: 18px;
+  border-radius: 20px;
+  border: 1px solid rgba(20, 40, 61, 0.1);
+  border-left: 1px solid rgba(20, 40, 61, 0.1);
+  background: var(--color-white);
+  box-shadow: 0 1px 2px rgba(12, 27, 42, 0.035);
+  transition:
+    transform 500ms var(--mtx-ease),
+    border-color 420ms var(--mtx-ease),
+    box-shadow 500ms var(--mtx-ease);
+}
+
+#result-modal .result-item::before {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #result-modal .result-item:hover {
+    transform: translate3d(0, -3px, 0);
+    border-color: rgba(22, 138, 155, 0.45);
+    box-shadow: 0 22px 46px -30px rgba(12, 27, 42, 0.28);
+  }
+}
+
+#result-modal .result-item__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--color-surface-soft);
+  border: 1px solid rgba(22, 138, 155, 0.18);
+  color: var(--color-primary-dark);
+}
+
+#result-modal .result-item__actions {
+  border-top: 1px solid rgba(20, 40, 61, 0.07);
+  padding-top: 14px;
+  gap: 10px;
+}
+
+#result-modal .result-chip {
+  border-radius: 8px;
+  border: 1px solid rgba(20, 40, 61, 0.09);
+  background: var(--color-surface-tint);
+}
+
+#result-modal .result-chip--format {
+  background: var(--color-surface-soft);
+  border-color: rgba(22, 138, 155, 0.22);
+}
+
+#result-modal .result-chip--verified {
+  background: #edf9f3;
+  border-color: rgba(10, 112, 76, 0.22);
+}
+
+#result-modal .result-item__reason {
+  margin-top: 8px;
+  padding: 4px 10px;
+  border-radius: 9px;
+  background: var(--color-surface-tint);
+  border: 1px solid rgba(22, 138, 155, 0.16);
+}
+
+/* Nút hành động trong Modal (đồng bộ 100% MTX rounded-[14px] & 500ms) */
+#result-modal .btn-result-primary,
+#result-modal .btn-result-secondary,
+#result-modal .btn-result-copy {
+  min-height: 44px;
+  border-radius: var(--mtx-radius-control);
+  box-shadow: none;
+  transition:
+    background-color 500ms var(--mtx-ease),
+    border-color 500ms var(--mtx-ease),
+    color 500ms var(--mtx-ease),
+    transform 320ms var(--mtx-ease);
+}
+
+#result-modal .btn-result-primary {
+  background: var(--color-navy-deep);
+  border: 1px solid var(--color-navy-deep);
+  color: var(--color-white);
+}
+
+#result-modal .btn-result-primary:hover {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  box-shadow: none;
+  transform: translateY(-1px);
+}
+
+#result-modal .btn-result-secondary,
+#result-modal .btn-result-copy {
+  background: var(--color-white);
+  border: 1px solid rgba(20, 40, 61, 0.14);
+  color: var(--color-navy-deep);
+}
+
+#result-modal .btn-result-secondary:hover,
+#result-modal .btn-result-copy:hover {
+  background: var(--color-surface-tint);
+  border-color: rgba(22, 138, 155, 0.48);
+  color: var(--color-primary-dark);
+  box-shadow: none;
+  transform: translateY(-1px);
+}
+
+#result-modal .btn-result-copy.is-copied {
+  background: var(--ux-mint);
+  border-color: var(--ux-mint);
+  color: var(--color-white);
+}
+
+/* Khối gợi ý, cảnh báo & lưu ý thống nhất bo 16px hairline tinh tế */
+#result-modal .modal-hint,
+#result-modal .result-note-box,
+#result-modal .result-truncation-notice,
+#result-modal .result-inapp-tip,
+#result-modal .result-accentless-extra,
+#result-modal .result-suggestions {
+  border-radius: 16px;
+  border-left-width: 1px;
+  padding: 14px 16px;
+}
+
+#result-modal .modal-hint {
+  background: var(--color-surface-tint);
+  border: 1px solid rgba(20, 40, 61, 0.09);
+}
+
+#result-modal .modal-hint--success {
+  background: #f2fbf6;
+  border-color: rgba(13, 130, 89, 0.18);
+}
+
+#result-modal .modal-hint--warning,
+#result-modal .result-truncation-notice,
+#result-modal .result-note-box {
+  background: #fffaf0;
+  border: 1px solid rgba(173, 104, 0, 0.2);
+}
+
+#result-modal .modal-hint--error {
+  background: #fef5f5;
+  border-color: rgba(192, 57, 57, 0.2);
+}
+
+#result-modal .result-note-box__icon {
+  border-radius: 10px;
+}
+
+#result-modal .modal-checklist {
+  gap: 7px;
+  margin: 8px 0 6px;
+}
+
+/* Footer Modal đồng bộ khay sáng MTX */
+#result-modal .modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid rgba(20, 40, 61, 0.08);
+  background: var(--color-surface-tint);
+  gap: 10px;
+}
+
+/* --- 5. Mobile Bottom-Sheet Polish (<= 640px) --- */
+@media (max-width: 640px) {
+  #result-modal .modal-dialog {
+    border-radius: 24px 24px 0 0;
+  }
+
+  #result-modal .modal-header {
+    padding: 28px 48px 20px;
+  }
+
+  #result-modal .modal-header::before {
+    background: rgba(255, 255, 255, 0.34);
+  }
+
+  #result-modal .modal-dialog.is-dragging .modal-header::before {
+    background: var(--color-primary-light);
+  }
+
+  #result-modal .modal-close-btn {
+    top: 14px;
+    right: 14px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  #result-modal .modal-body {
+    padding: 18px 18px 20px;
+    gap: 14px;
+  }
+
+  #result-modal .modal-footer {
+    padding: 14px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #result-modal .modal-backdrop,
+  #result-modal .modal-dialog,
+  #result-modal .modal-close-btn,
+  #result-modal .result-item,
+  #result-modal .btn-result-primary,
+  #result-modal .btn-result-secondary,
+  #result-modal .btn-result-copy {
+    transition: none !important;
+  }
+
+  #result-modal .modal-body.is-swapped-in {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   Nâng cấp v44 — Tối ưu toàn diện giao diện di động (Mobile-First Audit)
+   Xử lý triệt để: chống iOS auto-zoom (<16px), chống chồng lấn Toast/Back-to-top/Dock,
+   đọc rõ 2 dòng thương hiệu, Safe Area (notch/landscape), Bottom-Sheet Modal,
+   touch target >= 44px và mượt cuộn trên mọi màn hình 320px–767px
+   ========================================================================== */
+
+html,
+body {
+  overflow-x: clip;
+}
+
+@media (max-width: 767px) {
+  /* --- 1. Safe Area & Inset Framing (hỗ trợ cả màn hình tai thỏ & xoay ngang) --- */
+  :root {
+    --mtx-inset-x: max(12px, env(safe-area-inset-left, 0px));
+  }
+
+  .site-header {
+    padding:
+      calc(6px + env(safe-area-inset-top, 0px))
+      max(12px, env(safe-area-inset-right, 0px))
+      4px
+      max(12px, env(safe-area-inset-left, 0px));
+  }
+
+  #hero.hero-stage,
+  .section-faq {
+    margin-left: max(12px, env(safe-area-inset-left, 0px));
+    margin-right: max(12px, env(safe-area-inset-right, 0px));
+  }
+
+  .site-footer {
+    margin:
+      8px
+      max(12px, env(safe-area-inset-right, 0px))
+      calc(86px + env(safe-area-inset-bottom, 0px))
+      max(12px, env(safe-area-inset-left, 0px));
+  }
+
+  /* --- 2. Header Brand trên di động: đọc rõ, đầy đủ 2 dòng, không tràn vào nút menu --- */
+  .site-header .header-inner,
+  .site-header.is-scrolled .header-inner {
+    min-height: 58px;
+    padding: 8px 12px;
+    gap: 10px;
+  }
+
+  .brand {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 9px;
+  }
+
+  .brand-logo {
+    height: 28px;
+    flex-shrink: 0;
+  }
+
+  .brand-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+    gap: 2px;
+  }
+
+  .brand-org {
+    font-size: 0.625rem;
+    font-weight: 550;
+    line-height: 1.24;
+    letter-spacing: 0.008em;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: break-word;
+  }
+
+  .brand-system {
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.22;
+    letter-spacing: 0.012em;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: break-word;
+  }
+
+  .nav-toggle {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    flex-shrink: 0;
+  }
+
+  /* --- 3. Hero Section di động: tỉ lệ thoáng, Ticker đọc trọn tên & nút CTA dễ bấm --- */
+  #hero.hero-stage {
+    min-height: auto;
+    padding: 40px 0 44px;
+  }
+
+  #hero .hero-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #hero .hero-ticker {
+    width: 100%;
+    max-width: 100%;
+    margin-top: 20px;
+    padding: 8px 10px 8px 14px;
+    gap: 10px;
+  }
+
+  #hero .hero-ticker__viewport {
+    height: 32px;
+  }
+
+  #hero .hero-ticker__item {
+    height: 32px;
+    font-size: 0.82rem;
+  }
+
+  #hero .hero-actions {
+    width: 100%;
+    margin-top: 20px;
+  }
+
+  #hero .btn-hero-cta {
+    min-height: 48px;
+    padding: 12px 24px;
+    font-size: 0.9rem;
+  }
+
+  /* --- 4. Chống iOS Safari Auto-Zoom (<16px) & Tối ưu chạm cho Form tra cứu (#lookup) --- */
+  .form-control,
+  .form-select,
+  .form-input,
+  .directory-search__input,
+  .faq-search__input {
+    font-size: 1rem;
+    min-height: 50px;
+  }
+
+  .section-lookup .lookup-card {
+    padding: 24px 18px 22px;
+    border-radius: 20px;
+  }
+
+  .lookup-card__header {
+    padding: 0 44px 16px;
+    margin-bottom: 20px;
+  }
+
+  .btn-icon-subtle {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+
+  .form-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    row-gap: 6px;
+    column-gap: 10px;
+  }
+
+  .form-label {
+    font-size: 0.875rem;
+    gap: 8px;
+  }
+
+  .form-label-link {
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.78rem;
+  }
+
+  .lookup-card .btn-submit {
+    min-height: 52px;
+    font-size: 0.9375rem;
+  }
+
+  /* --- 5. Dải KPI (#overview): bố cục 2 ô trên + 1 ô ngang dưới gọn, bỏ đường kẻ thừa --- */
+  .section-stats-band {
+    margin-top: 0;
+    padding: 16px 0 8px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .stat-card {
+    padding: 14px 13px;
+    gap: 10px;
+    border-radius: 14px;
+  }
+
+  .stat-card::before,
+  .stat-card:nth-child(2)::before,
+  .stat-card:nth-child(3)::before {
+    display: none !important;
+  }
+
+  .stat-card:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+
+  .stat-card__icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+  }
+
+  .stat-card__icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .stat-card__label {
+    font-size: 0.66rem;
+    line-height: 1.32;
+  }
+
+  .stat-card__value {
+    font-size: 0.9rem;
+    line-height: 1.3;
+  }
+
+  /* --- 6. Danh mục (#programs), Quy trình (#guide), FAQ (#faq), Liên hệ (#contact) --- */
+  #programs-directory-refresh {
+    border-radius: 14px;
+    min-height: 48px;
+    min-width: 48px;
+  }
+
+  .directory-search__input {
+    min-height: 48px;
+  }
+
+  .program-card {
+    padding: 20px 18px;
+    border-radius: 18px;
+    gap: 14px;
+  }
+
+  .program-card__arrow,
+  .fanpage-item__arrow {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  .guide-card {
+    padding: 22px 18px 20px;
+    border-radius: 20px;
+  }
+
+  .faq-search__input {
+    min-height: 48px;
+  }
+
+  .faq-question {
+    min-height: 54px;
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .faq-answer__inner {
+    padding: 0 16px 18px;
+  }
+
+  .contact-card {
+    padding: 24px 18px 22px;
+    border-radius: 22px;
+  }
+
+  .fanpage-item__link {
+    min-height: 56px;
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .btn-hotline-call {
+    min-height: 52px;
+    font-size: 1.08rem;
+  }
+
+  .u008-copy.btn-hotline-copy {
+    min-height: 46px;
+    font-size: 0.85rem;
+  }
+
+  /* --- 7. Xử lý triệt để chồng lấn giữa Dock, Back-to-top & Toast + Soft Keyboard --- */
+  .mobile-dock {
+    min-height: 60px;
+    border-radius: 20px;
+    border-color: rgba(20, 40, 61, 0.1);
+  }
+
+  .mobile-dock__item {
+    min-height: 48px;
+    border-radius: 14px;
+  }
+
+  .u450-top.back-to-top {
+    right: max(14px, env(safe-area-inset-right, 0px));
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    width: 44px;
+    height: 44px;
+  }
+
+  /* Đặt Toast phía trên Back-to-top, trải ngang gọn gàng, tuyệt đối không chồng lấn */
+  .u435-rg.toast-container {
+    left: max(12px, env(safe-area-inset-left, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: calc(134px + env(safe-area-inset-bottom, 0px));
+    max-width: none;
+    width: auto;
+  }
+
+  html.is-keyboard-open .u435-rg.toast-container {
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .u435-t.toast {
+    width: 100%;
+    min-height: 52px;
+  }
+
+  /* Tắt hiệu ứng nền xoay chậm nặng hơn trên di động nhỏ để giữ cuộn 60fps */
+  .section-deco-rings--lookup,
+  .section-deco-rings--programs,
+  .section-deco-orbit--guide,
+  .section-deco-rings--faq,
+  .section-deco-orbit--contact {
+    opacity: 0.34;
+  }
+}
+
+/* --- 8. Mobile Bottom-Sheet Modal & Touch Targets (<= 640px) --- */
+@media (max-width: 640px) {
+  #result-modal {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  #result-modal .modal-dialog {
+    width: 100%;
+    max-width: 100% !important;
+    max-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px));
+    border-radius: 24px 24px 0 0;
+    border-bottom: 0;
+  }
+
+  #result-modal .modal-header {
+    padding: 26px 52px 18px;
+  }
+
+  #result-modal .modal-close-btn {
+    width: 40px;
+    height: 40px;
+    top: 12px;
+    right: 12px;
+  }
+
+  #result-modal .btn-result-primary,
+  #result-modal .btn-result-secondary,
+  #result-modal .btn-result-copy,
+  #result-modal .modal-footer > button {
+    min-height: 46px;
+    font-size: 0.85rem;
+  }
+
+  #result-modal .result-item__actions .btn-result-copy {
+    min-height: 46px;
+  }
+}
+
+/* --- 9. Màn hình điện thoại nhỏ (<= 480px & <= 360px) --- */
+@media (max-width: 480px) {
+  #hero .btn-hero-cta {
+    width: 100%;
+  }
+
+  #hero .hero-ticker {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 10px 14px;
+  }
+
+  #hero .hero-ticker__sep {
+    display: none;
+  }
+
+  #hero .hero-ticker__viewport {
+    width: 100%;
+  }
+
+  #result-modal .result-summary__row {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  #result-modal .result-summary__label {
+    font-size: 0.76rem;
+  }
+
+  #result-modal .result-summary__value {
+    font-size: 0.88rem;
+  }
+
+  #result-modal .result-item__actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  #result-modal .result-item__actions .btn-result-primary,
+  #result-modal .result-item__actions .btn-result-secondary {
+    padding: 10px 10px;
+    font-size: 0.82rem;
+  }
+
+  .brand-org {
+    font-size: 0.58rem;
+  }
+
+  .brand-system {
+    font-size: 0.72rem;
+  }
+
+  .brand-logo {
+    height: 25px;
+  }
+}
+
+@media (max-width: 360px) {
+  .brand-logo {
+    height: 22px;
+  }
+
+  .brand-org {
+    font-size: 0.54rem;
+  }
+
+  .brand-system {
+    font-size: 0.67rem;
+  }
+
+  #result-modal .result-item__actions {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- 10. Chặn kẹt trạng thái :hover giả trên màn hình cảm ứng --- */
+@media (hover: none) and (pointer: coarse) {
+  .program-card:hover,
+  .guide-card:hover,
+  .stat-card:hover,
+  .fanpage-item__link:hover,
+  #result-modal .result-item:hover,
+  .btn-hero-cta:hover,
+  .btn-nav-cta:hover,
+  #result-modal .btn-result-primary:hover,
+  #result-modal .btn-result-secondary:hover,
+  #result-modal .btn-result-copy:hover {
+    transform: none;
   }
 }
