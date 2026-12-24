@@ -7483,41 +7483,15 @@ html.js [data-hero-anim="4"] { animation-delay: 150ms; }
   }
 }
 
-/* 3. Tương tác Flex-Expand mượt mà cho khối Quy trình 3 bước trên Desktop (học từ Elta) */
-@media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
-  .guide-grid {
-    display: flex;
-    align-items: stretch;
-    gap: 24px;
-  }
-
-  .guide-card {
-    flex: 1 1 0;
-    min-width: 0;
-    transition:
-      flex 460ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 340ms cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 220ms var(--ease-out),
-      background-color 220ms var(--ease-out),
-      opacity 300ms var(--ease-out);
-  }
-
-  .guide-grid:has(.guide-card:hover) .guide-card:not(:hover),
-  .guide-grid:has(.guide-card:focus-within) .guide-card:not(:focus-within) {
-    flex: 0.92 1 0;
-    opacity: 0.88;
-    transform: translate3d(0, 1px, 0);
-  }
-
+/* 3. Hiệu ứng nâng nhẹ khi di chuột / focus cho khối Quy trình 3 bước trên Desktop */
+@media (hover: hover) and (pointer: fine) {
   .guide-grid .guide-card:hover,
   .guide-grid .guide-card:focus-within {
-    flex: 1.16 1 0;
     transform: translate3d(0, -4px, 0);
-    border-color: var(--color-primary);
+    border-color: rgba(22, 138, 155, 0.45);
     box-shadow:
-      0 20px 44px rgba(12, 27, 42, 0.095),
-      0 6px 16px rgba(22, 138, 155, 0.08);
+      0 20px 44px -26px rgba(0, 50, 66, 0.2),
+      0 6px 16px -8px rgba(22, 138, 155, 0.14);
   }
 }
 
@@ -7914,12 +7888,6 @@ html.js [data-hero-anim="4"] { animation-delay: 150ms; }
   .footer-blueprint {
     transition: none !important;
     animation: none !important;
-  }
-
-  .guide-grid:has(.guide-card:hover) .guide-card:not(:hover),
-  .guide-grid .guide-card:hover {
-    flex: 1 1 0 !important;
-    opacity: 1 !important;
   }
 
   .footer-blueprint {
@@ -11244,12 +11212,10 @@ html.js #faq-stage-frame.reveal {
 
   .guide-card {
     transition:
-      flex var(--mtx-dur-hover-pillar) var(--mtx-ease),
-      transform var(--mtx-dur-hover-pillar) var(--mtx-ease),
-      box-shadow var(--mtx-dur-hover-pillar) var(--mtx-ease),
-      border-color 420ms var(--mtx-ease),
-      background-color 420ms var(--mtx-ease),
-      opacity 420ms var(--mtx-ease);
+      transform 420ms var(--mtx-ease),
+      box-shadow 420ms var(--mtx-ease),
+      border-color 320ms var(--mtx-ease),
+      background-color 320ms var(--mtx-ease);
   }
 
   .btn-hero-cta:hover svg {
@@ -14305,7 +14271,7 @@ html.js #hero [data-hero-anim] {
   line-height: 1.68;
 }
 
-/* Vòng quỹ đạo Hero Data Stream đồng tâm, đối xứng gương tuyệt đối & luôn nằm dưới nội dung */
+/* Vòng quỹ đạo lưỡng cực Hero Data Stream chuẩn tỉ lệ 1:1 từ voyc.ai (110vw desktop / 240vw mobile) */
 #hero .hero-bg {
   z-index: 0;
 }
@@ -14323,45 +14289,51 @@ html.js #hero [data-hero-anim] {
   z-index: 0;
 }
 
-.hero-stream__canvas {
-  position: absolute;
-  inset: 0;
-  /* Mặt nạ xuyên tâm bảo toàn vùng đọc êm sau tiêu đề/nút bấm, làm nổi cân đối 2 cụm quỹ đạo 2 bên */
-  -webkit-mask-image: radial-gradient(
-    ellipse 78% 82% at 50% 50%,
-    rgba(0, 0, 0, 0.08) 0%,
-    rgba(0, 0, 0, 0.24) 26%,
-    rgba(0, 0, 0, 0.94) 52%,
-    rgba(0, 0, 0, 0.9) 80%,
-    rgba(0, 0, 0, 0) 98%
-  );
-  mask-image: radial-gradient(
-    ellipse 78% 82% at 50% 50%,
-    rgba(0, 0, 0, 0.08) 0%,
-    rgba(0, 0, 0, 0.24) 26%,
-    rgba(0, 0, 0, 0.94) 52%,
-    rgba(0, 0, 0, 0.9) 80%,
-    rgba(0, 0, 0, 0) 98%
-  );
-}
-
-.hero-stream__svg {
+.hero-stream__stage {
   position: absolute;
   top: 50%;
   left: 50%;
+  width: min(110vw, 1760px);
+  aspect-ratio: 1 / 1;
   transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.hero-stream__canvas {
   width: 100%;
   height: 100%;
-  min-width: 1180px;
+  /* Mặt nạ xuyên tâm chuẩn voyc.ai: giữ khoảng đọc dịu ở tâm (5%->41%), sắc nét vùng quỹ đạo (41%->76%), tan biên (92%) */
+  -webkit-mask-image: radial-gradient(circle closest-side, transparent 5%, #000 41% 76%, transparent 92%);
+  mask-image: radial-gradient(circle closest-side, transparent 5%, #000 41% 76%, transparent 92%);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.hero-stream__svg {
+  width: 100%;
+  height: 100%;
   display: block;
 }
 
+.hero-stream__glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(52.59% 52.59%, rgba(0, 168, 206, 0.22) 0%, rgba(0, 50, 66, 0) 100%);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
 .hero-stream__node--near {
-  filter: drop-shadow(0 0 5px rgba(231, 253, 255, 0.85));
+  filter: drop-shadow(0 0 4.5px rgba(231, 253, 255, 0.78));
 }
 
 .hero-stream__node--mid {
-  filter: drop-shadow(0 0 3.5px rgba(147, 243, 255, 0.68));
+  filter: drop-shadow(0 0 3px rgba(147, 243, 255, 0.6));
 }
 
 .hero-stream__node--far {
@@ -14637,11 +14609,8 @@ html.is-page-hidden .section-deco-orbit--contact circle {
 }
 
 @media (max-width: 980px) {
-  .hero-stream__svg {
-    width: 1180px;
-    height: auto;
-    aspect-ratio: 1440 / 760;
-    min-width: 0;
+  .hero-stream__stage {
+    width: min(175vw, 1320px);
   }
 }
 
@@ -14724,29 +14693,18 @@ html.is-page-hidden .section-deco-orbit--contact circle {
     letter-spacing: 0.02em;
   }
 
-  .hero-stream__canvas {
-    -webkit-mask-image: radial-gradient(
-      ellipse 88% 76% at 50% 50%,
-      rgba(0, 0, 0, 0.06) 0%,
-      rgba(0, 0, 0, 0.18) 32%,
-      rgba(0, 0, 0, 0.88) 64%,
-      rgba(0, 0, 0, 0) 98%
-    );
-    mask-image: radial-gradient(
-      ellipse 88% 76% at 50% 50%,
-      rgba(0, 0, 0, 0.06) 0%,
-      rgba(0, 0, 0, 0.18) 32%,
-      rgba(0, 0, 0, 0.88) 64%,
-      rgba(0, 0, 0, 0) 98%
-    );
+  /* Khung vuông 1:1 tỉ lệ 240vw theo voyc.ai giúp quỹ đạo giữ nguyên hình học không biến dạng trên điện thoại */
+  .hero-stream__stage {
+    width: min(240vw, 1080px);
   }
 
-  /* Giữ đúng tỉ lệ hình học 1440:760 (tỉ lệ X:Y = 1:1, tuyệt đối không bóp méo quỹ đạo trên di động) */
-  .hero-stream__svg {
-    width: clamp(760px, 232vw, 980px);
-    height: auto;
-    aspect-ratio: 1440 / 760;
-    min-width: 0;
+  .hero-stream__canvas {
+    -webkit-mask-image: radial-gradient(circle closest-side, transparent 8%, #000 42% 76%, transparent 93%);
+    mask-image: radial-gradient(circle closest-side, transparent 8%, #000 42% 76%, transparent 93%);
+  }
+
+  .hero-stream__glow {
+    opacity: 0.42;
   }
 
   .hero-stream__node--near,
