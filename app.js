@@ -3454,7 +3454,7 @@
   /* Lucian UX/UI Prompt #083 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#083 */
   let searchDoneTimer = null;
 
-  function setSearchLoading(isLoading) {
+  function setSearchLoading(isLoading, didSucceed) {
     const wasSearching = state.isSearching;
     state.isSearching = Boolean(isLoading);
     if (els.lookupCard) {
@@ -3467,7 +3467,7 @@
         els.lookupCard.classList.add('is-searching');
       } else {
         els.lookupCard.classList.remove('is-searching');
-        if (wasSearching && !isReducedMotionPreferred()) {
+        if (wasSearching && didSucceed === true && !isReducedMotionPreferred()) {
           els.lookupCard.classList.add('is-search-done');
           searchDoneTimer = window.setTimeout(function () {
             if (els.lookupCard) els.lookupCard.classList.remove('is-search-done');
@@ -3673,6 +3673,7 @@
 
     const searchSeq = ++state.searchRequestSeq;
     const controller = new AbortController();
+    let searchCompletedCleanly = false;
     state.activeSearchController = controller;
     setSearchLoading(true);
 
@@ -3723,16 +3724,19 @@
       }
 
       if (data.status === 'not_found') {
+        searchCompletedCleanly = true;
         renderNotFound(data, data.programName || programName, fullName);
         return;
       }
 
       const matches = Array.isArray(data.matches) ? data.matches : [];
       if (!matches.length) {
+        searchCompletedCleanly = true;
         renderNotFound(data, data.programName || programName, fullName);
         return;
       }
 
+      searchCompletedCleanly = true;
       writeSearchMemCache(programId, fullName, data);
       if (matches.length === 1) {
         renderSuccess(data, data.programName || programName, fullName);
@@ -3773,7 +3777,7 @@
       if (state.searchRequestSeq === searchSeq && state.activeSearchController === controller) {
         clearSearchLoadingTimers();
         state.activeSearchController = null;
-        setSearchLoading(false);
+        setSearchLoading(false, searchCompletedCleanly);
       }
     }
   }

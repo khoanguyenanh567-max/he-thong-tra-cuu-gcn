@@ -202,9 +202,16 @@ select:focus-visible {
 }
 
 .inapp-banner :focus-visible,
+#hero :focus-visible,
+#faq :focus-visible,
 .contact-card--highlight :focus-visible,
 .site-footer :focus-visible {
   outline-color: var(--color-primary-light);
+}
+
+#faq .faq-stage-frame :focus-visible,
+#faq .faq-item :focus-visible {
+  outline-color: var(--color-primary);
 }
 
 /* Đồng bộ nét bo tròn thống nhất cho toàn bộ biểu tượng giao diện (trừ SVG trang trí nền) */
@@ -5344,11 +5351,6 @@ section[id],
     --header-height: 70px;
   }
 
-  .ambient-blob {
-    display: none;
-    animation: none !important;
-  }
-
   .container {
     padding: 0 16px;
   }
@@ -5414,8 +5416,7 @@ section[id],
     top: -85px;
   }
 
-  .lookup-frame__backdrop,
-  .lookup-frame__aura {
+  .lookup-frame__backdrop {
     display: none;
   }
 
@@ -5522,11 +5523,6 @@ section[id],
     padding: 0 18px;
   }
 
-  .ambient-blob {
-    filter: blur(24px);
-    opacity: 0.72;
-  }
-
   .faq-answer__inner {
     padding: 14px 0 20px;
   }
@@ -5546,10 +5542,6 @@ section[id],
   }
 
   .hero-seal-svg--right,
-  .section-ambient-glow--tr,
-  .section-ambient-glow--bl,
-  .section-ambient-glow--tl,
-  .section-ambient-glow--br,
   .section-deco-arcs,
   .section-deco-rings--programs,
   .section-deco-rings--faq,
@@ -5832,9 +5824,7 @@ section[id],
     animation: none !important;
   }
 
-  .ambient-blob,
   .hero-seal-svg,
-  .section-ambient-glow,
   .section-deco-arcs,
   .section-deco-rings,
   .section-deco-contour,
@@ -8000,10 +7990,6 @@ html.js [data-hero-anim="4"] { animation-delay: 150ms; }
 }
 
 /* 3. Họa tiết trang trí tinh tế cho khu vực Thông tin liên hệ (#contact) */
-.section-ambient-glow--contact-tl {
-  opacity: 0.44;
-}
-
 .section-deco-orbit--contact {
   position: absolute;
   top: -110px;
@@ -9873,20 +9859,6 @@ html.js .stats-panel.reveal.is-visible .stat-card__icon {
   max-width: 880px;
 }
 
-/* Vòng ấn đồng tâm ở trung tâm Hero — tinh thần đối xứng giống quả cầu chấm MTX */
-.hero-seal-svg--center {
-  width: min(620px, 92vw);
-  height: min(620px, 92vw);
-  left: 50%;
-  top: 50%;
-  right: auto;
-  margin-left: calc(min(620px, 92vw) / -2);
-  margin-top: calc(min(620px, 92vw) / -2);
-  color: var(--color-primary-light);
-  opacity: 0.42;
-  transform-origin: center center;
-}
-
 /* Nút CTA trắng đặc trưng của MTX trên sân khấu Hero tối */
 .hero-actions {
   margin-top: 28px;
@@ -10028,11 +10000,6 @@ html.js .stats-panel.reveal.is-visible .stat-card__icon {
   }
 }
 
-.hero-seal-svg--center {
-  animation: bgMotifSpin 96s linear infinite !important;
-  animation-play-state: paused !important;
-}
-
 .hero-contour-svg {
   animation: bgMotifDrift 22s ease-in-out infinite !important;
   animation-play-state: paused !important;
@@ -10089,7 +10056,6 @@ html.js .stats-panel.reveal.is-visible .stat-card__icon {
 }
 
 /* Chỉ chạy chuyển động khi section thực sự nằm trong vùng nhìn thấy */
-section.is-in-view .hero-seal-svg--center,
 section.is-in-view .hero-contour-svg,
 section.is-in-view .section-deco-rings--lookup,
 section.is-in-view .section-deco-rings--programs,
@@ -10104,7 +10070,6 @@ section.is-in-view .section-deco-wave--contact {
   animation-play-state: running !important;
 }
 
-html.is-page-hidden .hero-seal-svg--center,
 html.is-page-hidden .hero-contour-svg,
 html.is-page-hidden .section-deco-rings--lookup,
 html.is-page-hidden .section-deco-rings--programs,
@@ -10154,7 +10119,6 @@ html.is-page-hidden .section-deco-wave--contact {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-seal-svg--center,
   .hero-contour-svg,
   .section-deco-rings--lookup,
   .section-deco-rings--programs,
@@ -10276,6 +10240,12 @@ body {
   line-height: 1.22;
   letter-spacing: -0.022em;
   margin: 0 0 12px;
+}
+
+.section-programs .section-title {
+  font-size: clamp(1.58rem, 2.35vw, 2.1rem);
+  white-space: nowrap;
+  text-wrap: nowrap;
 }
 
 .section-subtitle {
@@ -10601,6 +10571,18 @@ html.js .section-header.reveal.is-visible .section-eyebrow::before {
     line-height: 1.24;
   }
 
+  .section-programs .section-title {
+    font-size: clamp(1.04rem, 4.3vw, 1.38rem);
+    white-space: nowrap;
+    text-wrap: nowrap;
+  }
+
+  .section-lookup .lookup-card::before,
+  .u083-trk.lookup-card__progress {
+    left: 18px;
+    right: 18px;
+  }
+
   .section-subtitle {
     font-size: 0.88rem;
     line-height: 1.64;
@@ -10673,5 +10655,114 @@ html.js .section-header.reveal.is-visible .section-eyebrow::before {
   .select-wrapper:focus-within .select-caret {
     transform: translateY(-50%) !important;
     transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Nâng cấp v38 — Tăng giãn cách chữ Hero & Cân bằng chiều ngang 2 dòng Brand
+   (hiển thị đầy đủ 2 dòng, chiều ngang tương đương theo tỉ lệ 1 : 1.334)
+   ========================================================================== */
+
+/* 1. Tăng giãn cách chữ (letter-spacing) thanh thoát cho Hero section */
+#hero .hero-title__prefix {
+  letter-spacing: 0.075em;
+}
+
+#hero .hero-title__accent {
+  letter-spacing: 0.025em;
+}
+
+#hero .hero-lead {
+  letter-spacing: 0.012em;
+}
+
+#hero .hero-sublead {
+  letter-spacing: 0.014em;
+}
+
+#hero .hero-ticker__label {
+  letter-spacing: 0.08em;
+}
+
+#hero .hero-ticker__text {
+  letter-spacing: 0.01em;
+}
+
+#hero .btn-hero-cta {
+  letter-spacing: 0.015em;
+}
+
+/* 2. Cân bằng cỡ chữ & chiều ngang 2 dòng thương hiệu thanh điều hướng (hiển thị đầy đủ) */
+.brand-text {
+  gap: 3px;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.brand-org {
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.brand-system {
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: 0.012em;
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+@media (max-width: 1360px) and (min-width: 1201px) {
+  .brand-logo {
+    height: 36px;
+  }
+
+  .brand-org {
+    font-size: 0.675rem;
+  }
+
+  .brand-system {
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 767px) {
+  #hero .hero-title__prefix {
+    letter-spacing: 0.055em;
+  }
+
+  #hero .hero-title__accent {
+    letter-spacing: 0.018em;
+  }
+
+  .brand {
+    gap: 8px;
+  }
+
+  .brand-logo {
+    height: 24px;
+  }
+
+  .brand-org {
+    font-size: clamp(0.365rem, 1.54vw, 0.66rem);
+    letter-spacing: 0.008em;
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .brand-system {
+    font-size: clamp(0.486rem, 2.05vw, 0.88rem);
+    letter-spacing: 0.006em;
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
   }
 }
