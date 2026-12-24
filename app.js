@@ -4144,7 +4144,7 @@
         scrollY + window.innerHeight >= document.documentElement.scrollHeight - 24;
 
       if (els.header) {
-        els.header.classList.toggle('is-scrolled', scrollY > 12);
+        els.header.classList.toggle('is-scrolled', scrollY > 20);
         const delta = scrollY - state.lastScrollY;
         const canHideHeader =
           !isReducedMotionPreferred() &&

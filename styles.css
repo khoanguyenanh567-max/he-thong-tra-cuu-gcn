@@ -11392,3 +11392,1019 @@ html.js #faq-stage-frame.reveal {
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   Nâng cấp v41 — Hệ thống Animation Thanh điều hướng chuẩn MTX Finance
+   Mount: 800ms (-24px -> 0) | Scroll Morph (>20px): 500ms | Links: 300ms |
+   CTA & Icon: 500ms | Mobile Drawer: 400ms + stagger | Easing: [0.22,1,0.36,1]
+   ========================================================================== */
+
+/* 1. Header Mount chuẩn MTX (-24px -> 0, 800ms, 0ms delay, release transform sau mount) */
+@keyframes mtxHeaderMount {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -24px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+html.js .site-header {
+  animation: mtxHeaderMount 800ms var(--mtx-ease) 0ms backwards;
+}
+
+/* 2. Header Scroll Morph 500ms (kích hoạt tại scrollY > 20) */
+.site-header {
+  padding: 12px var(--mtx-inset-x) 8px;
+  transition:
+    padding 500ms var(--mtx-ease),
+    transform 420ms var(--mtx-ease);
+}
+
+.site-header.is-scrolled {
+  padding-top: 8px;
+  padding-bottom: 6px;
+}
+
+.site-header .header-inner {
+  max-width: 1280px;
+  min-height: 74px;
+  padding-inline: 24px;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.92);
+  transition:
+    max-width 500ms var(--mtx-ease),
+    min-height 500ms var(--mtx-ease),
+    padding-inline 500ms var(--mtx-ease),
+    background-color 500ms var(--mtx-ease),
+    border-color 500ms var(--mtx-ease),
+    box-shadow 500ms var(--mtx-ease);
+}
+
+.site-header.is-scrolled .header-inner {
+  max-width: 1180px;
+  min-height: 58px;
+  padding-inline: 20px;
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(20, 40, 61, 0.09);
+  box-shadow: var(--mtx-shadow-pill);
+}
+
+/* Logo & Brand co nhẹ mượt mà trên GPU khi cuộn (giống MTX 32px -> 23px trong 500ms) */
+.brand-logo {
+  transform-origin: left center;
+  transition: transform 500ms var(--mtx-ease);
+}
+
+.site-header.is-scrolled .brand-logo {
+  transform: scale(0.88);
+}
+
+.brand-divider {
+  transition: height 500ms var(--mtx-ease), opacity 400ms var(--mtx-ease);
+}
+
+.site-header.is-scrolled .brand-divider {
+  height: 30px;
+  opacity: 0.72;
+}
+
+/* 3. Desktop Nav Links (300ms) & Indicator (320ms) & CTA Pill (500ms) */
+@media (min-width: 1201px) {
+  .site-header.is-scrolled .header-inner {
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+  }
+
+  .nav-list {
+    gap: 6px;
+    transition: gap 500ms var(--mtx-ease);
+  }
+
+  .site-header.is-scrolled .nav-list {
+    gap: 2px;
+  }
+
+  .nav-link {
+    transition:
+      color 300ms var(--mtx-ease),
+      background-color 300ms var(--mtx-ease),
+      padding 400ms var(--mtx-ease);
+  }
+
+  .nav-indicator.is-ready {
+    transition:
+      transform 320ms var(--mtx-ease),
+      width 320ms var(--mtx-ease),
+      opacity 240ms var(--mtx-ease);
+  }
+}
+
+.btn-nav-cta {
+  min-height: 44px;
+  padding: 9px 20px;
+  transition:
+    background-color 500ms var(--mtx-ease),
+    color 500ms var(--mtx-ease),
+    padding 500ms var(--mtx-ease),
+    min-height 500ms var(--mtx-ease),
+    transform 400ms var(--mtx-ease);
+}
+
+.btn-nav-cta svg {
+  transition: transform 500ms var(--mtx-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-nav-cta:hover svg {
+    transform: translateX(3px);
+  }
+}
+
+.site-header.is-scrolled .btn-nav-cta {
+  min-height: 36px;
+  padding: 6px 15px;
+}
+
+/* 4. Mobile Navigation Drawer (400ms Expo-Out + Stagger từng mục 40ms chuẩn MTX) */
+.nav-toggle__bar {
+  transition:
+    transform 300ms var(--mtx-ease),
+    opacity 220ms var(--mtx-ease);
+}
+
+@media (max-width: 1200px) {
+  .site-header .header-inner,
+  .site-header.is-scrolled .header-inner {
+    max-width: 100%;
+    min-height: 60px;
+    padding-inline: 16px;
+  }
+
+  .site-header.is-scrolled .brand-logo {
+    transform: scale(0.94);
+  }
+
+  .site-nav {
+    transition:
+      opacity 400ms var(--mtx-ease),
+      transform 400ms var(--mtx-ease),
+      visibility 0s linear 400ms;
+  }
+
+  .site-nav.is-open {
+    transition:
+      opacity 400ms var(--mtx-ease),
+      transform 400ms var(--mtx-ease),
+      visibility 0s linear 0s;
+  }
+
+  .site-nav .nav-list li,
+  .site-nav .btn-nav-cta {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+    transition:
+      opacity 320ms var(--mtx-ease),
+      transform 380ms var(--mtx-ease);
+  }
+
+  .site-nav.is-open .nav-list li,
+  .site-nav.is-open .btn-nav-cta {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .site-nav.is-open .nav-list li:nth-child(1) { transition-delay: 40ms; }
+  .site-nav.is-open .nav-list li:nth-child(2) { transition-delay: 80ms; }
+  .site-nav.is-open .nav-list li:nth-child(3) { transition-delay: 120ms; }
+  .site-nav.is-open .nav-list li:nth-child(4) { transition-delay: 160ms; }
+  .site-nav.is-open .nav-list li:nth-child(5) { transition-delay: 200ms; }
+  .site-nav.is-open .btn-nav-cta { transition-delay: 240ms; }
+}
+
+@media (max-width: 767px) {
+  .site-header .header-inner,
+  .site-header.is-scrolled .header-inner {
+    min-height: 58px;
+    padding-inline: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js .site-header {
+    animation: none !important;
+  }
+
+  .site-header,
+  .site-header .header-inner,
+  .brand-logo,
+  .brand-divider,
+  .nav-list,
+  .nav-link,
+  .nav-indicator,
+  .btn-nav-cta,
+  .btn-nav-cta svg,
+  .nav-toggle__bar,
+  .site-nav,
+  .site-nav .nav-list li,
+  .site-nav .btn-nav-cta {
+    transition: none !important;
+    transition-delay: 0ms !important;
+  }
+
+  .site-nav .nav-list li,
+  .site-nav .btn-nav-cta {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   Nâng cấp v42 — Hệ thống Typography & Visual Hierarchy toàn diện (Google Sans Flex)
+   Nguyên tắc tracking khoa học cho tiếng Việt:
+   - Tiêu đề & văn bản in đậm (600–700): tăng nhẹ giãn cách (+0.006em đến +0.028em)
+   - Văn bản nét mảnh / nội dung thường (400–450): thu gọn giãn cách (-0.004em đến 0em)
+   - Loại bỏ toàn bộ font-weight: 800 quá nặng & letter-spacing âm trên tiêu đề đậm
+   ========================================================================== */
+
+:root {
+  /* Semantic Type Scale Tokens */
+  --type-ls-display-pre: 0.075em;
+  --type-ls-display: 0.028em;
+  --type-ls-heading: 0.006em;
+  --type-ls-heading-caps: 0.028em;
+  --type-ls-subhead: 0.008em;
+  --type-ls-bold: 0.01em;
+  --type-ls-cta: 0.014em;
+  --type-ls-body: -0.004em;
+  --type-ls-caption: -0.002em;
+  --type-ls-eyebrow: 0.058em;
+
+  --type-lh-display: 1.24;
+  --type-lh-heading: 1.26;
+  --type-lh-subhead: 1.38;
+  --type-lh-lead: 1.7;
+  --type-lh-body: 1.72;
+  --type-lh-compact: 1.48;
+  --type-lh-label: 1.35;
+
+  --type-ink-primary: #0c1b2a;
+  --type-ink-secondary: #3c5266;
+  --type-ink-muted: #5a7084;
+  --type-ink-dark-primary: #f8fbfd;
+  --type-ink-dark-secondary: rgba(234, 245, 249, 0.78);
+  --type-ink-dark-muted: rgba(234, 245, 249, 0.62);
+}
+
+/* --- 1. Base Body, Paragraphs & Bold Emphasis --- */
+body {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: var(--type-lh-body);
+  letter-spacing: var(--type-ls-body);
+  color: var(--type-ink-primary);
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+}
+
+strong,
+b {
+  font-weight: 650;
+  letter-spacing: var(--type-ls-bold);
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* --- 2. Header, Navigation & Mobile Dock --- */
+.brand-org {
+  font-weight: 550;
+  line-height: 1.3;
+  letter-spacing: 0.012em;
+  color: var(--type-ink-secondary);
+}
+
+.brand-system {
+  font-weight: 700;
+  line-height: 1.26;
+  letter-spacing: 0.018em;
+  color: var(--type-ink-primary);
+}
+
+.nav-link {
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0;
+  color: var(--type-ink-secondary);
+}
+
+.nav-link.is-active {
+  font-weight: 650;
+  letter-spacing: var(--type-ls-bold);
+  color: var(--type-ink-primary);
+}
+
+.btn-nav-cta {
+  font-size: 0.83rem;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: var(--type-ls-cta);
+}
+
+.mobile-dock__item {
+  font-size: 0.68rem;
+  font-weight: 550;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+.mobile-dock__item.is-active {
+  font-weight: 650;
+  letter-spacing: 0.008em;
+}
+
+/* --- 3. Hero Section (#hero) --- */
+#hero .hero-title {
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+#hero .hero-title__prefix {
+  font-size: clamp(1.32rem, 2.2vw, 1.9rem);
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: var(--type-ls-display-pre);
+  color: var(--type-ink-dark-primary);
+}
+
+#hero .hero-title__accent {
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  font-weight: 700;
+  line-height: var(--type-lh-display);
+  letter-spacing: var(--type-ls-display);
+}
+
+#hero .hero-description {
+  gap: 12px;
+  max-width: 62ch;
+}
+
+#hero .hero-lead {
+  font-size: clamp(0.98rem, 1.15vw, 1.05rem);
+  font-weight: 400;
+  line-height: var(--type-lh-lead);
+  letter-spacing: var(--type-ls-body);
+  color: var(--type-ink-dark-secondary);
+}
+
+#hero .hero-sublead {
+  font-size: 0.9rem;
+  font-weight: 400;
+  line-height: 1.66;
+  letter-spacing: var(--type-ls-body);
+  color: var(--type-ink-dark-muted);
+}
+
+#hero .hero-ticker__label {
+  font-size: 0.72rem;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: var(--type-ls-eyebrow);
+}
+
+#hero .hero-ticker__text {
+  font-size: 0.84rem;
+  font-weight: 550;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+#hero .btn-hero-cta {
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: var(--type-ls-cta);
+}
+
+/* --- 4. Section Headers (Đồng bộ toàn bộ các Section) --- */
+.section-eyebrow {
+  font-size: 0.73rem;
+  font-weight: 600;
+  line-height: var(--type-lh-label);
+  letter-spacing: var(--type-ls-eyebrow);
+  margin-bottom: 14px;
+}
+
+.section-title,
+.section-guide .section-title {
+  font-size: clamp(1.66rem, 2.5vw, 2.2rem);
+  font-weight: 700;
+  line-height: var(--type-lh-heading);
+  letter-spacing: var(--type-ls-heading);
+  margin: 0 0 14px;
+}
+
+.section-programs .section-title {
+  font-size: clamp(1.54rem, 2.25vw, 2.04rem);
+  font-weight: 700;
+  line-height: var(--type-lh-heading);
+  letter-spacing: var(--type-ls-heading);
+  white-space: nowrap;
+  text-wrap: nowrap;
+}
+
+.section-subtitle {
+  font-size: 0.96rem;
+  font-weight: 400;
+  line-height: var(--type-lh-lead);
+  letter-spacing: var(--type-ls-body);
+  color: var(--type-ink-secondary);
+  max-width: 62ch;
+}
+
+.section-faq .section-subtitle {
+  color: var(--type-ink-dark-secondary);
+}
+
+/* --- 5. Lookup Form (#lookup) & Status KPI Strip (#overview) --- */
+.lookup-card__kicker {
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: var(--type-lh-label);
+  letter-spacing: var(--type-ls-eyebrow);
+}
+
+.lookup-card__title {
+  font-size: clamp(1.16rem, 1.5vw, 1.34rem);
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: var(--type-ls-heading-caps);
+}
+
+.step-pill {
+  font-size: 0.76rem;
+  font-weight: 650;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.form-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.006em;
+  color: var(--type-ink-primary);
+}
+
+.form-label-link {
+  font-size: 0.82rem;
+  font-weight: 550;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+.form-control,
+.directory-search__input,
+.faq-search__input {
+  font-size: 0.9375rem;
+  font-weight: 450;
+  line-height: 1.48;
+  letter-spacing: var(--type-ls-caption);
+}
+
+.form-control::placeholder,
+.directory-search__input::placeholder,
+.faq-search__input::placeholder {
+  font-weight: 400;
+  letter-spacing: var(--type-ls-body);
+}
+
+.form-error {
+  font-size: 0.82rem;
+  font-weight: 550;
+  line-height: var(--type-lh-compact);
+  letter-spacing: 0;
+  margin-top: 8px;
+}
+
+.form-alert {
+  font-size: 0.85rem;
+  font-weight: 550;
+  line-height: 1.54;
+  letter-spacing: 0;
+}
+
+.btn-primary,
+.lookup-card .btn-submit {
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: var(--type-ls-cta);
+}
+
+.stat-card__label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: var(--type-lh-label);
+  letter-spacing: 0.048em;
+  color: var(--type-ink-muted);
+}
+
+.stat-card__value {
+  font-size: clamp(1.02rem, 1.25vw, 1.16rem);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.008em;
+  font-variant-numeric: tabular-nums;
+}
+
+.overview-health-notice {
+  font-size: 0.83rem;
+  font-weight: 450;
+  line-height: 1.52;
+  letter-spacing: var(--type-ls-caption);
+}
+
+/* --- 6. Programs (#programs) & 3-Step Guide (#guide) --- */
+.program-card__index {
+  font-size: 0.74rem;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.program-card__new-badge,
+.program-card__badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.025em;
+}
+
+.program-card__title {
+  font-size: 1.02rem;
+  font-weight: 650;
+  line-height: 1.44;
+  letter-spacing: var(--type-ls-subhead);
+  color: var(--type-ink-primary);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.program-card__footer {
+  font-size: 0.83rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.006em;
+}
+
+.guide-step-num {
+  font-size: 0.74rem;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: 0.045em;
+  font-variant-numeric: tabular-nums;
+}
+
+.guide-watermark {
+  font-weight: 700;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.guide-card__title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: var(--type-lh-subhead);
+  letter-spacing: var(--type-ls-subhead);
+  margin: 0 0 10px;
+}
+
+.guide-card__desc {
+  font-size: 0.925rem;
+  font-weight: 400;
+  line-height: var(--type-lh-body);
+  letter-spacing: var(--type-ls-body);
+  margin: 0 0 22px;
+}
+
+.guide-card__tag {
+  font-size: 0.81rem;
+  font-weight: 550;
+  line-height: 1.38;
+  letter-spacing: 0;
+}
+
+/* --- 7. FAQ (#faq), Contact (#contact) & Footer (#site-footer) --- */
+.faq-question {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.48;
+  letter-spacing: 0.006em;
+}
+
+.faq-question__text::before {
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.faq-stage__index {
+  font-size: 0.71rem;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: var(--type-ls-eyebrow);
+  font-variant-numeric: tabular-nums;
+}
+
+.faq-stage__question {
+  font-size: 1.18rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: var(--type-ls-subhead);
+  overflow-wrap: anywhere;
+}
+
+.faq-answer,
+.faq-stage__answer {
+  font-size: 0.935rem;
+  font-weight: 400;
+  line-height: 1.74;
+  letter-spacing: var(--type-ls-body);
+}
+
+.faq-stage__support-text,
+.faq-empty-state {
+  font-size: 0.85rem;
+  font-weight: 450;
+  line-height: 1.55;
+  letter-spacing: var(--type-ls-caption);
+}
+
+.faq-note-card__body h3 {
+  font-size: 1.02rem;
+  font-weight: 650;
+  line-height: 1.36;
+  letter-spacing: var(--type-ls-subhead);
+  margin-bottom: 8px;
+}
+
+.faq-note-card__body p {
+  font-size: 0.88rem;
+  font-weight: 400;
+  line-height: 1.66;
+  letter-spacing: var(--type-ls-body);
+}
+
+.contact-card__tag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: var(--type-ls-eyebrow);
+}
+
+.contact-card__title {
+  font-size: 1.16rem;
+  font-weight: 700;
+  line-height: 1.34;
+  letter-spacing: var(--type-ls-subhead);
+  margin-bottom: 10px;
+}
+
+.contact-card__desc {
+  font-size: 0.925rem;
+  font-weight: 400;
+  line-height: var(--type-lh-body);
+  letter-spacing: var(--type-ls-body);
+}
+
+.fanpage-item__name {
+  font-size: 0.935rem;
+  font-weight: 600;
+  line-height: 1.44;
+  letter-spacing: 0.005em;
+}
+
+.hotline-person {
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.hotline-person__name {
+  font-size: 0.96rem;
+  font-weight: 650;
+  line-height: 1.48;
+  letter-spacing: 0.008em;
+}
+
+.hotline-person__org {
+  font-size: 0.84rem;
+  font-weight: 400;
+  line-height: 1.56;
+  letter-spacing: var(--type-ls-body);
+  color: var(--type-ink-dark-secondary);
+}
+
+.btn-hotline-call {
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.btn-hotline-copy {
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+
+.footer-org {
+  font-size: 0.98rem;
+  font-weight: 650;
+  line-height: 1.42;
+  letter-spacing: 0.008em;
+}
+
+.footer-desc {
+  font-size: 0.88rem;
+  font-weight: 400;
+  line-height: 1.7;
+  letter-spacing: var(--type-ls-body);
+  color: var(--type-ink-dark-secondary);
+}
+
+.footer-heading {
+  font-size: 0.74rem;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: var(--type-ls-eyebrow);
+}
+
+.footer-links a {
+  font-size: 0.88rem;
+  font-weight: 450;
+  line-height: 1.5;
+  letter-spacing: var(--type-ls-caption);
+}
+
+.footer-bottom {
+  font-size: 0.81rem;
+  font-weight: 400;
+  line-height: 1.56;
+  letter-spacing: var(--type-ls-caption);
+  color: var(--type-ink-dark-muted);
+}
+
+/* --- 8. Modals, Result Cards, Toasts & In-App Banner --- */
+.modal-badge {
+  font-size: 0.72rem;
+  font-weight: 650;
+  line-height: 1.32;
+  letter-spacing: 0.045em;
+}
+
+.modal-title {
+  font-size: 1.16rem;
+  font-weight: 700;
+  line-height: 1.36;
+  letter-spacing: var(--type-ls-subhead);
+  color: var(--type-ink-primary);
+  overflow-wrap: anywhere;
+}
+
+.modal-message {
+  font-size: 0.93rem;
+  font-weight: 450;
+  line-height: 1.68;
+  letter-spacing: var(--type-ls-body);
+  color: var(--type-ink-primary);
+}
+
+.modal-hint {
+  font-size: 0.86rem;
+  font-weight: 400;
+  line-height: 1.64;
+  letter-spacing: var(--type-ls-body);
+  color: var(--type-ink-secondary);
+}
+
+.result-summary__row {
+  font-size: 0.86rem;
+  line-height: 1.52;
+  letter-spacing: var(--type-ls-caption);
+}
+
+.result-summary__label {
+  font-weight: 500;
+  color: var(--type-ink-muted);
+}
+
+.result-summary__value {
+  font-weight: 650;
+  letter-spacing: 0.008em;
+  color: var(--type-ink-primary);
+}
+
+.result-item__name {
+  font-size: 0.96rem;
+  font-weight: 650;
+  line-height: 1.44;
+  letter-spacing: 0.006em;
+  color: var(--type-ink-primary);
+  overflow-wrap: anywhere;
+}
+
+.result-item__meta {
+  font-size: 0.8rem;
+  font-weight: 450;
+  line-height: 1.46;
+  letter-spacing: var(--type-ls-caption);
+}
+
+.result-chip {
+  font-size: 0.73rem;
+  font-weight: 550;
+  line-height: 1.38;
+  letter-spacing: 0.004em;
+}
+
+.result-chip--format {
+  font-weight: 650;
+  letter-spacing: 0.035em;
+}
+
+.result-chip--verified {
+  font-weight: 600;
+  letter-spacing: 0.008em;
+}
+
+.result-note-box__text,
+.result-truncation-notice,
+.result-inapp-tip,
+.result-accentless-extra,
+.result-suggestions__warning {
+  font-size: 0.84rem;
+  font-weight: 400;
+  line-height: 1.62;
+  letter-spacing: var(--type-ls-body);
+}
+
+.result-note-box__label,
+.result-truncation-notice strong {
+  font-weight: 650;
+  letter-spacing: var(--type-ls-bold);
+}
+
+.result-suggestions__title {
+  font-size: 0.92rem;
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: var(--type-ls-subhead);
+}
+
+.modal-skeleton__status {
+  font-size: 0.86rem;
+  font-weight: 550;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.btn-result-primary,
+.btn-result-secondary,
+.btn-outline-sm,
+.btn-outline-md {
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+
+.toast__text {
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.48;
+  letter-spacing: 0;
+}
+
+.inapp-banner__text {
+  font-size: 0.83rem;
+  font-weight: 400;
+  line-height: 1.54;
+  letter-spacing: var(--type-ls-caption);
+}
+
+/* --- 9. Responsive Typography (Tablet <= 1024px & Mobile <= 767px) --- */
+@media (max-width: 1024px) {
+  .section-title,
+  .section-guide .section-title {
+    font-size: clamp(1.52rem, 3.2vw, 1.92rem);
+  }
+}
+
+@media (max-width: 767px) {
+  body {
+    font-size: 0.875rem;
+    line-height: 1.66;
+  }
+
+  #hero .hero-title__prefix {
+    font-size: clamp(1.04rem, 4.3vw, 1.28rem);
+    letter-spacing: 0.055em;
+  }
+
+  #hero .hero-title__accent {
+    font-size: clamp(1.56rem, 6.6vw, 2.04rem);
+    line-height: 1.24;
+    letter-spacing: 0.02em;
+  }
+
+  #hero .hero-lead {
+    font-size: 0.9rem;
+    line-height: 1.66;
+  }
+
+  #hero .hero-sublead {
+    font-size: 0.82rem;
+    line-height: 1.62;
+  }
+
+  .section-eyebrow {
+    font-size: 0.68rem;
+    letter-spacing: 0.05em;
+    margin-bottom: 12px;
+  }
+
+  .section-title,
+  .section-guide .section-title {
+    font-size: clamp(1.34rem, 5.2vw, 1.58rem);
+    line-height: 1.28;
+    letter-spacing: 0.005em;
+    margin-bottom: 10px;
+  }
+
+  .section-programs .section-title {
+    font-size: clamp(1.02rem, 4.15vw, 1.34rem);
+    letter-spacing: 0.004em;
+    white-space: nowrap;
+    text-wrap: nowrap;
+  }
+
+  .section-subtitle {
+    font-size: 0.875rem;
+    line-height: 1.66;
+  }
+
+  .lookup-card__title {
+    font-size: 1.08rem;
+    letter-spacing: 0.022em;
+  }
+
+  .program-card__title {
+    font-size: 0.95rem;
+    line-height: 1.44;
+  }
+
+  .guide-card__title,
+  .contact-card__title {
+    font-size: 1.02rem;
+  }
+
+  .guide-card__desc,
+  .contact-card__desc,
+  .faq-answer,
+  .modal-message {
+    font-size: 0.875rem;
+    line-height: 1.68;
+  }
+
+  .modal-title {
+    font-size: 1.04rem;
+    line-height: 1.38;
+  }
+
+  .result-item__name {
+    font-size: 0.91rem;
+    line-height: 1.44;
+  }
+
+  .inapp-banner__text {
+    font-size: 0.78rem;
+    line-height: 1.48;
+  }
+}
+
+@media (max-width: 345px) {
+  .section-programs .section-title {
+    white-space: normal;
+    text-wrap: balance;
+  }
+}
