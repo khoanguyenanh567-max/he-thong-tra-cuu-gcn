@@ -13368,3 +13368,451 @@ body {
     transform: none;
   }
 }
+
+/* ==========================================================================
+   Nâng cấp v45 — Áp dụng hệ bảng màu đồng bộ (Random Shades + Dust + Discreet
+   + Highlight + Neighbor Palettes) chuẩn tương phản WCAG AA/AAA
+   ========================================================================== */
+
+:root {
+  /* Random Shades — Trục thương hiệu & Sân khấu tối */
+  --pal-teal: #168a9b;
+  --pal-teal-hover: #078596;
+  --pal-teal-dark: #004757;
+  --pal-deep: #003242;
+  --pal-cyan-bright: #93f3ff;
+
+  /* Dust Palette — Trung tính dịu & chữ phụ */
+  --pal-dust-slate: #324b50;
+  --pal-dust-mist: #95b0b6;
+  --pal-dust-violet: #8875a6;
+
+  /* Discreet & Highlight Palettes — Bề mặt sáng & điểm nhấn tương tác */
+  --pal-cyan-mid: #00a8ce;
+  --pal-cyan-vivid: #00c7f6;
+  --pal-ice: #e7fdff;
+  --pal-mint-surface: #e6f4f1;
+  --pal-cream-note: #eee8a9;
+
+  /* Neighbor Palette — Trạng thái thành công & viền dịu */
+  --pal-emerald: #007a5b;
+  --pal-sage: #bad3cc;
+
+  /* Ánh xạ lại toàn bộ biến hệ thống cốt lõi */
+  --color-primary: var(--pal-teal);
+  --color-primary-dark: var(--pal-teal-dark);
+  --color-primary-light: var(--pal-cyan-bright);
+  --color-navy: var(--pal-teal-dark);
+  --color-navy-deep: var(--pal-deep);
+  --color-navy-soft: var(--pal-dust-slate);
+  --color-surface-tint: var(--pal-mint-surface);
+  --color-surface-soft: var(--pal-ice);
+  --color-text-muted: var(--pal-dust-slate);
+  --color-text-subtle: #4b686e;
+  --color-border: #cfe1de;
+  --color-border-strong: var(--pal-sage);
+  --color-border-subtle: rgba(0, 50, 66, 0.09);
+
+  --color-success: var(--pal-emerald);
+  --color-success-bg: var(--pal-mint-surface);
+  --color-warning: #7a5c00;
+  --color-warning-bg: rgba(238, 232, 169, 0.42);
+
+  --gradient-accent: linear-gradient(90deg, #003242 0%, #168a9b 54%, #00c7f6 100%);
+  --gradient-brand: linear-gradient(135deg, #078596 0%, #004757 100%);
+  --gradient-brand-hover: linear-gradient(135deg, #00a8ce 0%, #078596 100%);
+  --gradient-navy-card: linear-gradient(180deg, #003242 0%, #004757 100%);
+
+  /* Đồng bộ biến MTX, Typography & Lucian UX/UI */
+  --mtx-stage-bg: var(--pal-deep);
+  --mtx-stage-bg-soft: var(--pal-teal-dark);
+  --mtx-ink-strong: var(--pal-deep);
+  --mtx-ink-slate: var(--pal-dust-slate);
+  --mtx-canvas-line: rgba(0, 50, 66, 0.1);
+  --mtx-line-crisp: rgba(0, 50, 66, 0.11);
+
+  --type-ink-primary: var(--pal-deep);
+  --type-ink-secondary: var(--pal-dust-slate);
+  --type-ink-muted: #4b686e;
+  --type-ink-dark-primary: #f4feff;
+  --type-ink-dark-secondary: rgba(231, 253, 255, 0.8);
+  --type-ink-dark-muted: rgba(149, 176, 182, 0.88);
+
+  --ux-page: var(--pal-mint-surface);
+  --ux-surface-2: var(--pal-mint-surface);
+  --ux-surface-3: #d4e8e3;
+  --ux-ink: var(--pal-deep);
+  --ux-ink-2: var(--pal-dust-slate);
+  --ux-ink-3: #577378;
+  --ux-line: rgba(0, 50, 66, 0.1);
+  --ux-line-2: rgba(0, 50, 66, 0.18);
+  --ux-accent: var(--pal-teal);
+  --ux-accent-2: var(--pal-cyan-bright);
+  --ux-mint: var(--pal-emerald);
+}
+
+/* --- 1. Sân khấu tối (#hero, #faq, Hotline, Footer, Modal Header): #003242 -> #004757 --- */
+#hero.hero-stage {
+  background:
+    radial-gradient(ellipse 74% 52% at 50% 0%, rgba(0, 168, 206, 0.24) 0%, transparent 66%),
+    linear-gradient(180deg, #003242 0%, #004152 54%, #003242 100%);
+}
+
+#hero.hero-stage::before {
+  background-image: radial-gradient(rgba(147, 243, 255, 0.18) 1px, transparent 1px);
+}
+
+#hero.hero-stage::after {
+  background: linear-gradient(180deg, rgba(0, 50, 66, 0.68) 0%, transparent 24%, transparent 72%, rgba(0, 50, 66, 0.82) 100%);
+}
+
+#hero .hero-title__accent {
+  color: var(--pal-cyan-bright);
+  -webkit-text-fill-color: var(--pal-cyan-bright);
+}
+
+#hero .hero-ticker {
+  background: rgba(231, 253, 255, 0.07);
+  border-color: rgba(147, 243, 255, 0.2);
+}
+
+#hero .hero-ticker:hover,
+#hero .hero-ticker:focus-within {
+  border-color: rgba(0, 199, 246, 0.56);
+  background: rgba(231, 253, 255, 0.11);
+}
+
+#hero .hero-ticker__label,
+#hero .hero-ticker__arrow {
+  color: var(--pal-cyan-bright);
+}
+
+#hero .btn-hero-cta {
+  background: var(--color-white);
+  color: var(--pal-deep);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #hero .btn-hero-cta:hover {
+    background: var(--pal-cyan-bright);
+    color: var(--pal-deep);
+  }
+}
+
+.section-faq {
+  background:
+    radial-gradient(ellipse 68% 42% at 80% 0%, rgba(0, 168, 206, 0.18) 0%, transparent 64%),
+    linear-gradient(180deg, #003242 0%, #004757 100%);
+}
+
+.section-faq::before {
+  background-image: radial-gradient(rgba(147, 243, 255, 0.16) 1px, transparent 1px);
+}
+
+.section-faq .section-eyebrow {
+  background: rgba(147, 243, 255, 0.11);
+  border-color: rgba(147, 243, 255, 0.28);
+  color: var(--pal-cyan-bright);
+}
+
+.section-faq .faq-search__input {
+  background: rgba(231, 253, 255, 0.08);
+  border-color: rgba(147, 243, 255, 0.22);
+}
+
+.section-faq .faq-search__input::placeholder {
+  color: rgba(149, 176, 182, 0.88);
+}
+
+.section-faq .faq-search__input:focus {
+  border-color: var(--pal-cyan-bright);
+  box-shadow: 0 0 0 3px rgba(0, 199, 246, 0.22);
+}
+
+.contact-card--highlight {
+  background: linear-gradient(180deg, #003242 0%, #004757 100%);
+  border-color: rgba(147, 243, 255, 0.24);
+}
+
+.contact-card--highlight .contact-card__icon,
+.contact-card--highlight .contact-card__tag {
+  background: rgba(147, 243, 255, 0.12);
+  border-color: rgba(147, 243, 255, 0.28);
+  color: var(--pal-cyan-bright);
+}
+
+.btn-hotline-call {
+  background: var(--pal-cyan-bright);
+  color: var(--pal-deep);
+}
+
+.btn-hotline-call:hover {
+  background: var(--pal-ice);
+  color: var(--pal-deep);
+}
+
+.u008-copy.btn-hotline-copy {
+  border-color: rgba(147, 243, 255, 0.34);
+  background: rgba(231, 253, 255, 0.07);
+}
+
+.u008-copy.btn-hotline-copy:hover {
+  border-color: var(--pal-cyan-bright);
+  background: rgba(147, 243, 255, 0.16);
+}
+
+.site-footer {
+  background: linear-gradient(180deg, #003242 0%, #002937 100%);
+  border-color: rgba(147, 243, 255, 0.14);
+}
+
+.site-footer::before {
+  background-image: radial-gradient(rgba(147, 243, 255, 0.13) 1px, transparent 1px);
+}
+
+.footer-heading {
+  color: var(--pal-cyan-bright);
+}
+
+.footer-inner {
+  border-bottom-color: rgba(149, 176, 182, 0.22);
+}
+
+/* --- 2. Điểm nhấn Highlight, Khay Mint (#E6F4F1), Nhãn Dust & Nút CTA --- */
+.header-progress {
+  background: linear-gradient(90deg, #168a9b 0%, #00a8ce 55%, #00c7f6 100%);
+}
+
+.btn-nav-cta,
+.lookup-card .btn-submit {
+  background: var(--pal-deep);
+  color: var(--color-white);
+}
+
+.btn-nav-cta:hover,
+.lookup-card .btn-submit:not(:disabled):not(.is-disabled-soft):hover {
+  background: var(--pal-teal-hover);
+}
+
+.section-eyebrow {
+  background: var(--pal-ice);
+  border-color: var(--pal-sage);
+  color: var(--pal-teal-dark);
+}
+
+.section-eyebrow::before {
+  background: linear-gradient(135deg, var(--pal-cyan-vivid) 0%, var(--pal-teal) 100%);
+}
+
+.section-title::before {
+  background: linear-gradient(180deg, var(--pal-cyan-mid) 0%, var(--pal-teal) 56%, var(--pal-teal-dark) 100%);
+}
+
+.section-header--center .section-title::after {
+  background: linear-gradient(90deg, var(--pal-teal-dark) 0%, var(--pal-teal) 54%, var(--pal-cyan-mid) 100%);
+}
+
+/* Khay #E6F4F1 + viền Sage #BAD3CC */
+.stats-panel,
+.contact-card--fanpage,
+.guide-card {
+  background-color: var(--pal-mint-surface);
+  border-color: rgba(0, 50, 66, 0.09);
+}
+
+.stat-card__icon,
+.guide-card__icon,
+.contact-card__icon,
+.program-card__icon {
+  background: var(--pal-ice);
+  border-color: var(--pal-sage);
+  color: var(--pal-teal-dark);
+}
+
+/* Điểm nhấn tinh tế từ Dust Violet (#8875A6) cho badge chỉ số phụ trong #faq & #guide */
+.guide-step-num {
+  background: rgba(136, 117, 166, 0.12);
+  border-color: rgba(136, 117, 166, 0.28);
+  color: #564473;
+}
+
+.faq-stage__index {
+  background: rgba(136, 117, 166, 0.12);
+  border-color: rgba(136, 117, 166, 0.28);
+  color: #564473;
+}
+
+.program-card.is-selected {
+  background: var(--pal-mint-surface);
+  border-color: var(--pal-teal);
+  box-shadow: 0 0 0 1px var(--pal-teal);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .program-card:hover .program-card__arrow,
+  .program-card.is-selected .program-card__arrow,
+  .fanpage-item__link:hover .fanpage-item__arrow {
+    background: var(--pal-deep);
+    border-color: var(--pal-deep);
+    color: var(--color-white);
+  }
+}
+
+/* Tiến trình #083 & Back-to-top #450 dùng Highlight Cyan #00A8CE + Emerald #007A5B */
+.u083-trk .u083-seg {
+  background: linear-gradient(90deg, var(--pal-teal) 0%, var(--pal-cyan-mid) 100%);
+}
+
+.u083-trk .u083-fill {
+  background: var(--pal-emerald);
+}
+
+.u450-top.back-to-top .rg .pr {
+  stroke: var(--pal-cyan-mid);
+}
+
+.u450-top.back-to-top.is-visible:hover {
+  background: var(--pal-deep);
+  box-shadow: 0 0 0 1px var(--pal-deep), 0 12px 24px -12px rgba(0, 50, 66, 0.34);
+}
+
+.u450-top.back-to-top.is-visible:hover .rg .pr {
+  stroke: var(--pal-cyan-bright);
+}
+
+/* Toast nổi (#435) đồng bộ #003242 + Emerald #007A5B + Cyan #93F3FF */
+.u435-t.toast {
+  background: var(--pal-deep);
+  border-color: rgba(147, 243, 255, 0.22);
+}
+
+.u435-t .u435-ic .ok {
+  background: var(--pal-emerald);
+}
+
+.u435-t .u435-pb i {
+  background: var(--pal-cyan-bright);
+}
+
+/* --- 3. Popup Kết quả (#result-modal) đồng bộ hoàn toàn bảng màu mới --- */
+#result-modal .modal-backdrop {
+  background: rgba(0, 50, 66, 0.72);
+}
+
+#result-modal .modal-header {
+  background:
+    radial-gradient(ellipse 72% 96% at 50% 0%, rgba(0, 168, 206, 0.26) 0%, transparent 72%),
+    linear-gradient(180deg, #003242 0%, #004757 100%);
+}
+
+#result-modal .modal-header::after {
+  background-image: radial-gradient(rgba(147, 243, 255, 0.18) 1px, transparent 1px);
+}
+
+#result-modal.modal--success .modal-header {
+  background:
+    radial-gradient(ellipse 72% 96% at 50% 0%, rgba(0, 122, 91, 0.32) 0%, transparent 72%),
+    linear-gradient(180deg, #003242 0%, #004757 100%);
+}
+
+#result-modal.modal--warning .modal-header {
+  background:
+    radial-gradient(ellipse 72% 96% at 50% 0%, rgba(238, 232, 169, 0.22) 0%, transparent 72%),
+    linear-gradient(180deg, #003242 0%, #004757 100%);
+}
+
+#result-modal.modal--error .modal-header {
+  background:
+    radial-gradient(ellipse 72% 96% at 50% 0%, rgba(220, 68, 68, 0.24) 0%, transparent 72%),
+    linear-gradient(180deg, #003242 0%, #004757 100%);
+}
+
+#result-modal .modal-status-icon--success {
+  background: rgba(0, 122, 91, 0.24);
+  border-color: rgba(186, 211, 204, 0.42);
+  color: #6ee7c0;
+}
+
+#result-modal .modal-badge--success {
+  background: rgba(0, 122, 91, 0.26);
+  border-color: rgba(186, 211, 204, 0.36);
+  color: #b7f2dc;
+}
+
+#result-modal .modal-status-icon--warning {
+  background: rgba(238, 232, 169, 0.16);
+  border-color: rgba(238, 232, 169, 0.38);
+  color: var(--pal-cream-note);
+}
+
+#result-modal .modal-badge--warning {
+  background: rgba(238, 232, 169, 0.16);
+  border-color: rgba(238, 232, 169, 0.34);
+  color: var(--pal-cream-note);
+}
+
+#result-modal .modal-status-icon--info,
+#result-modal .modal-status-icon--loading {
+  background: rgba(147, 243, 255, 0.14);
+  border-color: rgba(147, 243, 255, 0.34);
+  color: var(--pal-cyan-bright);
+}
+
+#result-modal .modal-badge--info {
+  background: rgba(147, 243, 255, 0.15);
+  border-color: rgba(147, 243, 255, 0.3);
+  color: var(--pal-ice);
+}
+
+#result-modal .result-summary,
+#result-modal .modal-footer,
+#result-modal .modal-hint {
+  background-color: var(--pal-mint-surface);
+  border-color: rgba(0, 50, 66, 0.1);
+}
+
+/* Hộp lưu ý / cảnh báo dùng Discreet Cream #EEE8A9 mềm mại, độ tương phản chữ #003242 > 11:1 */
+#result-modal .modal-hint--warning,
+#result-modal .result-truncation-notice,
+#result-modal .result-note-box,
+.overview-health-notice {
+  background: rgba(238, 232, 169, 0.38);
+  border-color: rgba(122, 92, 0, 0.24);
+  color: var(--pal-deep);
+}
+
+#result-modal .result-note-box__label,
+#result-modal .result-truncation-notice strong {
+  color: #6b5000;
+}
+
+#result-modal .btn-result-primary {
+  background: var(--pal-deep);
+  border-color: var(--pal-deep);
+  color: var(--color-white);
+}
+
+#result-modal .btn-result-primary:hover {
+  background: var(--pal-teal-hover);
+  border-color: var(--pal-teal-hover);
+}
+
+#result-modal .btn-result-copy.is-copied {
+  background: var(--pal-emerald);
+  border-color: var(--pal-emerald);
+}
+
+.mobile-dock__item.is-active {
+  background: var(--pal-ice);
+  color: var(--pal-teal-dark);
+  box-shadow: inset 0 0 0 1px var(--pal-sage);
+}
+
+.mobile-dock__item.is-active .mobile-dock__icon {
+  color: var(--pal-teal);
+}
+
+.inapp-banner {
+  background: var(--pal-deep);
+  border-bottom-color: rgba(147, 243, 255, 0.16);
+}
