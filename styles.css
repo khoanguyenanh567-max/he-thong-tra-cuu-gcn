@@ -9838,3 +9838,334 @@ html.js .stats-panel.reveal.is-visible .stat-card__icon {
     background: var(--ux-accent);
   }
 }
+
+/* ==========================================================================
+   Nâng cấp v35 — Tách Hero độc lập theo MTX ("Move money across...")
+   + Section Tra cứu riêng bên dưới + Chuyển động nhẹ cho họa tiết nền
+   ========================================================================== */
+
+/* --- 1. Hero Section độc lập (#hero — MTX Dark Inset Stage) --- */
+#hero.hero-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(540px, 72vh, 690px);
+  padding: 84px 0 92px;
+  scroll-margin-top: 84px;
+}
+
+#hero.hero-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(12, 27, 42, 0.72) 0%, transparent 24%, transparent 72%, rgba(12, 27, 42, 0.84) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+#hero .hero-stack {
+  width: 100%;
+  gap: 0;
+}
+
+#hero .hero-content {
+  max-width: 880px;
+}
+
+/* Vòng ấn đồng tâm ở trung tâm Hero — tinh thần đối xứng giống quả cầu chấm MTX */
+.hero-seal-svg--center {
+  width: min(620px, 92vw);
+  height: min(620px, 92vw);
+  left: 50%;
+  top: 50%;
+  right: auto;
+  margin-left: calc(min(620px, 92vw) / -2);
+  margin-top: calc(min(620px, 92vw) / -2);
+  color: var(--color-primary-light);
+  opacity: 0.42;
+  transform-origin: center center;
+}
+
+/* Nút CTA trắng đặc trưng của MTX trên sân khấu Hero tối */
+.hero-actions {
+  margin-top: 28px;
+  display: flex;
+  justify-content: center;
+}
+
+.btn-hero-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 12px 26px;
+  border-radius: var(--mtx-radius-control);
+  background: var(--color-white);
+  color: var(--color-navy-deep);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  box-shadow: 0 12px 30px -16px rgba(4, 12, 22, 0.55);
+  transition:
+    background-color 260ms var(--ease-out),
+    color 260ms var(--ease-out),
+    transform 220ms var(--ease-out);
+}
+
+.btn-hero-cta svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 240ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-hero-cta:hover {
+    background: var(--color-primary-light);
+    color: var(--color-navy-deep);
+    transform: translateY(-2px);
+  }
+
+  .btn-hero-cta:hover svg {
+    transform: translateY(2px);
+  }
+}
+
+.btn-hero-cta:active {
+  transform: scale(0.98);
+  transition-duration: 110ms;
+}
+
+/* --- 2. Section Tra cứu độc lập (#lookup — nền trắng MTX + lưới vi chấm) --- */
+.section-lookup {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-white);
+  padding: 76px 0 36px;
+  scroll-margin-top: 84px;
+}
+
+.section-lookup::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(20, 40, 61, 0.11) 1px, transparent 1px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, rgba(0, 0, 0, 0.65) 0%, transparent 82%);
+  mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, rgba(0, 0, 0, 0.65) 0%, transparent 82%);
+  pointer-events: none;
+}
+
+.section-lookup > .container {
+  position: relative;
+  z-index: 1;
+}
+
+.section-deco-rings--lookup {
+  top: -86px;
+  right: -72px;
+  width: 340px;
+  height: 340px;
+  opacity: 0.72;
+}
+
+.section-lookup .lookup-frame {
+  max-width: 920px;
+}
+
+.section-lookup .lookup-card {
+  border: 1px solid rgba(20, 40, 61, 0.11);
+  border-radius: var(--mtx-radius-panel);
+  background: var(--color-white);
+  box-shadow:
+    0 1px 3px rgba(12, 27, 42, 0.04),
+    0 24px 60px -34px rgba(12, 27, 42, 0.18);
+  padding: 36px 38px 34px;
+}
+
+.section-lookup .lookup-card:focus-within {
+  border-color: rgba(22, 138, 155, 0.45);
+  box-shadow:
+    0 1px 3px rgba(12, 27, 42, 0.04),
+    0 28px 66px -32px rgba(12, 27, 42, 0.22);
+}
+
+/* --- 3. Chuyển động nhẹ nhàng cho họa tiết trang trí dưới nền (GPU-only, tự dừng khi ra khỏi viewport) --- */
+@keyframes bgMotifSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes bgMotifSpinRev {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes bgMotifDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-10px, -6px, 0);
+  }
+}
+
+@keyframes bgMotifSway {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(6px, -8px, 0) rotate(1.6deg);
+  }
+}
+
+.hero-seal-svg--center {
+  animation: bgMotifSpin 96s linear infinite !important;
+  animation-play-state: paused !important;
+}
+
+.hero-contour-svg {
+  animation: bgMotifDrift 22s ease-in-out infinite !important;
+  animation-play-state: paused !important;
+}
+
+.section-deco-rings--lookup {
+  animation: bgMotifSpinRev 108s linear infinite !important;
+  animation-play-state: paused !important;
+}
+
+.section-deco-rings--programs {
+  animation: bgMotifSpin 92s linear infinite !important;
+  animation-play-state: paused !important;
+}
+
+.section-deco-contour--programs {
+  animation: bgMotifDrift 24s ease-in-out infinite !important;
+  animation-play-state: paused !important;
+}
+
+.section-deco-orbit--guide {
+  animation: bgMotifSpinRev 104s linear infinite !important;
+  animation-play-state: paused !important;
+}
+
+.section-deco-geo--guide {
+  animation: bgMotifSway 20s ease-in-out infinite !important;
+  animation-play-state: paused !important;
+}
+
+.section-deco-arcs {
+  animation: bgMotifSway 24s ease-in-out infinite !important;
+  animation-play-state: paused !important;
+}
+
+.section-deco-rings--faq {
+  animation: bgMotifSpin 88s linear infinite !important;
+  animation-play-state: paused !important;
+}
+
+.section-deco-orbit--contact {
+  animation: bgMotifSpinRev 100s linear infinite !important;
+  animation-play-state: paused !important;
+}
+
+.section-deco-geo--contact {
+  animation: bgMotifSway 22s ease-in-out infinite !important;
+  animation-play-state: paused !important;
+}
+
+.section-deco-wave--contact {
+  animation: bgMotifDrift 26s ease-in-out infinite !important;
+  animation-play-state: paused !important;
+}
+
+/* Chỉ chạy chuyển động khi section thực sự nằm trong vùng nhìn thấy */
+section.is-in-view .hero-seal-svg--center,
+section.is-in-view .hero-contour-svg,
+section.is-in-view .section-deco-rings--lookup,
+section.is-in-view .section-deco-rings--programs,
+section.is-in-view .section-deco-contour--programs,
+section.is-in-view .section-deco-orbit--guide,
+section.is-in-view .section-deco-geo--guide,
+section.is-in-view .section-deco-arcs,
+section.is-in-view .section-deco-rings--faq,
+section.is-in-view .section-deco-orbit--contact,
+section.is-in-view .section-deco-geo--contact,
+section.is-in-view .section-deco-wave--contact {
+  animation-play-state: running !important;
+}
+
+html.is-page-hidden .hero-seal-svg--center,
+html.is-page-hidden .hero-contour-svg,
+html.is-page-hidden .section-deco-rings--lookup,
+html.is-page-hidden .section-deco-rings--programs,
+html.is-page-hidden .section-deco-contour--programs,
+html.is-page-hidden .section-deco-orbit--guide,
+html.is-page-hidden .section-deco-geo--guide,
+html.is-page-hidden .section-deco-arcs,
+html.is-page-hidden .section-deco-rings--faq,
+html.is-page-hidden .section-deco-orbit--contact,
+html.is-page-hidden .section-deco-geo--contact,
+html.is-page-hidden .section-deco-wave--contact {
+  animation-play-state: paused !important;
+}
+
+/* --- 4. Responsive cho Hero độc lập & Section Tra cứu --- */
+@media (max-width: 767px) {
+  #hero.hero-stage {
+    min-height: clamp(440px, 64svh, 560px);
+    padding: 52px 0 56px;
+  }
+
+  .hero-actions {
+    margin-top: 22px;
+  }
+
+  .btn-hero-cta {
+    min-height: 44px;
+    padding: 10px 22px;
+    font-size: 0.84rem;
+  }
+
+  .section-lookup {
+    padding: 40px 0 20px;
+  }
+
+  .section-lookup .lookup-card {
+    padding: 24px 18px 22px;
+  }
+
+  .section-deco-rings--lookup {
+    width: 210px;
+    height: 210px;
+    top: -54px;
+    right: -54px;
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-seal-svg--center,
+  .hero-contour-svg,
+  .section-deco-rings--lookup,
+  .section-deco-rings--programs,
+  .section-deco-contour--programs,
+  .section-deco-orbit--guide,
+  .section-deco-geo--guide,
+  .section-deco-arcs,
+  .section-deco-rings--faq,
+  .section-deco-orbit--contact,
+  .section-deco-geo--contact,
+  .section-deco-wave--contact {
+    animation: none !important;
+  }
+}

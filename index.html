@@ -47,7 +47,7 @@
    rel="stylesheet"
  />
  <script>document.documentElement.classList.add('js');</script>
- <link rel="stylesheet" href="./styles.css?v=20261224-v34" />
+ <link rel="stylesheet" href="./styles.css?v=20261224-v35" />
 </head>
 <body>
  <noscript>
@@ -94,7 +94,7 @@
  <header id="site-header" class="site-header">
    <div class="header-ribbon" aria-hidden="true"></div>
    <div class="container header-inner">
-     <a class="brand" href="#lookup" aria-label="Trang chủ Hệ thống Tra cứu Giấy chứng nhận Điện tử">
+     <a class="brand" href="#hero" aria-label="Trang chủ Hệ thống Tra cứu Giấy chứng nhận Điện tử">
        <picture class="brand-picture">
          <source
            type="image/webp"
@@ -157,26 +157,25 @@
  <div id="nav-backdrop" class="nav-backdrop" hidden></div>
 
  <main>
-   <!-- Hero giới thiệu hệ thống & Khối biểu mẫu tra cứu trung tâm -->
-   <section id="lookup" class="hero-stage" tabindex="-1">
-     <!-- Lớp nền kiến trúc nhẹ tạo chiều sâu tinh tế -->
+   <!-- HERO SECTION ĐỘC LẬP – GIỚI THIỆU HỆ THỐNG (MTX Dark Inset Stage) -->
+   <section id="hero" class="hero-stage" tabindex="-1">
+     <!-- Lớp nền kiến trúc nhẹ chuyển động chậm tạo chiều sâu thị giác -->
      <div class="hero-bg" aria-hidden="true">
-       <svg class="hero-seal-svg hero-seal-svg--right" viewBox="0 0 600 600" fill="none">
-         <circle cx="300" cy="300" r="286" stroke="currentColor" stroke-width="1" stroke-dasharray="6 10" opacity="0.2" />
-         <circle cx="300" cy="300" r="246" stroke="currentColor" stroke-width="1" opacity="0.12" />
-         <circle cx="300" cy="300" r="204" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 8" opacity="0.2" />
-         <circle cx="300" cy="300" r="158" stroke="currentColor" stroke-width="1" opacity="0.14" />
-         <circle cx="300" cy="300" r="108" stroke="currentColor" stroke-width="1.2" stroke-dasharray="10 6" opacity="0.16" />
+       <svg class="hero-seal-svg hero-seal-svg--center" viewBox="0 0 600 600" fill="none">
+         <circle cx="300" cy="300" r="286" stroke="currentColor" stroke-width="1" stroke-dasharray="6 10" opacity="0.22" />
+         <circle cx="300" cy="300" r="246" stroke="currentColor" stroke-width="1" opacity="0.14" />
+         <circle cx="300" cy="300" r="204" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 8" opacity="0.22" />
+         <circle cx="300" cy="300" r="158" stroke="currentColor" stroke-width="1" opacity="0.15" />
+         <circle cx="300" cy="300" r="108" stroke="currentColor" stroke-width="1.2" stroke-dasharray="10 6" opacity="0.18" />
        </svg>
 
        <svg class="hero-contour-svg" viewBox="0 0 1440 220" fill="none" preserveAspectRatio="none">
-         <path d="M0 156C220 96 420 198 720 132C1020 66 1210 154 1440 102" stroke="currentColor" stroke-width="1.2" opacity="0.15" />
-         <path d="M0 184C260 124 460 214 750 156C1040 98 1240 176 1440 132" stroke="currentColor" stroke-width="1" stroke-dasharray="6 8" opacity="0.13" />
+         <path d="M0 156C220 96 420 198 720 132C1020 66 1210 154 1440 102" stroke="currentColor" stroke-width="1.2" opacity="0.18" />
+         <path d="M0 184C260 124 460 214 750 156C1040 98 1240 176 1440 132" stroke="currentColor" stroke-width="1" stroke-dasharray="6 8" opacity="0.15" />
        </svg>
      </div>
 
      <div class="container hero-stack">
-       <!-- HERO SECTION – GIỚI THIỆU HỆ THỐNG -->
        <div class="hero-content">
          <h1 class="hero-title" data-hero-anim="1">
            <span class="hero-title__prefix">HỆ THỐNG TRA CỨU</span>
@@ -213,10 +212,30 @@
              </button>
            </div>
          </div>
-       </div>
 
-       <!-- SEARCH SECTION – KHU VỰC TRA CỨU TRUNG TÂM -->
-       <div class="lookup-frame" data-hero-anim="4">
+         <div class="hero-actions" data-hero-anim="4">
+           <a class="btn-hero-cta" href="#lookup">
+             <span>Tra cứu giấy chứng nhận</span>
+             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+               <line x1="12" y1="5" x2="12" y2="19"></line>
+               <polyline points="19 12 12 19 5 12"></polyline>
+             </svg>
+           </a>
+         </div>
+       </div>
+     </div>
+   </section>
+
+   <!-- SEARCH SECTION ĐỘC LẬP – KHU VỰC TRA CỨU TRUNG TÂM -->
+   <section id="lookup" class="section section-white section-lookup" tabindex="-1" aria-label="Khu vực tra cứu giấy chứng nhận">
+     <svg class="section-deco-rings section-deco-rings--lookup" viewBox="0 0 360 360" fill="none" aria-hidden="true">
+       <circle cx="180" cy="180" r="164" stroke="currentColor" stroke-width="1" stroke-dasharray="5 9" opacity="0.16" />
+       <circle cx="180" cy="180" r="118" stroke="currentColor" stroke-width="1" opacity="0.1" />
+       <circle cx="180" cy="180" r="72" stroke="currentColor" stroke-width="1.1" stroke-dasharray="3 7" opacity="0.14" />
+     </svg>
+
+     <div class="container">
+       <div class="lookup-frame reveal">
          <div class="lookup-frame__backdrop" aria-hidden="true"></div>
 
          <div id="lookup-card" class="lookup-card">
