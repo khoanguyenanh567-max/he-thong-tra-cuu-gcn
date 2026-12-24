@@ -14305,7 +14305,16 @@ html.js #hero [data-hero-anim] {
   line-height: 1.68;
 }
 
-/* Vòng quỹ đạo Hero Data Stream căn tâm tuyệt đối & cân đối trái – phải – trên – dưới */
+/* Vòng quỹ đạo Hero Data Stream đồng tâm, đối xứng gương tuyệt đối & luôn nằm dưới nội dung */
+#hero .hero-bg {
+  z-index: 0;
+}
+
+#hero .hero-stack {
+  position: relative;
+  z-index: 2;
+}
+
 .hero-stream {
   position: absolute;
   inset: 0;
@@ -14317,21 +14326,22 @@ html.js #hero [data-hero-anim] {
 .hero-stream__canvas {
   position: absolute;
   inset: 0;
+  /* Mặt nạ xuyên tâm bảo toàn vùng đọc êm sau tiêu đề/nút bấm, làm nổi cân đối 2 cụm quỹ đạo 2 bên */
   -webkit-mask-image: radial-gradient(
     ellipse 78% 82% at 50% 50%,
-    rgba(0, 0, 0, 0.12) 0%,
-    rgba(0, 0, 0, 0.34) 26%,
-    rgba(0, 0, 0, 0.96) 54%,
-    rgba(0, 0, 0, 0.9) 78%,
-    rgba(0, 0, 0, 0) 97%
+    rgba(0, 0, 0, 0.08) 0%,
+    rgba(0, 0, 0, 0.24) 26%,
+    rgba(0, 0, 0, 0.94) 52%,
+    rgba(0, 0, 0, 0.9) 80%,
+    rgba(0, 0, 0, 0) 98%
   );
   mask-image: radial-gradient(
     ellipse 78% 82% at 50% 50%,
-    rgba(0, 0, 0, 0.12) 0%,
-    rgba(0, 0, 0, 0.34) 26%,
-    rgba(0, 0, 0, 0.96) 54%,
-    rgba(0, 0, 0, 0.9) 78%,
-    rgba(0, 0, 0, 0) 97%
+    rgba(0, 0, 0, 0.08) 0%,
+    rgba(0, 0, 0, 0.24) 26%,
+    rgba(0, 0, 0, 0.94) 52%,
+    rgba(0, 0, 0, 0.9) 80%,
+    rgba(0, 0, 0, 0) 98%
   );
 }
 
@@ -14342,12 +14352,20 @@ html.js #hero [data-hero-anim] {
   transform: translate(-50%, -50%);
   width: 100%;
   height: 100%;
-  min-width: 1120px;
+  min-width: 1180px;
   display: block;
 }
 
-.hero-stream__node {
-  filter: drop-shadow(0 0 4px rgba(147, 243, 255, 0.72));
+.hero-stream__node--near {
+  filter: drop-shadow(0 0 5px rgba(231, 253, 255, 0.85));
+}
+
+.hero-stream__node--mid {
+  filter: drop-shadow(0 0 3.5px rgba(147, 243, 255, 0.68));
+}
+
+.hero-stream__node--far {
+  filter: none;
 }
 
 /* --- 4. Bỏ đường thẳng đậm phân cách Hero–Lookup & Nâng tầm nổi bật khung THÔNG TIN TRA CỨU --- */
@@ -14620,9 +14638,10 @@ html.is-page-hidden .section-deco-orbit--contact circle {
 
 @media (max-width: 980px) {
   .hero-stream__svg {
-    width: 132%;
-    height: 100%;
-    min-width: 740px;
+    width: 1180px;
+    height: auto;
+    aspect-ratio: 1440 / 760;
+    min-width: 0;
   }
 }
 
@@ -14707,28 +14726,31 @@ html.is-page-hidden .section-deco-orbit--contact circle {
 
   .hero-stream__canvas {
     -webkit-mask-image: radial-gradient(
-      ellipse 88% 80% at 50% 50%,
-      rgba(0, 0, 0, 0.08) 0%,
-      rgba(0, 0, 0, 0.24) 32%,
+      ellipse 88% 76% at 50% 50%,
+      rgba(0, 0, 0, 0.06) 0%,
+      rgba(0, 0, 0, 0.18) 32%,
       rgba(0, 0, 0, 0.88) 64%,
       rgba(0, 0, 0, 0) 98%
     );
     mask-image: radial-gradient(
-      ellipse 88% 80% at 50% 50%,
-      rgba(0, 0, 0, 0.08) 0%,
-      rgba(0, 0, 0, 0.24) 32%,
+      ellipse 88% 76% at 50% 50%,
+      rgba(0, 0, 0, 0.06) 0%,
+      rgba(0, 0, 0, 0.18) 32%,
       rgba(0, 0, 0, 0.88) 64%,
       rgba(0, 0, 0, 0) 98%
     );
   }
 
+  /* Giữ đúng tỉ lệ hình học 1440:760 (tỉ lệ X:Y = 1:1, tuyệt đối không bóp méo quỹ đạo trên di động) */
   .hero-stream__svg {
-    width: 152%;
-    height: 100%;
+    width: clamp(760px, 232vw, 980px);
+    height: auto;
+    aspect-ratio: 1440 / 760;
     min-width: 0;
   }
 
-  .hero-stream__node {
+  .hero-stream__node--near,
+  .hero-stream__node--mid {
     filter: none;
   }
 
