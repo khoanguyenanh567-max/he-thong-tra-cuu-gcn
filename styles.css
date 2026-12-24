@@ -711,114 +711,10 @@ select:focus-visible {
   overflow: hidden;
 }
 
-.hero-orb {
-  position: absolute;
-  border-radius: 50%;
-  opacity: 0.45;
-  pointer-events: none;
-}
-
-.hero-orb--1 {
-  width: 580px;
-  height: 580px;
-  top: -220px;
-  right: -130px;
-  background: radial-gradient(circle, rgba(127, 201, 214, 0.72) 0%, rgba(22, 138, 155, 0) 70%);
-}
-
-.hero-orb--2 {
-  width: 440px;
-  height: 440px;
-  bottom: -190px;
-  left: -120px;
-  background: radial-gradient(circle, rgba(22, 138, 155, 0.24) 0%, rgba(22, 138, 155, 0) 72%);
-}
-
-.hero-beam {
-  position: absolute;
-  top: -150px;
-  left: 38%;
-  width: 340px;
-  height: 660px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(127, 201, 214, 0.14) 55%, transparent 100%);
-  transform: rotate(22deg);
-  filter: blur(34px);
-}
-
-/* Khối gradient mờ viền chuyển động lơ lửng & to nhỏ nhẹ nhàng dưới nền (GPU-composited) */
-.ambient-blob {
-  position: absolute;
-  z-index: 0;
-  border-radius: 50%;
-  pointer-events: none;
-  transform: translate3d(0, 0, 0);
-  animation-play-state: paused;
-}
-
-section.is-in-view .ambient-blob,
-section.is-in-view .hero-seal-svg,
-section.is-in-view .section-ambient-glow,
-section.is-in-view .section-deco-arcs,
-section.is-in-view .section-deco-rings,
-section.is-in-view .section-deco-contour,
-section.is-in-view .section-deco-orbit--guide,
-section.is-in-view .section-deco-geo--guide,
-section.is-in-view .section-deco-orbit--contact,
-section.is-in-view .section-deco-geo--contact,
-section.is-in-view .section-deco-wave--contact,
-section.is-in-view .status-dot--ready::after {
-  animation-play-state: running;
-}
-
-html.is-page-hidden .ambient-blob,
-html.is-page-hidden .hero-seal-svg,
-html.is-page-hidden .section-ambient-glow,
-html.is-page-hidden .section-deco-arcs,
-html.is-page-hidden .section-deco-rings,
-html.is-page-hidden .section-deco-contour,
-html.is-page-hidden .section-deco-orbit--guide,
-html.is-page-hidden .section-deco-geo--guide,
-html.is-page-hidden .section-deco-orbit--contact,
-html.is-page-hidden .section-deco-geo--contact,
-html.is-page-hidden .section-deco-wave--contact,
-html.is-page-hidden .status-dot--ready::after {
-  animation-play-state: paused !important;
-}
-
-.ambient-blob--hero-1 {
-  width: 560px;
-  height: 470px;
-  top: -110px;
-  left: -120px;
-  background: radial-gradient(
-    ellipse at 46% 46%,
-    rgba(127, 201, 214, 0.44) 0%,
-    rgba(22, 138, 155, 0.2) 45%,
-    rgba(22, 138, 155, 0) 74%
-  );
-  animation: ambientBlobDriftA 18s ease-in-out infinite;
-}
-
-.ambient-blob--hero-2 {
-  width: 600px;
-  height: 510px;
-  top: 12%;
-  right: -140px;
-  background: radial-gradient(
-    ellipse at 50% 50%,
-    rgba(22, 138, 155, 0.28) 0%,
-    rgba(127, 201, 214, 0.22) 46%,
-    rgba(22, 138, 155, 0) 74%
-  );
-  animation: ambientBlobDriftB 21s ease-in-out infinite;
-}
-
-
 .hero-seal-svg {
   position: absolute;
   color: var(--color-primary);
-  filter: drop-shadow(0 6px 14px rgba(22, 138, 155, 0.14));
-  animation-play-state: paused;
+  pointer-events: none;
 }
 
 .hero-seal-svg--right {
@@ -826,9 +722,7 @@ html.is-page-hidden .status-dot--ready::after {
   height: 580px;
   right: -160px;
   top: -115px;
-  opacity: 0.85;
-  animation: slowRotate 120s linear infinite;
-  animation-play-state: paused;
+  opacity: 0.72;
 }
 
 .hero-contour-svg {
@@ -953,15 +847,6 @@ html.is-page-hidden .status-dot--ready::after {
     ),
     linear-gradient(135deg, rgba(22, 138, 155, 0.12) 0%, rgba(127, 201, 214, 0.24) 100%);
   border: 1px solid rgba(22, 138, 155, 0.2);
-  pointer-events: none;
-}
-
-.lookup-frame__aura {
-  position: absolute;
-  inset: -14px;
-  border-radius: calc(var(--radius-lg) + 14px);
-  background: radial-gradient(circle at 82% 8%, rgba(127, 201, 214, 0.26), transparent 62%);
-  filter: blur(24px);
   pointer-events: none;
 }
 
@@ -1877,55 +1762,6 @@ section[id],
   pointer-events: none;
 }
 
-.section-ambient-glow {
-  position: absolute;
-  width: 520px;
-  height: 520px;
-  border-radius: 50%;
-  opacity: 0.65;
-  pointer-events: none;
-  transform: translate3d(0, 0, 0);
-  animation-play-state: paused;
-}
-
-.section-ambient-glow--tr {
-  top: -190px;
-  right: -150px;
-  background: radial-gradient(circle, rgba(127, 201, 214, 0.32) 0%, rgba(127, 201, 214, 0.1) 42%, transparent 72%);
-  animation: ambientFloat 24s ease-in-out infinite;
-  animation-play-state: paused;
-}
-
-.section-ambient-glow--bl {
-  bottom: -210px;
-  left: -150px;
-  background: radial-gradient(circle, rgba(22, 138, 155, 0.18) 0%, rgba(22, 138, 155, 0.06) 44%, transparent 72%);
-  animation: ambientFloat 28s ease-in-out infinite reverse;
-  animation-play-state: paused;
-}
-
-.section-ambient-glow--tl {
-  top: -195px;
-  left: -160px;
-  width: 480px;
-  height: 480px;
-  opacity: 0.52;
-  background: radial-gradient(circle, rgba(127, 201, 214, 0.28) 0%, rgba(127, 201, 214, 0.08) 42%, transparent 72%);
-  animation: ambientFloat 26s ease-in-out infinite;
-  animation-play-state: paused;
-}
-
-.section-ambient-glow--br {
-  bottom: -195px;
-  right: -150px;
-  width: 500px;
-  height: 500px;
-  opacity: 0.55;
-  background: radial-gradient(circle, rgba(22, 138, 155, 0.16) 0%, rgba(22, 138, 155, 0.05) 44%, transparent 72%);
-  animation: ambientFloat 30s ease-in-out infinite reverse;
-  animation-play-state: paused;
-}
-
 .section-deco-arcs {
   position: absolute;
   left: -20px;
@@ -1933,11 +1769,8 @@ section[id],
   width: 320px;
   height: 320px;
   color: var(--color-primary);
-  opacity: 0.85;
+  opacity: 0.65;
   pointer-events: none;
-  filter: drop-shadow(0 6px 14px rgba(22, 138, 155, 0.13));
-  animation: ambientArcDrift 24s ease-in-out infinite;
-  animation-play-state: paused;
 }
 
 .section-deco-rings {
@@ -8404,5 +8237,689 @@ html.is-page-hidden .btn-primary::after {
   .section-deco-orbit--contact,
   .section-deco-geo--contact {
     animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   Nâng cấp v32 — MTX Finance Architecture + Unslop Craft + Lucian UX/UI
+   Giữ nguyên 100% font Montserrat & bảng màu ĐTN – HSV Trường ĐH Tây Nguyên
+   ========================================================================== */
+
+/* --- 1. Unslop + MTX Finance: Unified Easing, Quiet Chrome & Solid Typography --- */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Lucian UX/UI Prompt theme tokens · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/
+     Mapped cleanly to ĐTN – HSV Trường ĐH Tây Nguyên brand variables */
+  --ux-page: var(--color-surface-tint);
+  --ux-surface: var(--color-white);
+  --ux-surface-2: var(--color-surface-soft);
+  --ux-surface-3: #dceef4;
+  --ux-ink: var(--color-navy);
+  --ux-ink-2: var(--color-text-muted);
+  --ux-ink-3: #647b90;
+  --ux-line: rgba(20, 40, 61, 0.09);
+  --ux-line-2: rgba(20, 40, 61, 0.16);
+  --ux-accent: var(--color-primary);
+  --ux-accent-2: var(--color-primary-light);
+  --ux-accent-soft: rgba(22, 138, 155, 0.12);
+  --ux-accent-ink: var(--color-white);
+  --ux-mint: #0a704c;
+  --ux-warn: #ad6800;
+  --ux-danger: #c62828;
+  --ux-shadow: rgba(12, 27, 42, 0.12);
+  --ux-shadow-strong: rgba(12, 27, 42, 0.24);
+  --ux-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ux-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+.ux,
+.ux *,
+.ux *::before,
+.ux *::after {
+  box-sizing: border-box;
+}
+
+.ux {
+  font-family: inherit;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ux :focus-visible {
+  outline: 2px solid var(--ux-accent);
+  outline-offset: 3px;
+}
+
+/* Chấm xanh trạng thái trực tuyến vẫn nhịp nhẹ khi vào viewport; các họa tiết hình học đứng yên gọn gàng */
+section.is-in-view .status-dot--ready::after {
+  animation-play-state: running;
+}
+
+html.is-page-hidden .status-dot--ready::after {
+  animation-play-state: paused !important;
+}
+
+.hero-contour-svg,
+.section-deco-rings,
+.section-deco-contour,
+.section-deco-orbit--guide,
+.section-deco-geo--guide,
+.section-deco-orbit--contact,
+.section-deco-geo--contact,
+.section-deco-wave--contact {
+  animation: none !important;
+  filter: none !important;
+}
+
+/* Bỏ chữ gradient (AI slop) → chữ đơn sắc sắc nét theo bố cục MTX Finance */
+.hero-title {
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.hero-title__prefix {
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  color: var(--color-navy);
+}
+
+.hero-title__accent {
+  background: none;
+  background-size: auto;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: var(--color-primary-dark);
+  color: var(--color-primary-dark);
+  filter: none;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+.lookup-card__title {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: var(--color-navy);
+  color: var(--color-navy);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.section-title,
+.guide-card__title,
+.contact-card__title,
+.faq-stage__question {
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.section-title {
+  letter-spacing: -0.022em;
+}
+
+.lookup-frame__backdrop {
+  box-shadow: 0 10px 28px rgba(12, 27, 42, 0.045);
+  border-color: rgba(20, 40, 61, 0.1);
+}
+
+.lookup-card {
+  border: 1px solid rgba(20, 40, 61, 0.11);
+  border-radius: 20px;
+  box-shadow:
+    0 1px 2px rgba(12, 27, 42, 0.04),
+    0 18px 40px -24px rgba(12, 27, 42, 0.14);
+}
+
+.lookup-card:focus-within {
+  border-color: rgba(22, 138, 155, 0.42);
+  box-shadow:
+    0 1px 2px rgba(12, 27, 42, 0.04),
+    0 20px 44px -22px rgba(12, 27, 42, 0.16);
+}
+
+.lookup-card::before {
+  height: 3px;
+  background: var(--color-primary);
+}
+
+/* --- 2. MTX Finance Dark-Inset-Stage Bookending (#overview, #contact, #site-footer) --- */
+.stats-panel {
+  border-radius: 24px;
+  background: linear-gradient(180deg, #14283d 0%, #0e1e2f 100%);
+  border: 1px solid rgba(127, 201, 214, 0.18);
+  box-shadow: 0 20px 44px -26px rgba(12, 27, 42, 0.36);
+  padding: 12px;
+}
+
+.stats-panel::before {
+  background-image: radial-gradient(rgba(127, 201, 214, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.stats-panel::after,
+.contact-card--highlight::after {
+  opacity: 0.45;
+  padding: 1px;
+}
+
+.stat-card {
+  padding: 20px 24px;
+  gap: 16px;
+  border-radius: 14px;
+}
+
+.stat-card + .stat-card::before {
+  top: 22%;
+  bottom: 22%;
+  background: rgba(127, 201, 214, 0.16);
+}
+
+.stat-card__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(127, 201, 214, 0.22);
+  box-shadow: none;
+}
+
+.stat-card__label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba(234, 245, 249, 0.72);
+}
+
+.stat-card__value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.contact-card {
+  border-radius: 24px;
+  border: 1px solid rgba(20, 40, 61, 0.09);
+  box-shadow: 0 1px 3px rgba(12, 27, 42, 0.04);
+}
+
+.contact-card--highlight {
+  background: linear-gradient(180deg, #14283d 0%, #0c1b2a 100%);
+  border: 1px solid rgba(127, 201, 214, 0.22);
+  box-shadow: 0 20px 44px -26px rgba(12, 27, 42, 0.36);
+}
+
+.contact-card--highlight::before {
+  display: none;
+}
+
+.btn-hotline-call {
+  border-radius: 12px;
+  font-weight: 700;
+  box-shadow: 0 1px 2px rgba(12, 27, 42, 0.16);
+}
+
+.site-footer {
+  border-top: 1px solid rgba(127, 201, 214, 0.14);
+}
+
+.footer-bottom {
+  border-top: 1px solid rgba(127, 201, 214, 0.14);
+}
+
+/* --- 3. MTX Finance Core Service Card Precision: Hairline Rounded-Square ↗ Button --- */
+.program-card {
+  border: 1px solid rgba(20, 40, 61, 0.09);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(12, 27, 42, 0.035);
+}
+
+.program-card::after {
+  display: none;
+}
+
+.program-card__arrow,
+.fanpage-item__arrow {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--color-white);
+  border: 1px solid rgba(20, 40, 61, 0.14);
+  color: var(--color-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition:
+    background-color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    color 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
+}
+
+.program-card__arrow svg,
+.fanpage-item__arrow svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 180ms var(--ease-out);
+}
+
+.fanpage-item__link {
+  border-radius: 12px;
+  border: 1px solid rgba(20, 40, 61, 0.09);
+  background: var(--color-surface-tint);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .program-card:hover {
+    transform: translate3d(0, -2px, 0);
+    border-color: rgba(22, 138, 155, 0.5);
+    box-shadow: 0 14px 32px -18px rgba(12, 27, 42, 0.14);
+  }
+
+  .program-card:hover .program-card__arrow,
+  .program-card.is-selected .program-card__arrow,
+  .fanpage-item__link:hover .fanpage-item__arrow {
+    background: var(--color-navy);
+    border-color: var(--color-navy);
+    color: var(--color-white);
+    transform: none;
+  }
+
+  .program-card:hover .program-card__arrow svg,
+  .fanpage-item__link:hover .fanpage-item__arrow svg {
+    transform: translate(1.5px, -1.5px);
+  }
+
+  .fanpage-item__link:hover {
+    transform: translateY(-1px);
+    border-color: rgba(22, 138, 155, 0.45);
+    box-shadow: 0 8px 20px -14px rgba(12, 27, 42, 0.14);
+  }
+}
+
+/* --- 4. Lucian UX/UI Prompt #008 · Copy button that turns into a check ---
+   Lucian UX/UI Prompt #008 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#008 */
+.u008-copy.btn-hotline-copy {
+  position: relative;
+  overflow: visible;
+  border-radius: 12px;
+  border: 1px solid rgba(127, 201, 214, 0.32);
+  background: rgba(255, 255, 255, 0.06);
+  font-weight: 600;
+  transition:
+    background-color 0.35s var(--ux-ease),
+    border-color 0.35s var(--ux-ease),
+    color 0.35s var(--ux-ease),
+    transform 0.45s var(--ux-spring);
+}
+
+.u008-copy.btn-hotline-copy::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 70%
+  );
+  background-size: 240% 100%;
+  background-position: 140% 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.u008-copy.btn-hotline-copy.is-copied::after {
+  animation: u008-sweep 0.7s var(--ux-ease);
+}
+
+@keyframes u008-sweep {
+  0% {
+    opacity: 0;
+    background-position: 140% 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    background-position: -40% 0;
+  }
+}
+
+.u008-copy .u008-icons {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.u008-copy .u008-icons svg {
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: opacity 0.25s var(--ux-ease), transform 0.5s var(--ux-spring);
+}
+
+.u008-copy .u008-ok {
+  opacity: 0;
+  transform: scale(0.4) rotate(-30deg);
+}
+
+.u008-copy .u008-ok path {
+  stroke-width: 2.6;
+  stroke-dasharray: 22;
+  stroke-dashoffset: 22;
+  transition: stroke-dashoffset 0.4s var(--ux-ease) 0.1s;
+}
+
+.u008-copy.btn-hotline-copy.is-copied {
+  background: var(--ux-mint);
+  border-color: var(--ux-mint);
+  color: var(--color-white);
+  animation: none;
+}
+
+.u008-copy.is-copied .u008-cp {
+  opacity: 0;
+  transform: scale(0.4) rotate(30deg);
+}
+
+.u008-copy.is-copied .u008-ok {
+  opacity: 1;
+  transform: none;
+}
+
+.u008-copy.is-copied .u008-ok path {
+  stroke-dashoffset: 0;
+}
+
+.u008-copy:active {
+  transform: scale(0.96);
+}
+
+/* --- 5. Lucian UX/UI Prompt #435 · Toast notifications ---
+   Lucian UX/UI Prompt #435 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#435 */
+.u435-rg.toast-container {
+  gap: 8px;
+  max-width: min(360px, calc(100vw - 32px));
+}
+
+.u435-t.toast {
+  align-items: center;
+  gap: 12px;
+  padding: 12px 42px 14px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(127, 201, 214, 0.2);
+  border-left: 1px solid rgba(127, 201, 214, 0.2);
+  background: var(--color-navy-deep);
+  color: var(--color-white);
+  box-shadow: 0 14px 30px -14px rgba(12, 27, 42, 0.44), 0 2px 6px -2px rgba(12, 27, 42, 0.2);
+  transform: translate3d(var(--x, 0px), 0, 0);
+  transition: transform 0.36s var(--ux-ease), opacity 0.24s var(--ux-ease);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.u435-t.toast.is-drag {
+  transition: none;
+  cursor: grabbing;
+}
+
+.u435-t.toast.toast--error {
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
+.u435-t .u435-ic {
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-top: 0;
+}
+
+.u435-t .u435-ic > span {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.u435-t .u435-ic .ok {
+  background: #16a37f;
+  color: var(--color-white);
+}
+
+.u435-t .u435-ic .err {
+  background: #dc2626;
+  color: var(--color-white);
+}
+
+.u435-t .u435-ic svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.u435-t .u435-ic .ok path {
+  stroke-dasharray: 18;
+  stroke-dashoffset: 18;
+  animation: u435-draw 0.4s var(--ux-ease) 0.18s forwards;
+}
+
+.u435-t.is-in .u435-ic .ok {
+  animation: u435-pop 0.48s cubic-bezier(0.34, 1.65, 0.5, 1) 0.06s both;
+}
+
+@keyframes u435-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes u435-pop {
+  from {
+    transform: scale(0.35);
+  }
+}
+
+.u435-t .u435-x {
+  width: 28px;
+  height: 28px;
+  right: 8px;
+  border-radius: 8px;
+}
+
+.u435-t .u435-x svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.u435-t .u435-pb {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: transparent;
+  opacity: 1;
+  animation: none;
+}
+
+.u435-t .u435-pb i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-primary-light);
+  opacity: 0.85;
+  transform-origin: 0 50%;
+  animation: toastProgressDrain var(--toast-duration, 3400ms) linear forwards;
+}
+
+.u435-t.toast--error .u435-pb i {
+  background: #f87171;
+}
+
+.u435-t:hover .u435-pb i,
+.u435-t:focus-within .u435-pb i,
+.u435-t.is-paused .u435-pb i {
+  animation-play-state: paused;
+}
+
+/* --- 6. Lucian UX/UI Prompt #450 · Back to top with scroll-progress ring ---
+   Lucian UX/UI Prompt #450 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#450 */
+.u450-top.back-to-top {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  display: grid;
+  place-items: center;
+  background: var(--ux-surface);
+  color: var(--ux-ink);
+  box-shadow: 0 0 0 1px var(--ux-line), 0 10px 22px -12px var(--ux-shadow-strong);
+  overflow: hidden;
+  transition:
+    transform 0.45s var(--ux-spring),
+    opacity 0.25s var(--ux-ease),
+    background-color 0.2s var(--ux-ease),
+    color 0.2s var(--ux-ease),
+    box-shadow 0.2s var(--ux-ease);
+}
+
+.u450-top.back-to-top > * {
+  grid-area: 1 / 1;
+}
+
+.u450-top.back-to-top svg.rg {
+  position: absolute;
+  inset: 0;
+  width: 44px;
+  height: 44px;
+  transform: rotate(-90deg);
+}
+
+.u450-top.back-to-top .rg circle {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.u450-top.back-to-top .rg .tr {
+  stroke: var(--ux-line);
+}
+
+.u450-top.back-to-top .rg .pr {
+  stroke: var(--ux-accent);
+  stroke-linecap: round;
+  stroke-dasharray: 122.5;
+  stroke-dashoffset: calc(122.5 * (1 - var(--p, 0)));
+  transition: stroke-dashoffset 140ms var(--ux-ease);
+}
+
+.u450-top.back-to-top svg.ar {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.u450-top.back-to-top.is-visible:hover {
+  transform: translate3d(0, -2px, 0);
+  background: var(--color-navy);
+  color: var(--color-white);
+  box-shadow: 0 0 0 1px var(--color-navy), 0 12px 24px -12px var(--ux-shadow-strong);
+}
+
+.u450-top.back-to-top.is-visible:hover .rg .tr {
+  stroke: rgba(255, 255, 255, 0.2);
+}
+
+.u450-top.back-to-top.is-visible:hover .rg .pr {
+  stroke: var(--color-primary-light);
+}
+
+.u450-top.back-to-top.is-visible:active {
+  transform: scale(0.92);
+}
+
+.u450-top.back-to-top.is-fly svg.ar {
+  animation: u450-fly 0.7s cubic-bezier(0.5, 0, 0.3, 1);
+}
+
+@keyframes u450-fly {
+  45% {
+    transform: translateY(-28px);
+    opacity: 0;
+  }
+  46% {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .stats-panel {
+    border-radius: 18px;
+    padding: 8px;
+  }
+
+  .contact-card {
+    border-radius: 18px;
+  }
+
+  .lookup-card {
+    border-radius: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u008-copy::after,
+  .u435-t .u435-ic .ok,
+  .u435-t .u435-ic .ok path,
+  .u435-t .u435-pb,
+  .u450-top.is-fly svg.ar {
+    animation: none !important;
+  }
+
+  .u435-t .u435-ic .ok path {
+    stroke-dashoffset: 0;
+  }
+
+  .u435-t .u435-pb {
+    display: none;
+  }
+
+  .u450-top .rg .pr {
+    transition: none !important;
   }
 }

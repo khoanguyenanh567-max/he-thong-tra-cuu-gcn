@@ -47,7 +47,7 @@
    rel="stylesheet"
  />
  <script>document.documentElement.classList.add('js');</script>
- <link rel="stylesheet" href="./styles.css?v=20261224-v31" />
+ <link rel="stylesheet" href="./styles.css?v=20261224-v32" />
 </head>
 <body>
  <noscript>
@@ -161,12 +161,6 @@
    <section id="lookup" class="hero-stage" tabindex="-1">
      <!-- Lớp nền kiến trúc nhẹ tạo chiều sâu tinh tế -->
      <div class="hero-bg" aria-hidden="true">
-       <div class="hero-orb hero-orb--1"></div>
-       <div class="hero-orb hero-orb--2"></div>
-       <div class="hero-beam"></div>
-       <div class="ambient-blob ambient-blob--hero-1"></div>
-       <div class="ambient-blob ambient-blob--hero-2"></div>
-
        <svg class="hero-seal-svg hero-seal-svg--right" viewBox="0 0 600 600" fill="none">
          <circle cx="300" cy="300" r="286" stroke="currentColor" stroke-width="1" stroke-dasharray="6 10" opacity="0.2" />
          <circle cx="300" cy="300" r="246" stroke="currentColor" stroke-width="1" opacity="0.12" />
@@ -224,7 +218,6 @@
        <!-- SEARCH SECTION – KHU VỰC TRA CỨU TRUNG TÂM -->
        <div class="lookup-frame" data-hero-anim="4">
          <div class="lookup-frame__backdrop" aria-hidden="true"></div>
-         <div class="lookup-frame__aura" aria-hidden="true"></div>
 
          <div id="lookup-card" class="lookup-card">
            <div class="lookup-card__progress" aria-hidden="true"></div>
@@ -423,7 +416,6 @@
 
    <!-- Danh mục chương trình đang mở tra cứu -->
    <section id="programs" class="section section-soft section-programs">
-     <div class="section-ambient-glow section-ambient-glow--tr" aria-hidden="true"></div>
      <svg class="section-deco-rings section-deco-rings--programs" viewBox="0 0 420 420" fill="none" aria-hidden="true">
        <circle cx="210" cy="210" r="196" stroke="currentColor" stroke-width="1" stroke-dasharray="6 9" opacity="0.18" />
        <circle cx="210" cy="210" r="150" stroke="currentColor" stroke-width="1" opacity="0.11" />
@@ -507,7 +499,6 @@
    <!-- Quy trình tra cứu -->
    <section id="guide" class="section section-white section-guide">
      <div id="guide-blueprint" class="guide-blueprint" aria-hidden="true"></div>
-     <div class="section-ambient-glow section-ambient-glow--tl" aria-hidden="true"></div>
      <svg class="section-deco-orbit section-deco-orbit--guide" viewBox="0 0 380 380" fill="none" aria-hidden="true">
        <circle cx="190" cy="190" r="172" stroke="currentColor" stroke-width="1" stroke-dasharray="4 9" opacity="0.16" />
        <circle cx="190" cy="190" r="122" stroke="currentColor" stroke-width="1" opacity="0.11" />
@@ -607,7 +598,6 @@
 
    <!-- Giải đáp thắc mắc -->
    <section id="faq" class="section section-soft section-faq">
-     <div class="section-ambient-glow section-ambient-glow--bl" aria-hidden="true"></div>
      <svg class="section-deco-arcs" viewBox="0 0 360 360" fill="none" aria-hidden="true">
        <circle cx="0" cy="360" r="320" stroke="currentColor" stroke-width="1" stroke-dasharray="6 8" opacity="0.16" />
        <circle cx="0" cy="360" r="240" stroke="currentColor" stroke-width="1" opacity="0.12" />
@@ -802,8 +792,6 @@
 
    <!-- Thông tin liên hệ (2 khối độc lập tỷ lệ 2:1 trên desktop: Fanpage & Hotline hỗ trợ) -->
    <section id="contact" class="section section-white section-contact" tabindex="-1">
-     <div class="section-ambient-glow section-ambient-glow--tl section-ambient-glow--contact-tl" aria-hidden="true"></div>
-     <div class="section-ambient-glow section-ambient-glow--br" aria-hidden="true"></div>
      <svg class="section-deco-orbit section-deco-orbit--contact" viewBox="0 0 360 360" fill="none" aria-hidden="true">
        <circle cx="180" cy="180" r="164" stroke="currentColor" stroke-width="1" stroke-dasharray="5 9" opacity="0.18" />
        <circle cx="180" cy="180" r="118" stroke="currentColor" stroke-width="1" opacity="0.12" />
@@ -873,9 +861,9 @@
                    <span class="fanpage-item__name">Đoàn Thanh niên Trường Đại học Tây Nguyên</span>
                  </span>
                  <span class="fanpage-item__arrow" aria-hidden="true">
-                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                     <line x1="5" y1="12" x2="19" y2="12"></line>
-                     <polyline points="12 5 19 12 12 19"></polyline>
+                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                     <line x1="7" y1="17" x2="17" y2="7"></line>
+                     <polyline points="7 7 17 7 17 17"></polyline>
                    </svg>
                  </span>
                </a>
@@ -899,9 +887,9 @@
                    <span class="fanpage-item__name">Hội Sinh viên Trường Đại học Tây Nguyên</span>
                  </span>
                  <span class="fanpage-item__arrow" aria-hidden="true">
-                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                     <line x1="5" y1="12" x2="19" y2="12"></line>
-                     <polyline points="12 5 19 12 12 19"></polyline>
+                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                     <line x1="7" y1="17" x2="17" y2="7"></line>
+                     <polyline points="7 7 17 7 17 17"></polyline>
                    </svg>
                  </span>
                </a>
@@ -935,16 +923,17 @@
                </svg>
                <span>0775.108.005</span>
              </a>
+             <!-- Lucian UX/UI Prompt #008 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#008 -->
              <button
                type="button"
-               class="btn-hotline-copy"
+               class="ux u008-copy btn-hotline-copy"
                data-copy="0775108005"
                aria-label="Sao chép số liên hệ 0775.108.005"
              >
-               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                 <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                 <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-               </svg>
+               <span class="u008-icons" aria-hidden="true">
+                 <svg class="u008-cp" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"></rect><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"></path></svg>
+                 <svg class="u008-ok" viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2L18.5 8"></path></svg>
+               </span>
                <span class="btn-hotline-copy__label">Sao chép số liên hệ</span>
              </button>
            </div>
@@ -1059,8 +1048,8 @@
    </div>
  </div>
 
- <!-- Thông báo nổi -->
- <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+ <!-- Thông báo nổi (Lucian UX/UI Prompt #435 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#435) -->
+ <div id="toast-container" class="ux u435-rg toast-container" aria-live="polite" aria-atomic="true"></div>
 
  <!-- Thanh điều hướng nhanh cố định phía dưới trên điện thoại (Thumb-zone Mobile Dock) -->
  <nav id="mobile-bottom-dock" class="mobile-dock" aria-label="Điều hướng nhanh trên điện thoại">
@@ -1101,14 +1090,18 @@
    </a>
  </nav>
 
- <!-- Nút cuộn về đầu trang -->
- <button type="button" id="back-to-top" class="back-to-top" aria-label="Cuộn lên đầu trang" hidden>
-   <svg class="back-to-top__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
-     <polyline points="18 15 12 9 6 15"></polyline>
+ <!-- Nút cuộn về đầu trang (Lucian UX/UI Prompt #450 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#450) -->
+ <button type="button" id="back-to-top" class="ux u450-top back-to-top" aria-label="Cuộn lên đầu trang" hidden>
+   <svg class="rg" viewBox="0 0 44 44" aria-hidden="true">
+     <circle class="tr" cx="22" cy="22" r="19.5"></circle>
+     <circle class="pr" cx="22" cy="22" r="19.5"></circle>
+   </svg>
+   <svg class="ar back-to-top__arrow" viewBox="0 0 18 18" aria-hidden="true">
+     <path d="M9 14.5V4M4.5 8 9 3.5 13.5 8"></path>
    </svg>
  </button>
 
  <script src="./config.js?v=20261216" defer></script>
- <script src="./app.js?v=20261224-v31" defer></script>
+ <script src="./app.js?v=20261224-v32" defer></script>
 </body>
 </html>

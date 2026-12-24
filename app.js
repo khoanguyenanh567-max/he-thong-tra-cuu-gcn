@@ -323,6 +323,7 @@
     // Khu vực Hướng dẫn giữ vai trò tham chiếu tĩnh, không thay đổi trạng thái theo biểu mẫu
   }
 
+  /* Lucian UX/UI Prompt #435 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#435 */
   function showToast(message, type) {
     if (!els.toastContainer || !message) return;
     const activeToasts = Array.from(els.toastContainer.children).filter(function (node) {
@@ -339,15 +340,15 @@
 
     const isError = type === 'error';
     const toast = document.createElement('div');
-    toast.className = 'toast' + (isError ? ' toast--error' : '');
+    toast.className = 'toast u435-t' + (isError ? ' toast--error' : ' is-in');
     toast.setAttribute('role', isError ? 'alert' : 'status');
 
     const icon = document.createElement('span');
-    icon.className = 'toast__icon';
+    icon.className = 'toast__icon u435-ic';
     icon.setAttribute('aria-hidden', 'true');
     icon.innerHTML = isError
-      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>'
-      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>';
+      ? '<span class="err"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg></span>'
+      : '<span class="ok"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg></span>';
 
     const text = document.createElement('span');
     text.className = 'toast__text';
@@ -355,19 +356,20 @@
 
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
-    closeBtn.className = 'toast__close';
+    closeBtn.className = 'toast__close u435-x';
     closeBtn.setAttribute('aria-label', 'Đóng thông báo');
     closeBtn.innerHTML =
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">' +
-      '<line x1="18" y1="6" x2="6" y2="18"></line>' +
-      '<line x1="6" y1="6" x2="18" y2="18"></line>' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+      '<path d="M6 6l12 12M18 6 6 18"/>' +
       '</svg>';
 
     const progress = document.createElement('span');
-    progress.className = 'toast__progress';
+    progress.className = 'toast__progress u435-pb';
     progress.setAttribute('aria-hidden', 'true');
+    const progressBar = document.createElement('i');
+    progress.appendChild(progressBar);
 
-    const durationMs = isError ? 6000 : 3200;
+    const durationMs = isError ? 6000 : 3400;
     toast.style.setProperty('--toast-duration', durationMs + 'ms');
 
     let removed = false;
@@ -375,8 +377,9 @@
     let startedAt = Date.now();
     let autoTimer = null;
     let isPaused = false;
+    let swipeDx = 0;
 
-    function dismissToast() {
+    function dismissToast(swipeDir) {
       if (removed) return;
       removed = true;
       if (autoTimer) {
@@ -385,6 +388,22 @@
       }
       if (isReducedMotionPreferred()) {
         if (toast.parentNode) toast.parentNode.removeChild(toast);
+        return;
+      }
+      if (swipeDir && typeof toast.animate === 'function') {
+        toast.style.pointerEvents = 'none';
+        toast.classList.add('is-leaving');
+        const dist = 320;
+        const anim = toast.animate(
+          [
+            { transform: 'translate3d(' + swipeDx.toFixed(1) + 'px, 0, 0)', opacity: Number(toast.style.opacity) || 1 },
+            { transform: 'translate3d(' + (swipeDir * dist) + 'px, 0, 0) rotate(' + (swipeDir * 5) + 'deg)', opacity: 0 },
+          ],
+          { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+        );
+        anim.onfinish = function () {
+          if (toast.parentNode) toast.parentNode.removeChild(toast);
+        };
         return;
       }
       let cleaned = false;
@@ -403,7 +422,9 @@
     function startTimer() {
       if (removed || autoTimer) return;
       startedAt = Date.now();
-      autoTimer = window.setTimeout(dismissToast, Math.max(200, remainingMs));
+      autoTimer = window.setTimeout(function () {
+        dismissToast(0);
+      }, Math.max(200, remainingMs));
     }
 
     function pauseTimer() {
@@ -424,6 +445,55 @@
       startTimer();
     }
 
+    // Kéo ngang để đóng thông báo (Lucian #435 swipe-to-dismiss)
+    let dragging = false;
+    let startX = 0;
+    let trail = [];
+    toast.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0 || e.target.closest('button') || removed) return;
+      dragging = true;
+      startX = e.clientX;
+      swipeDx = 0;
+      trail = [[e.clientX, e.timeStamp]];
+      toast.classList.add('is-drag');
+      pauseTimer();
+      try {
+        toast.setPointerCapture(e.pointerId);
+      } catch (_) {
+        // Bỏ qua nếu trình duyệt không hỗ trợ pointer capture
+      }
+    });
+    toast.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      swipeDx = e.clientX - startX;
+      trail.push([e.clientX, e.timeStamp]);
+      if (trail.length > 5) trail.shift();
+      toast.style.setProperty('--x', swipeDx.toFixed(1) + 'px');
+      toast.style.opacity = String(Math.max(0.35, 1 - Math.abs(swipeDx) / 300));
+    });
+    function finishDrag() {
+      if (!dragging) return;
+      dragging = false;
+      const firstPt = trail[0];
+      const lastPt = trail[trail.length - 1];
+      const velocity =
+        lastPt && firstPt && lastPt[1] > firstPt[1]
+          ? (lastPt[0] - firstPt[0]) / (lastPt[1] - firstPt[1])
+          : 0;
+      if (Math.abs(swipeDx) > 80 || Math.abs(velocity) > 0.6) {
+        const dir = (Math.abs(velocity) > 0.6 ? velocity : swipeDx) > 0 ? 1 : -1;
+        dismissToast(dir);
+        return;
+      }
+      toast.classList.remove('is-drag');
+      toast.style.setProperty('--x', '0px');
+      toast.style.opacity = '';
+      swipeDx = 0;
+      resumeTimer();
+    }
+    toast.addEventListener('pointerup', finishDrag);
+    toast.addEventListener('pointercancel', finishDrag);
+
     toast.addEventListener('mouseenter', pauseTimer);
     toast.addEventListener('mouseleave', resumeTimer);
     toast.addEventListener('focusin', pauseTimer);
@@ -432,9 +502,15 @@
         resumeTimer();
       }
     });
+    toast.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        dismissToast(0);
+      }
+    });
 
     closeBtn.addEventListener('click', function () {
-      dismissToast();
+      dismissToast(0);
     });
 
     startTimer();
@@ -1102,9 +1178,9 @@
     arrow.className = 'program-card__arrow';
     arrow.setAttribute('aria-hidden', 'true');
     arrow.innerHTML =
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">' +
-      '<line x1="5" y1="12" x2="19" y2="12"></line>' +
-      '<polyline points="12 5 19 12 12 19"></polyline>' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<line x1="7" y1="17" x2="17" y2="7"></line>' +
+      '<polyline points="7 7 17 7 17 17"></polyline>' +
       '</svg>';
 
     footer.appendChild(ctaText);
@@ -4077,11 +4153,13 @@
         els.scrollProgress.classList.toggle('is-near-end', ratio > 0.9 || atBottom);
       }
 
+      /* Lucian UX/UI Prompt #450 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#450 */
       if (els.backToTop) {
         const shouldShow = scrollY >= 420;
         els.backToTop.classList.toggle('is-visible', shouldShow);
         els.backToTop.setAttribute('aria-hidden', shouldShow ? 'false' : 'true');
         els.backToTop.tabIndex = shouldShow ? 0 : -1;
+        els.backToTop.style.setProperty('--p', ratio.toFixed(3));
       }
 
 
@@ -4429,6 +4507,8 @@
           }
           const prevTimer = state.copyTimers.get(btn);
           if (prevTimer) window.clearTimeout(prevTimer);
+          btn.classList.remove('is-copied');
+          void btn.offsetWidth;
           btn.classList.add('is-copied');
           labelEl.textContent = 'Đã sao chép';
           let tipEl = btn.querySelector('.hotline-copy-tooltip');
@@ -4541,10 +4621,22 @@
     }
 
     if (els.backToTop) {
+      let backTopFlyTimer = null;
       els.backToTop.addEventListener('click', function () {
+        const reduced = isReducedMotionPreferred();
+        if (!reduced) {
+          els.backToTop.classList.remove('is-fly');
+          void els.backToTop.offsetWidth;
+          els.backToTop.classList.add('is-fly');
+          if (backTopFlyTimer) window.clearTimeout(backTopFlyTimer);
+          backTopFlyTimer = window.setTimeout(function () {
+            els.backToTop.classList.remove('is-fly');
+            backTopFlyTimer = null;
+          }, 720);
+        }
         window.scrollTo({
           top: 0,
-          behavior: isReducedMotionPreferred() ? 'auto' : 'smooth',
+          behavior: reduced ? 'auto' : 'smooth',
         });
       });
     }
