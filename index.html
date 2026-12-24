@@ -47,7 +47,7 @@
    rel="stylesheet"
  />
  <script>document.documentElement.classList.add('js');</script>
- <link rel="stylesheet" href="./styles.css?v=20261224-v52" />
+ <link rel="stylesheet" href="./styles.css?v=20261224-v53" />
 </head>
 <body>
  <noscript>
@@ -159,8 +159,14 @@
  <main>
    <!-- HERO SECTION ĐỘC LẬP – GIỚI THIỆU HỆ THỐNG (MTX Dark Inset Stage) -->
    <section id="hero" class="hero-stage" tabindex="-1">
-     <!-- Lớp nền kiến trúc: Hiệu ứng vòng quỹ đạo lưỡng cực Hero Data Stream (chuyển thể chuẩn hình học từ voyc.ai) -->
+     <!-- Lớp nền kiến trúc: Hiệu ứng vòng quỹ đạo lưỡng cực Hero Data Stream (đan xen nét liền/nét đứt) + Halftone 4 góc -->
      <div class="hero-bg" aria-hidden="true">
+       <div class="hero-halftone">
+         <span class="hero-halftone__corner hero-halftone__corner--tl"></span>
+         <span class="hero-halftone__corner hero-halftone__corner--tr"></span>
+         <span class="hero-halftone__corner hero-halftone__corner--bl"></span>
+         <span class="hero-halftone__corner hero-halftone__corner--br"></span>
+       </div>
        <div class="hero-stream">
          <div class="hero-stream__stage">
            <div class="hero-stream__canvas">
@@ -213,27 +219,27 @@
                  </linearGradient>
                </defs>
 
-               <!-- 12 đường quỹ đạo lưỡng cực đối xứng tuyệt đối qua tâm (748.5, 748.5) theo tỉ lệ voyc.ai -->
+               <!-- 12 đường quỹ đạo lưỡng cực giữ nguyên tọa độ đối xứng qua tâm (748.5, 748.5), đan xen nét liền – nét đứt -->
                <g class="hero-stream__tracks">
-                 <!-- 3 vòng khép kín bên phải (hội tụ về cổ họng trung tâm x=889.5/910.5/942.5) -->
+                 <!-- 3 vòng khép kín bên phải: Liền (r1) -> Đứt (r2) -> Liền (r3) -->
                  <path id="hs-r1" d="M1197 504.5A307.5 244 0 1 1 1197 992.5A307.5 244 0 1 1 1197 504.5Z" stroke="url(#hs-grad-r1)" stroke-width="1.5" vector-effect="non-scaling-stroke" />
-                 <path id="hs-r2" d="M1123 596.5A212.5 152 0 1 1 1123 900.5A212.5 152 0 1 1 1123 596.5Z" stroke="url(#hs-grad-r2)" stroke-width="1.45" vector-effect="non-scaling-stroke" />
-                 <path id="hs-r3" d="M1028.5 684.5A86 64 0 1 1 1028.5 812.5A86 64 0 1 1 1028.5 684.5Z" stroke="url(#hs-grad-r3)" stroke-width="1.4" vector-effect="non-scaling-stroke" />
+                 <path id="hs-r2" d="M1123 596.5A212.5 152 0 1 1 1123 900.5A212.5 152 0 1 1 1123 596.5Z" stroke="url(#hs-grad-r2)" stroke-width="1.4" stroke-dasharray="5 7" vector-effect="non-scaling-stroke" />
+                 <path id="hs-r3" d="M1028.5 684.5A86 64 0 1 1 1028.5 812.5A86 64 0 1 1 1028.5 684.5Z" stroke="url(#hs-grad-r3)" stroke-width="1.35" vector-effect="non-scaling-stroke" />
 
-                 <!-- 3 vòng khép kín bên trái (đối xứng gương tuyệt đối qua x=748.5: x=607.5/586.5/554.5) -->
+                 <!-- 3 vòng khép kín bên trái: Liền (l1) -> Đứt (l2) -> Liền (l3) -->
                  <path id="hs-l1" d="M300 992.5A307.5 244 0 1 1 300 504.5A307.5 244 0 1 1 300 992.5Z" stroke="url(#hs-grad-l1)" stroke-width="1.5" vector-effect="non-scaling-stroke" />
-                 <path id="hs-l2" d="M374 900.5A212.5 152 0 1 1 374 596.5A212.5 152 0 1 1 374 900.5Z" stroke="url(#hs-grad-l2)" stroke-width="1.45" vector-effect="non-scaling-stroke" />
-                 <path id="hs-l3" d="M468.5 812.5A86 64 0 1 1 468.5 684.5A86 64 0 1 1 468.5 812.5Z" stroke="url(#hs-grad-l3)" stroke-width="1.4" vector-effect="non-scaling-stroke" />
+                 <path id="hs-l2" d="M374 900.5A212.5 152 0 1 1 374 596.5A212.5 152 0 1 1 374 900.5Z" stroke="url(#hs-grad-l2)" stroke-width="1.4" stroke-dasharray="5 7" vector-effect="non-scaling-stroke" />
+                 <path id="hs-l3" d="M468.5 812.5A86 64 0 1 1 468.5 684.5A86 64 0 1 1 468.5 812.5Z" stroke="url(#hs-grad-l3)" stroke-width="1.35" vector-effect="non-scaling-stroke" />
 
-                 <!-- 3 đường sức uốn lượn bên phải (tỏa đều lên mép trên và xuống mép dưới) -->
-                 <path id="hs-vr1" d="M1362.73 281.25C1181.46 281.43 851.5 463.93 851.5 709.44C851.5 1047.35 1116.56 1165.62 1400.5 1215.25" stroke="url(#hs-grad-vr)" stroke-width="1.5" vector-effect="non-scaling-stroke" />
-                 <path id="hs-vr2" d="M1289.82 61.25C1119.78 61.51 810.25 330.19 810.25 691.62C810.25 1189.08 1058.89 1363.19 1325.25 1436.25" stroke="url(#hs-grad-vr)" stroke-width="1.45" vector-effect="non-scaling-stroke" />
-                 <path id="hs-vr3" d="M1163.46 -279C1024.13 -278.61 770.5 122.94 770.5 663.12C770.5 1406.59 974.24 1666.8 1192.5 1776" stroke="url(#hs-grad-vr)" stroke-width="1.4" vector-effect="non-scaling-stroke" />
+                 <!-- 3 đường sức uốn lượn bên phải: Liền (vr1) -> Đứt (vr2) -> Liền (vr3) -->
+                 <path id="hs-vr1" d="M1362.73 281.25C1181.46 281.43 851.5 463.93 851.5 709.44C851.5 1047.35 1116.56 1165.62 1400.5 1215.25" stroke="url(#hs-grad-vr)" stroke-width="1.45" vector-effect="non-scaling-stroke" />
+                 <path id="hs-vr2" d="M1289.82 61.25C1119.78 61.51 810.25 330.19 810.25 691.62C810.25 1189.08 1058.89 1363.19 1325.25 1436.25" stroke="url(#hs-grad-vr)" stroke-width="1.35" stroke-dasharray="7 8" vector-effect="non-scaling-stroke" />
+                 <path id="hs-vr3" d="M1163.46 -279C1024.13 -278.61 770.5 122.94 770.5 663.12C770.5 1406.59 974.24 1666.8 1192.5 1776" stroke="url(#hs-grad-vr)" stroke-width="1.3" vector-effect="non-scaling-stroke" />
 
-                 <!-- 3 đường sức uốn lượn bên trái (đối xứng tâm tuyệt đối với bên phải) -->
-                 <path id="hs-vl1" d="M134.27 1215.75C315.54 1215.57 645.5 1033.07 645.5 787.56C645.5 449.65 380.44 331.38 96.5 281.75" stroke="url(#hs-grad-vl)" stroke-width="1.5" vector-effect="non-scaling-stroke" />
-                 <path id="hs-vl2" d="M207.18 1435.75C377.22 1435.49 686.75 1166.81 686.75 805.38C686.75 307.92 438.11 133.81 171.75 60.75" stroke="url(#hs-grad-vl)" stroke-width="1.45" vector-effect="non-scaling-stroke" />
-                 <path id="hs-vl3" d="M333.54 1776C472.87 1775.61 726.5 1374.06 726.5 833.88C726.5 90.41 522.76 -169.8 304.5 -279" stroke="url(#hs-grad-vl)" stroke-width="1.4" vector-effect="non-scaling-stroke" />
+                 <!-- 3 đường sức uốn lượn bên trái: Liền (vl1) -> Đứt (vl2) -> Liền (vl3) -->
+                 <path id="hs-vl1" d="M134.27 1215.75C315.54 1215.57 645.5 1033.07 645.5 787.56C645.5 449.65 380.44 331.38 96.5 281.75" stroke="url(#hs-grad-vl)" stroke-width="1.45" vector-effect="non-scaling-stroke" />
+                 <path id="hs-vl2" d="M207.18 1435.75C377.22 1435.49 686.75 1166.81 686.75 805.38C686.75 307.92 438.11 133.81 171.75 60.75" stroke="url(#hs-grad-vl)" stroke-width="1.35" stroke-dasharray="7 8" vector-effect="non-scaling-stroke" />
+                 <path id="hs-vl3" d="M333.54 1776C472.87 1775.61 726.5 1374.06 726.5 833.88C726.5 90.41 522.76 -169.8 304.5 -279" stroke="url(#hs-grad-vl)" stroke-width="1.3" vector-effect="non-scaling-stroke" />
                </g>
 
                <!-- 22 điểm dữ liệu (Particles) kích thước màn hình cố định bằng non-scaling-stroke (11 trái + 11 phải, chu kỳ 12s–32s) -->

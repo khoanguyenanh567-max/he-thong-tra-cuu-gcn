@@ -14281,12 +14281,65 @@ html.js #hero [data-hero-anim] {
   z-index: 2;
 }
 
-.hero-stream {
+/* Lớp halftone 2 tầng chấm so le 45° tại 4 góc sân khấu Hero (tạo độ đầy, tan dần về trung tâm) */
+.hero-halftone {
   position: absolute;
   inset: 0;
   pointer-events: none;
   overflow: hidden;
   z-index: 0;
+}
+
+.hero-halftone__corner {
+  position: absolute;
+  width: clamp(270px, 27vw, 410px);
+  height: clamp(220px, 28vh, 320px);
+  background-image:
+    radial-gradient(circle, rgba(147, 243, 255, 0.34) 1.55px, transparent 1.7px),
+    radial-gradient(circle, rgba(0, 199, 246, 0.22) 1.05px, transparent 1.2px);
+  background-size: 12px 12px, 12px 12px;
+  background-position: 0 0, 6px 6px;
+  pointer-events: none;
+}
+
+.hero-halftone__corner--tl {
+  top: 0;
+  left: 0;
+  opacity: 0.68;
+  -webkit-mask-image: radial-gradient(ellipse 92% 92% at 0% 0%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.52) 38%, rgba(0, 0, 0, 0.14) 66%, transparent 90%);
+  mask-image: radial-gradient(ellipse 92% 92% at 0% 0%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.52) 38%, rgba(0, 0, 0, 0.14) 66%, transparent 90%);
+}
+
+.hero-halftone__corner--tr {
+  top: 0;
+  right: 0;
+  opacity: 0.68;
+  -webkit-mask-image: radial-gradient(ellipse 92% 92% at 100% 0%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.52) 38%, rgba(0, 0, 0, 0.14) 66%, transparent 90%);
+  mask-image: radial-gradient(ellipse 92% 92% at 100% 0%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.52) 38%, rgba(0, 0, 0, 0.14) 66%, transparent 90%);
+}
+
+.hero-halftone__corner--bl {
+  bottom: 0;
+  left: 0;
+  opacity: 0.9;
+  -webkit-mask-image: radial-gradient(ellipse 95% 95% at 0% 100%, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.58) 40%, rgba(0, 0, 0, 0.16) 68%, transparent 92%);
+  mask-image: radial-gradient(ellipse 95% 95% at 0% 100%, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.58) 40%, rgba(0, 0, 0, 0.16) 68%, transparent 92%);
+}
+
+.hero-halftone__corner--br {
+  bottom: 0;
+  right: 0;
+  opacity: 0.9;
+  -webkit-mask-image: radial-gradient(ellipse 95% 95% at 100% 100%, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.58) 40%, rgba(0, 0, 0, 0.16) 68%, transparent 92%);
+  mask-image: radial-gradient(ellipse 95% 95% at 100% 100%, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.58) 40%, rgba(0, 0, 0, 0.16) 68%, transparent 92%);
+}
+
+.hero-stream {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
 }
 
 .hero-stream__stage {
@@ -14302,9 +14355,25 @@ html.js #hero [data-hero-anim] {
 .hero-stream__canvas {
   width: 100%;
   height: 100%;
-  /* Mặt nạ xuyên tâm chuẩn voyc.ai: giữ khoảng đọc dịu ở tâm (5%->41%), sắc nét vùng quỹ đạo (41%->76%), tan biên (92%) */
-  -webkit-mask-image: radial-gradient(circle closest-side, transparent 5%, #000 41% 76%, transparent 92%);
-  mask-image: radial-gradient(circle closest-side, transparent 5%, #000 41% 76%, transparent 92%);
+  /* Mặt nạ xuyên tâm nới rộng vùng dịu trung tâm (0%->44%) để giảm hẳn opacity phía sau tiêu đề/nút bấm */
+  -webkit-mask-image: radial-gradient(
+    ellipse 56% 48% at 50% 50%,
+    transparent 0%,
+    rgba(0, 0, 0, 0.04) 24%,
+    rgba(0, 0, 0, 0.22) 44%,
+    rgba(0, 0, 0, 0.86) 66%,
+    rgba(0, 0, 0, 0.92) 82%,
+    transparent 96%
+  );
+  mask-image: radial-gradient(
+    ellipse 56% 48% at 50% 50%,
+    transparent 0%,
+    rgba(0, 0, 0, 0.04) 24%,
+    rgba(0, 0, 0, 0.22) 44%,
+    rgba(0, 0, 0, 0.86) 66%,
+    rgba(0, 0, 0, 0.92) 82%,
+    transparent 96%
+  );
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
 }
@@ -14694,13 +14763,44 @@ html.is-page-hidden .section-deco-orbit--contact circle {
   }
 
   /* Khung vuông 1:1 tỉ lệ 240vw theo voyc.ai giúp quỹ đạo giữ nguyên hình học không biến dạng trên điện thoại */
+  .hero-halftone__corner {
+    width: 165px;
+    height: 145px;
+    background-size: 10px 10px, 10px 10px;
+    background-position: 0 0, 5px 5px;
+  }
+
+  .hero-halftone__corner--tl,
+  .hero-halftone__corner--tr {
+    opacity: 0.54;
+  }
+
+  .hero-halftone__corner--bl,
+  .hero-halftone__corner--br {
+    opacity: 0.78;
+  }
+
   .hero-stream__stage {
     width: min(240vw, 1080px);
   }
 
   .hero-stream__canvas {
-    -webkit-mask-image: radial-gradient(circle closest-side, transparent 8%, #000 42% 76%, transparent 93%);
-    mask-image: radial-gradient(circle closest-side, transparent 8%, #000 42% 76%, transparent 93%);
+    -webkit-mask-image: radial-gradient(
+      ellipse 48% 46% at 50% 50%,
+      transparent 0%,
+      rgba(0, 0, 0, 0.05) 28%,
+      rgba(0, 0, 0, 0.24) 48%,
+      rgba(0, 0, 0, 0.88) 72%,
+      transparent 96%
+    );
+    mask-image: radial-gradient(
+      ellipse 48% 46% at 50% 50%,
+      transparent 0%,
+      rgba(0, 0, 0, 0.05) 28%,
+      rgba(0, 0, 0, 0.24) 48%,
+      rgba(0, 0, 0, 0.88) 72%,
+      transparent 96%
+    );
   }
 
   .hero-stream__glow {
