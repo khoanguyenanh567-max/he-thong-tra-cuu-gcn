@@ -47,7 +47,7 @@
    rel="stylesheet"
  />
  <script>document.documentElement.classList.add('js');</script>
- <link rel="stylesheet" href="./styles.css?v=20261224-v38" />
+ <link rel="stylesheet" href="./styles.css?v=20261224-v39" />
 </head>
 <body>
  <noscript>
@@ -159,7 +159,7 @@
  <main>
    <!-- HERO SECTION ĐỘC LẬP – GIỚI THIỆU HỆ THỐNG (MTX Dark Inset Stage) -->
    <section id="hero" class="hero-stage" tabindex="-1">
-     <!-- Lớp nền kiến trúc nhẹ chuyển động chậm tạo chiều sâu thị giác -->
+     <!-- Lớp nền kiến trúc nhẹ: Vòng ấn góc phải (#4), Vân Guilloché (#1) & Đồng mức Tây Nguyên (#3) -->
      <div class="hero-bg" aria-hidden="true">
        <svg class="hero-seal-svg hero-seal-svg--right" viewBox="0 0 600 600" fill="none">
          <circle cx="300" cy="300" r="286" stroke="currentColor" stroke-width="1" stroke-dasharray="6 10" opacity="0.22" />
@@ -169,9 +169,23 @@
          <circle cx="300" cy="300" r="108" stroke="currentColor" stroke-width="1.2" stroke-dasharray="10 6" opacity="0.18" />
        </svg>
 
-       <svg class="hero-contour-svg" viewBox="0 0 1440 220" fill="none" preserveAspectRatio="none">
-         <path d="M0 156C220 96 420 198 720 132C1020 66 1210 154 1440 102" stroke="currentColor" stroke-width="1.2" opacity="0.18" />
-         <path d="M0 184C260 124 460 214 750 156C1040 98 1240 176 1440 132" stroke="currentColor" stroke-width="1" stroke-dasharray="6 8" opacity="0.15" />
+       <svg class="section-deco-guilloche hero-guilloche-svg" viewBox="0 0 360 360" fill="none">
+         <g stroke="currentColor" stroke-width="0.9">
+           <ellipse cx="180" cy="180" rx="148" ry="62" opacity="0.26" />
+           <ellipse cx="180" cy="180" rx="148" ry="62" transform="rotate(30 180 180)" opacity="0.22" />
+           <ellipse cx="180" cy="180" rx="148" ry="62" transform="rotate(60 180 180)" opacity="0.26" />
+           <ellipse cx="180" cy="180" rx="148" ry="62" transform="rotate(90 180 180)" opacity="0.22" />
+           <ellipse cx="180" cy="180" rx="148" ry="62" transform="rotate(120 180 180)" opacity="0.26" />
+           <ellipse cx="180" cy="180" rx="148" ry="62" transform="rotate(150 180 180)" opacity="0.22" />
+           <circle cx="180" cy="180" r="154" stroke-dasharray="4 8" opacity="0.18" />
+         </g>
+       </svg>
+
+       <svg class="hero-contour-svg" viewBox="0 0 1440 240" fill="none" preserveAspectRatio="none">
+         <path d="M0 132C210 74 430 184 720 118C1010 52 1220 142 1440 88" stroke="currentColor" stroke-width="1.1" opacity="0.22" />
+         <path d="M0 162C240 102 460 204 750 144C1040 84 1240 166 1440 118" stroke="currentColor" stroke-width="1" stroke-dasharray="6 8" opacity="0.18" />
+         <path d="M0 192C270 138 490 222 780 170C1060 118 1260 190 1440 148" stroke="currentColor" stroke-width="0.95" opacity="0.14" />
+         <path d="M0 218C300 174 520 236 810 196C1090 154 1280 212 1440 178" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 7" opacity="0.12" />
        </svg>
      </div>
 
@@ -232,6 +246,16 @@
        <circle cx="180" cy="180" r="164" stroke="currentColor" stroke-width="1" stroke-dasharray="5 9" opacity="0.16" />
        <circle cx="180" cy="180" r="118" stroke="currentColor" stroke-width="1" opacity="0.1" />
        <circle cx="180" cy="180" r="72" stroke="currentColor" stroke-width="1.1" stroke-dasharray="3 7" opacity="0.14" />
+     </svg>
+     <svg class="section-deco-guilloche lookup-guilloche-svg" viewBox="0 0 360 360" fill="none" aria-hidden="true">
+       <g stroke="currentColor" stroke-width="0.9">
+         <ellipse cx="180" cy="180" rx="144" ry="58" opacity="0.22" />
+         <ellipse cx="180" cy="180" rx="144" ry="58" transform="rotate(30 180 180)" opacity="0.18" />
+         <ellipse cx="180" cy="180" rx="144" ry="58" transform="rotate(60 180 180)" opacity="0.22" />
+         <ellipse cx="180" cy="180" rx="144" ry="58" transform="rotate(90 180 180)" opacity="0.18" />
+         <ellipse cx="180" cy="180" rx="144" ry="58" transform="rotate(120 180 180)" opacity="0.22" />
+         <ellipse cx="180" cy="180" rx="144" ry="58" transform="rotate(150 180 180)" opacity="0.18" />
+       </g>
      </svg>
 
      <div class="container">
@@ -830,9 +854,10 @@
        <circle cx="212" cy="88" r="54" stroke="currentColor" stroke-width="1" stroke-dasharray="4 7" opacity="0.14" />
        <circle cx="212" cy="88" r="24" stroke="currentColor" stroke-width="1" opacity="0.12" />
      </svg>
-     <svg class="section-deco-wave section-deco-wave--contact" viewBox="0 0 1440 180" fill="none" preserveAspectRatio="none" aria-hidden="true">
-       <path d="M0 124C240 62 490 156 760 98C1040 38 1240 126 1440 78" stroke="currentColor" stroke-width="1.1" opacity="0.14" />
-       <path d="M0 152C280 96 540 168 820 124C1080 82 1260 148 1440 112" stroke="currentColor" stroke-width="1" stroke-dasharray="6 8" opacity="0.11" />
+     <svg class="section-deco-wave section-deco-wave--contact" viewBox="0 0 1440 200" fill="none" preserveAspectRatio="none" aria-hidden="true">
+       <path d="M0 108C230 48 480 148 760 88C1040 28 1240 116 1440 68" stroke="currentColor" stroke-width="1.1" opacity="0.16" />
+       <path d="M0 136C270 80 530 164 810 114C1080 64 1260 140 1440 98" stroke="currentColor" stroke-width="1" stroke-dasharray="6 8" opacity="0.13" />
+       <path d="M0 166C300 118 560 182 840 144C1110 104 1290 166 1440 132" stroke="currentColor" stroke-width="0.95" opacity="0.11" />
      </svg>
      <div class="container">
        <div class="section-header section-header--center reveal">
