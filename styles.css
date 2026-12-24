@@ -8923,3 +8923,823 @@ html.is-page-hidden .status-dot--ready::after {
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   Nâng cấp v33 — Chuyển thể toàn diện Design DNA của MTX Finance
+   Bám sát bố cục Dark-Inset-Stage, Floating Pill Header, Micro-Dot Canvas,
+   Hairline Cards & Portal Framing; giữ nguyên 100% Montserrat & màu ĐTN–HSV
+   ========================================================================== */
+
+:root {
+  --mtx-inset-x: 20px;
+  --mtx-radius-stage: 32px;
+  --mtx-radius-panel: 24px;
+  --mtx-radius-card: 20px;
+  --mtx-radius-control: 14px;
+  --mtx-radius-action: 12px;
+  --mtx-radius-footer: 40px;
+  --mtx-stage-bg: #0c1b2a;
+  --mtx-stage-bg-soft: #14283d;
+  --mtx-stage-line: rgba(255, 255, 255, 0.14);
+  --mtx-canvas-line: rgba(20, 40, 61, 0.09);
+  --mtx-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --mtx-shadow-portal: 0 40px 90px -40px rgba(4, 12, 22, 0.74);
+  --mtx-shadow-pill: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 18px 48px -30px rgba(12, 27, 42, 0.42);
+}
+
+html,
+body {
+  background-color: var(--color-white);
+}
+
+/* --- 1. MTX Sticky Floating Pill Header (500ms Expo-Out Morph) --- */
+.header-ribbon {
+  display: none;
+}
+
+.site-header {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 0;
+  box-shadow: none;
+  padding: 10px var(--mtx-inset-x) 6px;
+  transition: padding 500ms var(--mtx-ease), transform var(--dur-base) var(--mtx-ease);
+}
+
+.site-header.is-scrolled {
+  background: transparent;
+  border-bottom: 0;
+  box-shadow: none;
+  padding-top: 8px;
+  padding-bottom: 6px;
+}
+
+.site-header .header-inner {
+  max-width: 1280px;
+  min-height: 70px;
+  padding-inline: 24px;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: none;
+  transition:
+    max-width 500ms var(--mtx-ease),
+    min-height 500ms var(--mtx-ease),
+    padding 500ms var(--mtx-ease),
+    background-color 500ms var(--mtx-ease),
+    border-color 500ms var(--mtx-ease),
+    box-shadow 500ms var(--mtx-ease);
+}
+
+.site-header.is-scrolled .header-inner {
+  max-width: 1180px;
+  min-height: 58px;
+  padding-inline: 20px;
+  background: rgba(255, 255, 255, 0.98);
+  border-color: rgba(20, 40, 61, 0.09);
+  box-shadow: var(--mtx-shadow-pill);
+}
+
+@media (min-width: 1201px) {
+  .site-header.is-scrolled .header-inner {
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+  }
+}
+
+.header-progress {
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  bottom: 6px;
+  width: min(calc(100% - var(--mtx-inset-x) * 2 - 32px), 1148px);
+  border-radius: 2px;
+}
+
+@media (min-width: 1201px) {
+  .site-nav {
+    gap: 20px;
+  }
+
+  .nav-list {
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    gap: 4px;
+  }
+
+  .nav-link {
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    background: transparent;
+    transition: color 300ms var(--mtx-ease), background-color 300ms var(--mtx-ease);
+  }
+
+  .nav-link:hover {
+    color: var(--color-navy);
+    background: rgba(20, 40, 61, 0.045);
+  }
+
+  .nav-link.is-active {
+    color: var(--color-navy);
+    background: transparent;
+    box-shadow: none;
+    font-weight: 700;
+  }
+
+  .nav-indicator {
+    bottom: 0;
+    height: 2px;
+    background: var(--color-primary);
+  }
+
+  .site-header.is-scrolled .nav-list {
+    gap: 2px;
+  }
+
+  .site-header.is-scrolled .nav-link {
+    font-size: 0.78rem;
+  }
+}
+
+.btn-nav-cta {
+  min-height: 42px;
+  padding: 8px 18px;
+  border-radius: var(--mtx-radius-control);
+  background: var(--color-navy);
+  color: var(--color-white);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  box-shadow: none;
+  transition:
+    background-color 380ms var(--mtx-ease),
+    transform 300ms var(--mtx-ease),
+    padding 400ms var(--mtx-ease),
+    min-height 400ms var(--mtx-ease);
+}
+
+.btn-nav-cta:hover {
+  background: var(--color-primary);
+  box-shadow: none;
+  transform: translateY(-1px);
+}
+
+.site-header.is-scrolled .btn-nav-cta {
+  min-height: 36px;
+  padding: 6px 15px;
+  font-size: 0.78rem;
+}
+
+/* --- 2. MTX Dark Inset Stage 1: Hero + Bright Lookup Portal (#lookup) --- */
+.hero-stage {
+  margin: 4px var(--mtx-inset-x) 0;
+  border-radius: var(--mtx-radius-stage);
+  background:
+    radial-gradient(ellipse 74% 48% at 50% 0%, rgba(22, 138, 155, 0.22) 0%, transparent 66%),
+    linear-gradient(180deg, #0c1b2a 0%, #102336 52%, #0c1b2a 100%);
+  padding: 76px 0 84px;
+  color: var(--color-white);
+  scroll-margin-top: 84px;
+}
+
+.hero-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(127, 201, 214, 0.16) 1px, transparent 1px);
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(ellipse 84% 78% at 50% 44%, rgba(0, 0, 0, 0.9) 0%, transparent 82%);
+  mask-image: radial-gradient(ellipse 84% 78% at 50% 44%, rgba(0, 0, 0, 0.9) 0%, transparent 82%);
+  pointer-events: none;
+}
+
+.hero-seal-svg {
+  color: var(--color-primary-light);
+}
+
+.hero-seal-svg--right {
+  opacity: 0.42;
+}
+
+.hero-contour-svg {
+  color: var(--color-primary-light);
+  opacity: 0.34;
+}
+
+.hero-stack {
+  gap: 36px;
+}
+
+.hero-title {
+  color: var(--color-white);
+  gap: 10px;
+}
+
+.hero-title__prefix {
+  color: #ffffff;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.16;
+}
+
+.hero-title__accent {
+  color: var(--color-primary-light);
+  -webkit-text-fill-color: var(--color-primary-light);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+
+.hero-lead {
+  color: rgba(234, 245, 249, 0.8);
+  font-weight: 400;
+}
+
+.hero-sublead {
+  color: rgba(234, 245, 249, 0.56);
+  font-weight: 400;
+}
+
+/* Live Program Ticker trên nền tối (MTX Dark Glass Pill) */
+.hero-ticker {
+  border-radius: var(--mtx-radius-control);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+
+.hero-ticker:hover,
+.hero-ticker:focus-within {
+  border-color: rgba(127, 201, 214, 0.48);
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: none;
+}
+
+.hero-ticker__label {
+  color: var(--color-primary-light);
+  font-weight: 700;
+}
+
+.hero-ticker__sep {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.hero-ticker__item {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.hero-ticker__item:disabled {
+  color: rgba(234, 245, 249, 0.62);
+}
+
+.hero-ticker__item:not(:disabled):hover {
+  color: var(--color-primary-light);
+}
+
+.hero-ticker__arrow {
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--color-primary-light);
+}
+
+/* Bright Portal Workspace framed inside Dark Hero Inset Stage (MTX Section 4 DNA) */
+.lookup-frame__backdrop {
+  display: none;
+}
+
+.lookup-card {
+  border-radius: var(--mtx-radius-panel);
+  border: 1px solid var(--mtx-stage-line);
+  background: var(--color-white);
+  color: var(--color-navy);
+  box-shadow: var(--mtx-shadow-portal);
+  padding: 36px 36px 32px;
+}
+
+.lookup-card:focus-within {
+  border-color: rgba(127, 201, 214, 0.45);
+  box-shadow: 0 42px 94px -38px rgba(4, 12, 22, 0.82);
+}
+
+.lookup-card::before {
+  left: 28px;
+  right: 28px;
+  height: 3px;
+  background: var(--color-primary);
+}
+
+.lookup-card__corner {
+  display: none;
+}
+
+.lookup-card .form-control {
+  border-radius: 12px;
+  border-color: rgba(20, 40, 61, 0.14);
+}
+
+.lookup-card .btn-submit {
+  border-radius: var(--mtx-radius-control);
+  background: var(--color-navy);
+  box-shadow: none;
+  transition: background-color 380ms var(--mtx-ease), transform 240ms var(--mtx-ease), opacity 240ms var(--mtx-ease);
+}
+
+.lookup-card .btn-submit:not(:disabled):not(.is-disabled-soft):hover {
+  background: var(--color-primary);
+  box-shadow: none;
+  transform: translateY(-1px);
+}
+
+/* --- 3. MTX White Transition KPI Strip (#overview — 3-Col Light Portal KPI Cards) --- */
+.section-stats-band {
+  margin: 0;
+  padding: 24px 0 8px;
+  background: var(--color-white);
+}
+
+.stats-panel {
+  border-radius: var(--mtx-radius-panel);
+  background: var(--color-surface-tint);
+  border: 1px solid var(--mtx-canvas-line);
+  box-shadow: none;
+  padding: 12px;
+}
+
+.stats-panel::before,
+.stats-panel::after,
+.stats-panel__pattern {
+  display: none;
+}
+
+.stats-grid {
+  gap: 12px;
+}
+
+.stat-card {
+  background: var(--color-white);
+  border: 1px solid rgba(20, 40, 61, 0.08);
+  border-radius: 16px;
+  padding: 20px 22px;
+  color: var(--color-navy);
+  transition: border-color 260ms var(--mtx-ease), transform 260ms var(--mtx-ease);
+}
+
+.stat-card + .stat-card::before {
+  display: none;
+}
+
+.stat-card:hover {
+  background: var(--color-white);
+  border-color: rgba(22, 138, 155, 0.28);
+}
+
+.stat-card__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--color-surface-soft);
+  border: 1px solid rgba(22, 138, 155, 0.16);
+  color: var(--color-primary-dark);
+}
+
+.stat-card__label {
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.stat-card__value {
+  color: var(--color-navy);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- 4. MTX White Canvas Sections & Ambient Micro-Dot Grid (#programs, #guide, #contact) --- */
+.section-programs {
+  background: var(--color-white);
+  padding: 96px 0 100px;
+}
+
+.section-programs::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(20, 40, 61, 0.12) 1px, transparent 1px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 88% 76% at 50% 50%, rgba(0, 0, 0, 0.7) 0%, transparent 82%);
+  mask-image: radial-gradient(ellipse 88% 76% at 50% 50%, rgba(0, 0, 0, 0.7) 0%, transparent 82%);
+  pointer-events: none;
+}
+
+.section-guide {
+  background: var(--color-white);
+  padding: 92px 0 96px;
+}
+
+.section-contact {
+  background: var(--color-white);
+  padding: 96px 0 72px;
+}
+
+/* MTX Core Services Card Anatomy (.program-card) */
+.program-card {
+  border-radius: var(--mtx-radius-card);
+  border: 1px solid var(--mtx-canvas-line);
+  background: var(--color-white);
+  padding: 24px;
+  box-shadow: none;
+  transition:
+    border-color 320ms var(--mtx-ease),
+    transform 380ms var(--mtx-ease),
+    box-shadow 380ms var(--mtx-ease),
+    background-color 260ms var(--mtx-ease);
+}
+
+.program-card::before {
+  display: none;
+}
+
+.program-card.is-selected {
+  background: var(--color-surface-tint);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-primary);
+}
+
+/* MTX 40x40 rounded-[12px] hairline ↗ button */
+.program-card__arrow,
+.fanpage-item__arrow {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--mtx-radius-action);
+  border: 1px solid rgba(20, 40, 61, 0.1);
+  background: var(--color-white);
+  color: var(--color-navy);
+  box-shadow: 0 2px 10px rgba(12, 27, 42, 0.06);
+  transition:
+    background-color 320ms var(--mtx-ease),
+    border-color 320ms var(--mtx-ease),
+    color 320ms var(--mtx-ease),
+    box-shadow 320ms var(--mtx-ease);
+}
+
+.program-card__arrow svg,
+.fanpage-item__arrow svg {
+  width: 17px;
+  height: 17px;
+  transition: transform 380ms var(--mtx-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .program-card:hover {
+    transform: translate3d(0, -3px, 0);
+    border-color: rgba(22, 138, 155, 0.42);
+    box-shadow: 0 24px 54px -32px rgba(12, 27, 42, 0.22);
+  }
+
+  .program-card:hover .program-card__arrow,
+  .program-card.is-selected .program-card__arrow,
+  .fanpage-item__link:hover .fanpage-item__arrow {
+    background: var(--color-navy);
+    border-color: var(--color-navy);
+    color: var(--color-white);
+    box-shadow: none;
+  }
+
+  .program-card:hover .program-card__arrow svg,
+  .fanpage-item__link:hover .fanpage-item__arrow svg {
+    transform: translate(2px, -2px);
+  }
+}
+
+/* MTX Flow Pillars Rhythm (.guide-card) */
+.guide-card {
+  border-radius: var(--mtx-radius-panel);
+  border: 1px solid var(--mtx-canvas-line);
+  background: var(--color-surface-tint);
+  box-shadow: none;
+}
+
+.guide-card:hover,
+.guide-card:focus-within {
+  background: var(--color-white);
+}
+
+/* --- 5. MTX Dark Inset Stage 2: Interactive 2-Col FAQ Portal (#faq) --- */
+.section-faq {
+  margin: 12px var(--mtx-inset-x);
+  border-radius: var(--mtx-radius-stage);
+  background: linear-gradient(180deg, #0c1b2a 0%, #12263a 100%);
+  padding: 96px 0;
+  color: var(--color-white);
+  scroll-margin-top: 84px;
+}
+
+.section-faq::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(127, 201, 214, 0.14) 1px, transparent 1px);
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(ellipse 86% 78% at 50% 48%, rgba(0, 0, 0, 0.85) 0%, transparent 82%);
+  mask-image: radial-gradient(ellipse 86% 78% at 50% 48%, rgba(0, 0, 0, 0.85) 0%, transparent 82%);
+  pointer-events: none;
+}
+
+.section-faq .section-deco-arcs,
+.section-faq .section-deco-rings {
+  color: var(--color-primary-light);
+  opacity: 0.34;
+}
+
+.section-faq .section-eyebrow {
+  background: rgba(127, 201, 214, 0.12);
+  border-color: rgba(127, 201, 214, 0.26);
+  color: var(--color-primary-light);
+  box-shadow: none;
+}
+
+.section-faq .section-title {
+  color: #ffffff;
+}
+
+.section-faq .section-subtitle {
+  color: rgba(234, 245, 249, 0.72);
+}
+
+.section-faq .faq-search__icon {
+  color: rgba(234, 245, 249, 0.65);
+}
+
+.section-faq .faq-search__input {
+  border-radius: var(--mtx-radius-control);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.section-faq .faq-search__input::placeholder {
+  color: rgba(234, 245, 249, 0.56);
+}
+
+.section-faq .faq-search__input:focus {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--color-primary-light);
+  box-shadow: 0 0 0 3px rgba(127, 201, 214, 0.2);
+}
+
+.section-faq .faq-search__clear {
+  color: rgba(234, 245, 249, 0.78);
+}
+
+.section-faq .faq-search__clear:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.section-faq .faq-empty-state {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  color: rgba(234, 245, 249, 0.86);
+}
+
+.section-faq .faq-empty-state .faq-inline-link {
+  color: var(--color-primary-light);
+}
+
+@media (min-width: 1025px) {
+  .section-faq .faq-stage-frame {
+    border-radius: var(--mtx-radius-panel);
+    border: 1px solid var(--mtx-stage-line);
+    background: var(--color-white);
+    color: var(--color-navy);
+    box-shadow: var(--mtx-shadow-portal);
+  }
+}
+
+@media (max-width: 1024px) {
+  .section-faq .faq-rail {
+    background: rgba(127, 201, 214, 0.22);
+  }
+
+  .section-faq .faq-item {
+    background: var(--color-white);
+    color: var(--color-navy);
+    border-color: rgba(255, 255, 255, 0.16);
+    border-radius: 16px;
+  }
+
+  .section-faq .faq-note-card--mobile {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 20px;
+    color: #ffffff;
+    box-shadow: none;
+  }
+
+  .section-faq .faq-note-card--mobile h3 {
+    color: #ffffff;
+  }
+
+  .section-faq .faq-note-card--mobile p {
+    color: rgba(234, 245, 249, 0.76);
+  }
+
+  .section-faq .faq-note-card--mobile .faq-note-card__icon {
+    background: rgba(127, 201, 214, 0.14);
+    border-color: rgba(127, 201, 214, 0.28);
+    color: var(--color-primary-light);
+  }
+
+  .section-faq .faq-note-card--mobile .faq-note-card__link {
+    color: var(--color-primary-light);
+  }
+}
+
+/* --- 6. MTX Pre-Footer Relationship Split (#contact) & Rounded Inset Footer (#site-footer) --- */
+.contact-card {
+  border-radius: 28px;
+}
+
+.contact-card--fanpage {
+  background: var(--color-surface-tint);
+  border: 1px solid var(--mtx-canvas-line);
+  box-shadow: none;
+}
+
+.fanpage-item__link {
+  border-radius: var(--mtx-radius-control);
+  background: var(--color-white);
+  border: 1px solid rgba(20, 40, 61, 0.08);
+  padding: 14px 16px;
+}
+
+.contact-card--highlight {
+  background: linear-gradient(180deg, #0c1b2a 0%, #14283d 100%);
+  border: 1px solid rgba(127, 201, 214, 0.2);
+  box-shadow: 0 28px 64px -36px rgba(12, 27, 42, 0.52);
+}
+
+.btn-hotline-call {
+  border-radius: var(--mtx-radius-control);
+}
+
+.site-footer {
+  margin: 12px var(--mtx-inset-x) var(--mtx-inset-x);
+  border-radius: var(--mtx-radius-footer);
+  background: #0c1b2a;
+  border: 1px solid rgba(127, 201, 214, 0.14);
+  padding: 72px 0 36px;
+}
+
+.footer-accent-line {
+  display: none;
+}
+
+.site-footer::before {
+  background-image: radial-gradient(rgba(127, 201, 214, 0.12) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+.footer-inner {
+  border-bottom: 1px solid rgba(127, 201, 214, 0.14);
+  padding-bottom: 44px;
+}
+
+.footer-bottom {
+  border-top: 0;
+  padding-top: 24px;
+}
+
+/* --- 7. MTX Mobile & Tablet Responsive Alignment --- */
+@media (max-width: 1200px) {
+  .site-header {
+    padding: 8px var(--mtx-inset-x) 4px;
+  }
+
+  .site-header .header-inner,
+  .site-header.is-scrolled .header-inner {
+    max-width: 100%;
+    padding-inline: 16px;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --mtx-inset-x: 12px;
+    --mtx-radius-stage: 24px;
+    --mtx-radius-panel: 20px;
+    --mtx-radius-card: 16px;
+    --mtx-radius-footer: 28px;
+  }
+
+  .site-header {
+    padding: calc(6px + env(safe-area-inset-top, 0px)) var(--mtx-inset-x) 4px;
+  }
+
+  .site-header .header-inner,
+  .site-header.is-scrolled .header-inner {
+    min-height: 58px;
+    padding-inline: 14px;
+    border-radius: 14px;
+  }
+
+  .hero-stage {
+    margin: 4px var(--mtx-inset-x) 0;
+    padding: 44px 0 52px;
+  }
+
+  .hero-stage > .container {
+    padding-inline: 16px;
+  }
+
+  .lookup-card {
+    padding: 24px 18px 22px;
+  }
+
+  .section-stats-band {
+    padding: 16px 0 4px;
+  }
+
+  .stats-panel {
+    border-radius: 20px;
+    padding: 8px;
+  }
+
+  .stats-grid {
+    gap: 8px;
+  }
+
+  .stat-card {
+    padding: 14px 16px;
+    border-radius: 14px;
+  }
+
+  .section-programs {
+    padding: 56px 0 60px;
+  }
+
+  .section-guide {
+    padding: 52px 0 56px;
+  }
+
+  .section-faq {
+    margin: 8px var(--mtx-inset-x);
+    padding: 52px 0;
+  }
+
+  .section-faq > .container {
+    padding-inline: 16px;
+  }
+
+  .section-contact {
+    padding: 56px 0 44px;
+  }
+
+  .contact-card {
+    border-radius: 22px;
+  }
+
+  .program-card__arrow,
+  .fanpage-item__arrow {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .site-footer {
+    margin: 8px var(--mtx-inset-x) calc(86px + env(safe-area-inset-bottom, 0px));
+    border-radius: var(--mtx-radius-footer);
+    padding: 44px 0 28px;
+  }
+
+  .site-footer > .container {
+    padding-inline: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+  .site-header .header-inner,
+  .btn-nav-cta,
+  .program-card,
+  .program-card__arrow,
+  .program-card__arrow svg,
+  .fanpage-item__arrow,
+  .fanpage-item__arrow svg,
+  .stat-card {
+    transition: none !important;
+  }
+}
