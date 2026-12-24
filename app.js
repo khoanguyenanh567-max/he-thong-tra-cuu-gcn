@@ -3931,7 +3931,7 @@
               }
               const target = entry.target;
               const scrolledPast = entry.boundingClientRect.top < 0;
-              const delayMs = scrolledPast ? 0 : Math.min(batchIndex * 40, 80);
+              const delayMs = scrolledPast ? 0 : Math.min(batchIndex * 80, 160);
               target.style.setProperty('--reveal-delay', delayMs + 'ms');
               if (scrolledPast && target.classList.contains('reveal-group')) {
                 target.classList.add('is-revealed-instant');
@@ -3948,7 +3948,7 @@
               }
             }
           },
-          { threshold: 0.06, rootMargin: '0px 0px -36px 0px' }
+          { threshold: 0.06, rootMargin: '0px 0px -64px 0px' }
         );
 
         state.revealObserver = revealObserver;

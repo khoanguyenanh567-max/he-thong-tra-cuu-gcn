@@ -11030,3 +11030,365 @@ html.is-page-hidden .lookup-guilloche-svg {
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   Nâng cấp v40 — Thông số Animation & Nhịp Tương phản chính xác từ MTX Finance
+   Easing: cubic-bezier(0.22, 1, 0.36, 1) | Hero 800ms (0/200/280/340ms) |
+   Scroll Reveal 900ms (stagger 100ms / 120ms) | Card Hover 500ms / 700ms |
+   Portal Tab Swap pt-in 450ms | Footer Scale 0.96 -> 1.0
+   ========================================================================== */
+
+:root {
+  --mtx-dur-hero: 800ms;
+  --mtx-dur-reveal: 900ms;
+  --mtx-dur-hover-card: 500ms;
+  --mtx-dur-hover-pillar: 700ms;
+  --mtx-dur-btn: 500ms;
+  --mtx-dur-tab: 450ms;
+  --mtx-stagger-service: 100ms;
+  --mtx-stagger-pillar: 120ms;
+  --mtx-ink-strong: #0c1b2a;
+  --mtx-ink-slate: #3c5266;
+  --mtx-line-crisp: rgba(20, 40, 61, 0.1);
+}
+
+/* --- 1. Header Mount & Hero Choreography (đúng thông số 800ms: 0 / 200 / 280 / 340ms của MTX) --- */
+@keyframes mtxHeaderMount {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes mtxHeroTitleIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes mtxHeroSubIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+html.js .site-header {
+  animation: mtxHeaderMount var(--mtx-dur-hero) var(--mtx-ease) 0ms backwards;
+}
+
+html.js [data-hero-anim="1"] {
+  animation: mtxHeroTitleIn var(--mtx-dur-hero) var(--mtx-ease) 0ms both;
+}
+
+html.js [data-hero-anim="2"] {
+  animation: mtxHeroSubIn var(--mtx-dur-hero) var(--mtx-ease) 200ms both;
+}
+
+html.js [data-hero-anim="3"] {
+  animation: mtxHeroSubIn var(--mtx-dur-hero) var(--mtx-ease) 280ms both;
+}
+
+html.js [data-hero-anim="4"] {
+  animation: mtxHeroSubIn var(--mtx-dur-hero) var(--mtx-ease) 340ms both;
+}
+
+/* --- 2. Scroll Reveal 900ms + Masked Section H2 Reveal (Xf) + Card Stagger 100ms/120ms --- */
+.js .reveal {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition:
+    opacity var(--mtx-dur-reveal) var(--mtx-ease) var(--reveal-delay, 0ms),
+    transform var(--mtx-dur-reveal) var(--mtx-ease) var(--reveal-delay, 0ms);
+}
+
+/* Masked H2 Reveal kiểu MTX Xf (bù -0.18em để bảo toàn đầy đủ dấu tiếng Việt & thanh nhấn) */
+html.js .section-header.reveal .section-title {
+  clip-path: inset(-0.16em -0.04em 100% -0.04em);
+  transform: translate3d(0, 14px, 0);
+  transition:
+    clip-path var(--mtx-dur-reveal) var(--mtx-ease) var(--reveal-delay, 0ms),
+    transform var(--mtx-dur-reveal) var(--mtx-ease) var(--reveal-delay, 0ms);
+}
+
+html.js .section-header.reveal.is-revealed .section-title,
+html.js .section-header.reveal.is-visible .section-title {
+  clip-path: inset(-0.16em -0.04em -0.22em -0.04em);
+  transform: translate3d(0, 0, 0);
+}
+
+html.js .section-header.reveal .section-subtitle {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  transition:
+    opacity var(--mtx-dur-reveal) var(--mtx-ease) calc(var(--reveal-delay, 0ms) + 150ms),
+    transform var(--mtx-dur-reveal) var(--mtx-ease) calc(var(--reveal-delay, 0ms) + 150ms);
+}
+
+html.js .section-header.reveal.is-revealed .section-subtitle,
+html.js .section-header.reveal.is-visible .section-subtitle {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Portal Stage Shell trễ 80ms sau tiêu đề giống MTX Section 4 (.portal-wrap) */
+html.js #faq-stage-frame.reveal {
+  --reveal-delay: 80ms;
+}
+
+/* Card Grids: Guide Pillars & Contact dùng stagger 120ms (0 / 120 / 240ms) và 900ms */
+.js .reveal-group > * {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition:
+    opacity var(--mtx-dur-reveal) var(--mtx-ease) var(--child-reveal-delay, 0ms),
+    transform var(--mtx-dur-reveal) var(--mtx-ease) var(--child-reveal-delay, 0ms);
+}
+
+.js .reveal-group > *:nth-child(1) { --child-reveal-delay: 0ms; }
+.js .reveal-group > *:nth-child(2) { --child-reveal-delay: var(--mtx-stagger-pillar); }
+.js .reveal-group > *:nth-child(3) { --child-reveal-delay: calc(var(--mtx-stagger-pillar) * 2); }
+.js .reveal-group > *:nth-child(n + 4) { --child-reveal-delay: calc(var(--mtx-stagger-pillar) * 3); }
+
+/* Program Cards (MTX Core Services): stagger 100ms * index (0 / 100 / 200ms...) */
+.program-card.is-card-enter {
+  animation: mtxServiceCardIn var(--mtx-dur-reveal) var(--mtx-ease) both;
+  animation-delay: min(calc(var(--card-index, 0) * var(--mtx-stagger-service)), 400ms);
+}
+
+@keyframes mtxServiceCardIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Footer Scroll-In Scale kiểu MTX Section 7 (0.96 -> 1.0, origin-bottom) */
+.js .site-footer.reveal {
+  opacity: 0;
+  transform-origin: 50% 100%;
+  transform: translate3d(0, 18px, 0) scale(0.96);
+  transition:
+    opacity var(--mtx-dur-reveal) var(--mtx-ease),
+    transform var(--mtx-dur-reveal) var(--mtx-ease);
+}
+
+.js .site-footer.reveal.is-revealed,
+.js .site-footer.reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* --- 3. Card Hovers, Buttons & Portal Tab Swap (MTX 500ms / 700ms / 450ms pt-in) --- */
+.program-card {
+  transition:
+    transform var(--mtx-dur-hover-card) var(--mtx-ease),
+    box-shadow var(--mtx-dur-hover-card) var(--mtx-ease),
+    border-color var(--mtx-dur-hover-card) var(--mtx-ease),
+    background-color 320ms var(--mtx-ease);
+}
+
+.program-card__arrow,
+.fanpage-item__arrow {
+  transition:
+    background-color var(--mtx-dur-hover-card) var(--mtx-ease),
+    border-color var(--mtx-dur-hover-card) var(--mtx-ease),
+    color var(--mtx-dur-hover-card) var(--mtx-ease),
+    box-shadow var(--mtx-dur-hover-card) var(--mtx-ease);
+}
+
+.program-card__arrow svg,
+.fanpage-item__arrow svg {
+  transition: transform var(--mtx-dur-hover-card) var(--mtx-ease);
+}
+
+.btn-nav-cta,
+.btn-hero-cta,
+.lookup-card .btn-submit {
+  transition:
+    background-color var(--mtx-dur-btn) var(--mtx-ease),
+    color var(--mtx-dur-btn) var(--mtx-ease),
+    transform var(--mtx-dur-btn) var(--mtx-ease),
+    box-shadow var(--mtx-dur-btn) var(--mtx-ease);
+}
+
+.btn-hero-cta svg,
+.faq-note-card__link svg {
+  transition: transform var(--mtx-dur-btn) var(--mtx-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .program-card:hover {
+    transform: translate3d(0, -6px, 0);
+    border-color: rgba(22, 138, 155, 0.48);
+    box-shadow: 0 32px 72px -40px rgba(12, 27, 42, 0.34);
+  }
+
+  .guide-card {
+    transition:
+      flex var(--mtx-dur-hover-pillar) var(--mtx-ease),
+      transform var(--mtx-dur-hover-pillar) var(--mtx-ease),
+      box-shadow var(--mtx-dur-hover-pillar) var(--mtx-ease),
+      border-color 420ms var(--mtx-ease),
+      background-color 420ms var(--mtx-ease),
+      opacity 420ms var(--mtx-ease);
+  }
+
+  .btn-hero-cta:hover svg {
+    transform: translateY(3px);
+  }
+
+  .faq-note-card__link:hover svg {
+    transform: translateX(5px);
+  }
+}
+
+/* Portal Tab Switch (MTX pt-in: 450ms translateY(6px) -> none) */
+@keyframes mtxPtIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.faq-stage__answer.is-swapping {
+  animation: mtxPtIn var(--mtx-dur-tab) var(--mtx-ease) both;
+}
+
+/* --- 4. Hệ thống Tương phản & Nhịp khoảng trắng chuẩn MTX --- */
+/* Tương phản nền trắng: Ink đậm #0c1b2a (~17.6:1), Slate #3c5266 (~7.9:1), Hairline 10% */
+.section-title,
+.lookup-card__title,
+.program-card__name,
+.guide-card__title,
+.contact-card__title,
+.stat-card__value,
+.faq-stage__question {
+  color: var(--mtx-ink-strong);
+}
+
+.section-subtitle,
+.guide-card__desc,
+.contact-card__desc,
+.faq-answer,
+.faq-stage__answer {
+  color: var(--mtx-ink-slate);
+}
+
+/* Tương phản sân khấu tối (#hero, #faq, .contact-card--highlight): trắng sáng ~17:1 / phụ ~8.5:1 */
+#hero .hero-title__prefix,
+.section-faq .section-title,
+.contact-card--highlight .contact-card__title {
+  color: #f8fbfd;
+}
+
+#hero .hero-lead,
+.section-faq .section-subtitle {
+  color: rgba(234, 245, 249, 0.74);
+}
+
+#hero .hero-sublead {
+  color: rgba(234, 245, 249, 0.58);
+}
+
+/* Nhịp khoảng trắng giữa các Section & tỉ lệ Header -> Content theo MTX */
+.section-programs {
+  padding: 104px 0;
+}
+
+.section-programs .section-header {
+  margin-bottom: 52px;
+}
+
+.section-guide {
+  padding: 104px 0;
+}
+
+.section-guide .section-header {
+  margin-bottom: 52px;
+}
+
+.section-faq {
+  padding: 104px 0;
+}
+
+.section-faq .section-header {
+  margin-bottom: 52px;
+}
+
+.section-contact {
+  padding: 104px 0 80px;
+}
+
+.section-contact .section-header {
+  margin-bottom: 52px;
+}
+
+.contact-grid {
+  gap: 28px;
+}
+
+@media (max-width: 767px) {
+  .section-programs,
+  .section-guide,
+  .section-faq {
+    padding: 64px 0;
+  }
+
+  .section-contact {
+    padding: 64px 0 48px;
+  }
+
+  .section-programs .section-header,
+  .section-guide .section-header,
+  .section-faq .section-header,
+  .section-contact .section-header {
+    margin-bottom: 32px;
+  }
+
+  .contact-grid {
+    gap: 18px;
+  }
+}
+
+/* --- 5. Reduced Motion (bảo đảm mọi mask, header mount & footer scale hiện tức thì) --- */
+@media (prefers-reduced-motion: reduce) {
+  html.js .site-header,
+  html.js [data-hero-anim],
+  .program-card.is-card-enter,
+  .faq-stage__answer.is-swapping {
+    animation: none !important;
+  }
+
+  html.js .section-header.reveal .section-title,
+  html.js .section-header.reveal .section-subtitle,
+  .js .reveal,
+  .js .reveal-group > *,
+  .js .site-footer.reveal {
+    opacity: 1 !important;
+    clip-path: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
