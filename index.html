@@ -47,7 +47,7 @@
    rel="stylesheet"
  />
  <script>document.documentElement.classList.add('js');</script>
- <link rel="stylesheet" href="./styles.css?v=20261224-v45" />
+ <link rel="stylesheet" href="./styles.css?v=20261224-v48" />
 </head>
 <body>
  <noscript>
@@ -159,8 +159,92 @@
  <main>
    <!-- HERO SECTION ĐỘC LẬP – GIỚI THIỆU HỆ THỐNG (MTX Dark Inset Stage) -->
    <section id="hero" class="hero-stage" tabindex="-1">
-     <!-- Lớp nền kiến trúc nhẹ: Vòng ấn góc phải (#4), Vân Guilloché (#1) & Đồng mức Tây Nguyên (#3) -->
+     <!-- Lớp nền kiến trúc nhẹ: Vòng tròn chuyển động Voyc Data Stream + Vòng ấn góc phải (#4) + Đồng mức (#3) -->
      <div class="hero-bg" aria-hidden="true">
+       <!-- Hiệu ứng vòng quỹ đạo đối xứng & hạt sáng chuyển động dọc đường cong (học từ voyc.ai heroDataStream) -->
+       <div class="hero-stream">
+         <div class="hero-stream__glow"></div>
+         <div class="hero-stream__canvas">
+           <svg class="hero-stream__svg" viewBox="0 0 1440 900" fill="none" preserveAspectRatio="xMidYMid slice">
+             <defs>
+               <linearGradient id="hs-grad-l" x1="0" y1="450" x2="620" y2="450" gradientUnits="userSpaceOnUse">
+                 <stop offset="0%" stop-color="#93F3FF" stop-opacity="0.06" />
+                 <stop offset="55%" stop-color="#93F3FF" stop-opacity="0.42" />
+                 <stop offset="100%" stop-color="#E7FDFF" stop-opacity="0.18" />
+               </linearGradient>
+               <linearGradient id="hs-grad-r" x1="1440" y1="450" x2="820" y2="450" gradientUnits="userSpaceOnUse">
+                 <stop offset="0%" stop-color="#93F3FF" stop-opacity="0.06" />
+                 <stop offset="55%" stop-color="#93F3FF" stop-opacity="0.42" />
+                 <stop offset="100%" stop-color="#E7FDFF" stop-opacity="0.18" />
+               </linearGradient>
+               <linearGradient id="hs-grad-v" x1="720" y1="0" x2="720" y2="900" gradientUnits="userSpaceOnUse">
+                 <stop offset="0%" stop-color="#00C7F6" stop-opacity="0.04" />
+                 <stop offset="50%" stop-color="#93F3FF" stop-opacity="0.34" />
+                 <stop offset="100%" stop-color="#00C7F6" stop-opacity="0.04" />
+               </linearGradient>
+             </defs>
+
+             <!-- Bộ 3 vòng elip lồng nhau bên trái (khung mở chừa khoảng thoáng cho tiêu đề) -->
+             <path id="hs-l1" d="M 520 450 A 280 215 0 1 1 -40 450 A 280 215 0 1 1 520 450 Z" stroke="url(#hs-grad-l)" stroke-width="1.35" vector-effect="non-scaling-stroke" />
+             <path id="hs-l2" d="M 500 450 A 195 142 0 1 1 110 450 A 195 142 0 1 1 500 450 Z" stroke="url(#hs-grad-l)" stroke-width="1.2" vector-effect="non-scaling-stroke" />
+             <path id="hs-l3" d="M 480 450 A 92 66 0 1 1 296 450 A 92 66 0 1 1 480 450 Z" stroke="url(#hs-grad-l)" stroke-width="1.1" stroke-dasharray="4 7" vector-effect="non-scaling-stroke" />
+
+             <!-- Bộ 3 vòng elip lồng nhau bên phải (đối xứng qua trục giữa) -->
+             <path id="hs-r1" d="M 920 450 A 280 215 0 1 0 1480 450 A 280 215 0 1 0 920 450 Z" stroke="url(#hs-grad-r)" stroke-width="1.35" vector-effect="non-scaling-stroke" />
+             <path id="hs-r2" d="M 940 450 A 195 142 0 1 0 1330 450 A 195 142 0 1 0 940 450 Z" stroke="url(#hs-grad-r)" stroke-width="1.2" vector-effect="non-scaling-stroke" />
+             <path id="hs-r3" d="M 960 450 A 92 66 0 1 0 1144 450 A 92 66 0 1 0 960 450 Z" stroke="url(#hs-grad-r)" stroke-width="1.1" stroke-dasharray="4 7" vector-effect="non-scaling-stroke" />
+
+             <!-- 4 cung dọc uốn lượn đối xứng ôm trọn khối chữ trung tâm -->
+             <path id="hs-vl1" d="M 290 -60 Q 615 450 290 960" stroke="url(#hs-grad-v)" stroke-width="1.2" vector-effect="non-scaling-stroke" />
+             <path id="hs-vl2" d="M 410 -60 Q 655 450 410 960" stroke="url(#hs-grad-v)" stroke-width="1.1" vector-effect="non-scaling-stroke" />
+             <path id="hs-vr1" d="M 1150 -60 Q 825 450 1150 960" stroke="url(#hs-grad-v)" stroke-width="1.2" vector-effect="non-scaling-stroke" />
+             <path id="hs-vr2" d="M 1030 -60 Q 785 450 1030 960" stroke="url(#hs-grad-v)" stroke-width="1.1" vector-effect="non-scaling-stroke" />
+
+             <!-- Các hạt sáng chuyển động liên tục ngược chiều nhau (chu kỳ 12s / 18s / 24s / 20s / 26s) -->
+             <g class="hero-stream__nodes">
+               <circle class="hero-stream__node" r="3.4" fill="#E7FDFF">
+                 <animateMotion dur="24s" begin="0s" repeatCount="indefinite"><mpath href="#hs-l1" /></animateMotion>
+               </circle>
+               <circle class="hero-stream__node" r="2.8" fill="#93F3FF">
+                 <animateMotion dur="24s" begin="-12s" repeatCount="indefinite"><mpath href="#hs-l1" /></animateMotion>
+               </circle>
+               <circle class="hero-stream__node" r="3" fill="#93F3FF">
+                 <animateMotion dur="18s" begin="-4s" repeatCount="indefinite"><mpath href="#hs-l2" /></animateMotion>
+               </circle>
+               <circle class="hero-stream__node" r="2.6" fill="#00C7F6">
+                 <animateMotion dur="12s" begin="-5s" repeatCount="indefinite"><mpath href="#hs-l3" /></animateMotion>
+               </circle>
+
+               <circle class="hero-stream__node" r="3.4" fill="#E7FDFF">
+                 <animateMotion dur="24s" begin="-6s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#hs-r1" /></animateMotion>
+               </circle>
+               <circle class="hero-stream__node" r="2.8" fill="#93F3FF">
+                 <animateMotion dur="24s" begin="-18s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#hs-r1" /></animateMotion>
+               </circle>
+               <circle class="hero-stream__node" r="3" fill="#93F3FF">
+                 <animateMotion dur="18s" begin="-9s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#hs-r2" /></animateMotion>
+               </circle>
+               <circle class="hero-stream__node" r="2.6" fill="#00C7F6">
+                 <animateMotion dur="12s" begin="-7s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#hs-r3" /></animateMotion>
+               </circle>
+
+               <circle class="hero-stream__node" r="3" fill="#E7FDFF">
+                 <animateMotion dur="26s" begin="-3s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#hs-vl1" /></animateMotion>
+               </circle>
+               <circle class="hero-stream__node" r="2.6" fill="#93F3FF">
+                 <animateMotion dur="20s" begin="-10s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#hs-vl2" /></animateMotion>
+               </circle>
+               <circle class="hero-stream__node" r="3" fill="#E7FDFF">
+                 <animateMotion dur="26s" begin="-8s" repeatCount="indefinite"><mpath href="#hs-vr1" /></animateMotion>
+               </circle>
+               <circle class="hero-stream__node" r="2.6" fill="#93F3FF">
+                 <animateMotion dur="20s" begin="-14s" repeatCount="indefinite"><mpath href="#hs-vr2" /></animateMotion>
+               </circle>
+             </g>
+           </svg>
+         </div>
+       </div>
+
        <svg class="hero-seal-svg hero-seal-svg--right" viewBox="0 0 600 600" fill="none">
          <circle cx="300" cy="300" r="286" stroke="currentColor" stroke-width="1" stroke-dasharray="6 10" opacity="0.22" />
          <circle cx="300" cy="300" r="246" stroke="currentColor" stroke-width="1" opacity="0.14" />
@@ -1151,6 +1235,6 @@
  </button>
 
  <script src="./config.js?v=20261216" defer></script>
- <script src="./app.js?v=20261224-v41" defer></script>
+ <script src="./app.js?v=20261224-v46" defer></script>
 </body>
 </html>

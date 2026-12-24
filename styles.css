@@ -13816,3 +13816,616 @@ body {
   background: var(--pal-deep);
   border-bottom-color: rgba(147, 243, 255, 0.16);
 }
+
+/* ==========================================================================
+   Nâng cấp v46 — Thanh điều hướng chuẩn Design DNA của MTX Finance
+   Trạng thái đầu trang: Trong suốt đặt trực tiếp trên sân khấu tối #hero
+   (chữ sáng, logo sáng, CTA trắng) -> Khi cuộn >20px (500ms Expo-Out):
+   Đảo màu & co gọn thành Floating Glass Pill trắng (max-width 1180px, bo 16px)
+   ========================================================================== */
+
+:root {
+  --mtx-header-overlay: 102px;
+}
+
+/* --- 1. Trạng thái đầu trang (Transparent over Dark Inset Hero) --- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  padding: 24px calc(var(--mtx-inset-x) + 12px) 0;
+  margin-bottom: calc(-1 * var(--mtx-header-overlay));
+  background: transparent;
+  border-bottom: 0;
+  box-shadow: none;
+  pointer-events: none;
+  transition:
+    padding 500ms var(--mtx-ease),
+    transform 420ms var(--mtx-ease);
+}
+
+.site-header .header-inner {
+  pointer-events: auto;
+  max-width: 1360px;
+  min-height: 78px;
+  padding-inline: 28px;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  background: transparent;
+  box-shadow: none;
+  transition:
+    max-width 500ms var(--mtx-ease),
+    min-height 500ms var(--mtx-ease),
+    padding-inline 500ms var(--mtx-ease),
+    background-color 500ms var(--mtx-ease),
+    border-color 500ms var(--mtx-ease),
+    box-shadow 500ms var(--mtx-ease);
+}
+
+/* Đẩy khoảng đệm trên của Hero khớp đúng MTX (md:pt-36 = 144px, mt-5 = 20px) */
+#hero.hero-stage {
+  margin-top: 20px;
+  padding-top: 144px;
+  padding-bottom: 92px;
+  min-height: clamp(600px, 78vh, 760px);
+}
+
+/* Logo trên nền tối: tấm nền trắng mảnh bo góc như footer-logo, tự hòa tan khi cuộn */
+.site-header .brand-picture {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 4px 14px rgba(0, 20, 28, 0.22);
+  transition:
+    background-color 500ms var(--mtx-ease),
+    padding 500ms var(--mtx-ease),
+    box-shadow 500ms var(--mtx-ease);
+}
+
+.site-header .brand-divider {
+  background: linear-gradient(180deg, transparent, rgba(147, 243, 255, 0.34), transparent);
+}
+
+.site-header .brand-org {
+  color: rgba(231, 253, 255, 0.74);
+  transition: color 400ms var(--mtx-ease);
+}
+
+.site-header .brand-system {
+  color: #ffffff;
+  transition: color 400ms var(--mtx-ease);
+}
+
+.site-header :focus-visible {
+  outline-color: var(--pal-cyan-bright);
+}
+
+/* Desktop Nav Links trên nền tối (MTX text-white/70 hover:text-white) */
+@media (min-width: 1201px) {
+  .site-header .nav-link {
+    color: rgba(231, 253, 255, 0.74);
+    background: transparent;
+  }
+
+  .site-header .nav-link:hover {
+    color: #ffffff;
+    background: rgba(231, 253, 255, 0.08);
+  }
+
+  .site-header .nav-link.is-active {
+    color: #ffffff;
+    background: transparent;
+  }
+
+  .site-header .nav-indicator {
+    background: var(--pal-cyan-bright);
+  }
+}
+
+/* CTA Pill trên nền tối: nền trắng, chữ #003242 -> hover Cyan sáng #93F3FF (chuẩn MTX) */
+.site-header .btn-nav-cta {
+  background: var(--color-white);
+  color: var(--pal-deep);
+  border-radius: var(--mtx-radius-control);
+  min-height: 44px;
+  padding: 9px 20px;
+  box-shadow: 0 8px 22px -12px rgba(0, 20, 28, 0.45);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-header .btn-nav-cta:hover {
+    background: var(--pal-cyan-bright);
+    color: var(--pal-deep);
+    box-shadow: 0 10px 24px -12px rgba(0, 199, 246, 0.42);
+  }
+}
+
+/* Nút hamburger trên nền tối (mobile/tablet <= 1200px) */
+.site-header .nav-toggle {
+  background: rgba(231, 253, 255, 0.08);
+  border-color: rgba(147, 243, 255, 0.24);
+  box-shadow: none;
+  transition:
+    background-color 400ms var(--mtx-ease),
+    border-color 400ms var(--mtx-ease),
+    transform 220ms var(--mtx-ease);
+}
+
+.site-header .nav-toggle__bar {
+  background: #ffffff;
+  transition:
+    transform 300ms var(--mtx-ease),
+    opacity 220ms var(--mtx-ease),
+    background-color 400ms var(--mtx-ease);
+}
+
+/* --- 2. Trạng thái cuộn >20px hoặc khi mở menu di động (MTX Inverted Floating Glass Pill) --- */
+.site-header.is-scrolled,
+.site-header.is-nav-open {
+  padding: 10px var(--mtx-inset-x) 0;
+}
+
+.site-header.is-scrolled .header-inner,
+.site-header.is-nav-open .header-inner {
+  max-width: 1180px;
+  min-height: 56px;
+  padding-inline: 20px;
+  border-radius: 16px;
+  border-color: rgba(0, 50, 66, 0.1);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: var(--mtx-shadow-pill);
+}
+
+@media (min-width: 1201px) {
+  .site-header.is-scrolled .header-inner {
+    background: rgba(255, 255, 255, 0.93);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+  }
+}
+
+.site-header.is-scrolled .brand-picture,
+.site-header.is-nav-open .brand-picture {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.site-header.is-scrolled .brand-divider,
+.site-header.is-nav-open .brand-divider {
+  background: linear-gradient(180deg, transparent, var(--pal-sage), transparent);
+}
+
+.site-header.is-scrolled .brand-org,
+.site-header.is-nav-open .brand-org {
+  color: var(--pal-dust-slate);
+}
+
+.site-header.is-scrolled .brand-system,
+.site-header.is-nav-open .brand-system {
+  color: var(--pal-deep);
+}
+
+.site-header.is-scrolled :focus-visible,
+.site-header.is-nav-open :focus-visible {
+  outline-color: var(--pal-teal);
+}
+
+@media (min-width: 1201px) {
+  .site-header.is-scrolled .nav-link {
+    color: var(--pal-dust-slate);
+  }
+
+  .site-header.is-scrolled .nav-link:hover {
+    color: var(--pal-deep);
+    background: rgba(0, 50, 66, 0.05);
+  }
+
+  .site-header.is-scrolled .nav-link.is-active {
+    color: var(--pal-deep);
+  }
+
+  .site-header.is-scrolled .nav-indicator {
+    background: var(--pal-teal);
+  }
+}
+
+/* Đảo màu nút CTA khi cuộn: Trắng -> Nền #003242 chữ trắng (chuẩn MTX bg-ink text-white hover:bg-blue) */
+.site-header.is-scrolled .btn-nav-cta,
+.site-header.is-nav-open .btn-nav-cta {
+  background: var(--pal-deep);
+  color: var(--color-white);
+  min-height: 36px;
+  padding: 6px 15px;
+  box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-header.is-scrolled .btn-nav-cta:hover,
+  .site-header.is-nav-open .btn-nav-cta:hover {
+    background: var(--pal-teal-hover);
+    color: var(--color-white);
+    box-shadow: none;
+  }
+}
+
+.site-header.is-scrolled .nav-toggle,
+.site-header.is-nav-open .nav-toggle {
+  background: var(--color-white);
+  border-color: rgba(0, 50, 66, 0.14);
+}
+
+.site-header.is-scrolled .nav-toggle__bar,
+.site-header.is-nav-open .nav-toggle__bar {
+  background: var(--pal-deep);
+}
+
+/* Thanh tiến trình đọc ẩn khi ở đầu trang trong suốt, hiện gọn trong pill khi cuộn */
+.site-header .header-progress {
+  bottom: 0;
+  opacity: 0;
+  transition: opacity 300ms var(--mtx-ease), background-color 300ms var(--mtx-ease);
+}
+
+.site-header.is-scrolled .header-progress {
+  opacity: 1;
+}
+
+/* --- 3. Responsive Mobile & Tablet cho Transparent-Over-Hero Header --- */
+@media (max-width: 1200px) {
+  :root {
+    --mtx-header-overlay: 82px;
+  }
+
+  .site-header {
+    padding: 16px calc(var(--mtx-inset-x) + 8px) 0;
+  }
+
+  .site-header.is-scrolled,
+  .site-header.is-nav-open {
+    padding: 8px var(--mtx-inset-x) 0;
+  }
+
+  .site-header .header-inner,
+  .site-header.is-scrolled .header-inner,
+  .site-header.is-nav-open .header-inner {
+    max-width: 100%;
+    min-height: 62px;
+    padding-inline: 14px;
+  }
+
+  .site-header .brand-picture {
+    padding: 4px 7px;
+    border-radius: 8px;
+  }
+
+  #hero.hero-stage {
+    margin-top: 12px;
+    padding-top: 112px;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --mtx-header-overlay: 76px;
+  }
+
+  .site-header {
+    padding:
+      calc(16px + env(safe-area-inset-top, 0px))
+      max(18px, calc(env(safe-area-inset-right, 0px) + 6px))
+      0
+      max(18px, calc(env(safe-area-inset-left, 0px) + 6px));
+  }
+
+  .site-header.is-scrolled,
+  .site-header.is-nav-open {
+    padding:
+      calc(8px + env(safe-area-inset-top, 0px))
+      max(12px, env(safe-area-inset-right, 0px))
+      0
+      max(12px, env(safe-area-inset-left, 0px));
+  }
+
+  .site-header .header-inner,
+  .site-header.is-scrolled .header-inner,
+  .site-header.is-nav-open .header-inner {
+    min-height: 58px;
+    padding: 8px 12px;
+    border-radius: 14px;
+  }
+
+  #hero.hero-stage {
+    margin-top: calc(10px + env(safe-area-inset-top, 0px));
+    padding-top: 108px;
+    padding-bottom: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+  .site-header .header-inner,
+  .site-header .brand-picture,
+  .site-header .brand-org,
+  .site-header .brand-system,
+  .site-header .nav-toggle,
+  .site-header .nav-toggle__bar,
+  .site-header .header-progress {
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Nâng cấp v47 — Tăng +20% cỡ Hero Title, Gradient chuyển động vô hạn cho
+   "GIẤY CHỨNG NHẬN ĐIỆN TỬ" & Mở rộng tỉ lệ họa tiết nền Hero
+   ========================================================================== */
+
+#hero .hero-content {
+  max-width: 980px;
+}
+
+#hero .hero-title__prefix {
+  font-size: clamp(1.58rem, 2.64vw, 2.28rem);
+}
+
+@keyframes heroTitleFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+#hero .hero-title__accent {
+  font-size: clamp(2.4rem, 4.8vw, 3.9rem);
+  background: linear-gradient(
+    110deg,
+    #93f3ff 0%,
+    #e7fdff 24%,
+    #00c7f6 50%,
+    #93f3ff 76%,
+    #e7fdff 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: #93f3ff;
+  animation: heroTitleFlow 7s ease-in-out infinite;
+  animation-play-state: paused;
+}
+
+#hero.is-in-view .hero-title__accent {
+  animation-play-state: running;
+}
+
+html.is-page-hidden #hero .hero-title__accent {
+  animation-play-state: paused !important;
+}
+
+/* Mở rộng kích thước bộ 3 họa tiết trang trí ở Hero để tạo độ đầy & chiều sâu */
+#hero .hero-seal-svg--right {
+  width: 740px;
+  height: 740px;
+  top: -150px;
+  right: -175px;
+  opacity: 0.48;
+}
+
+#hero .hero-guilloche-svg {
+  width: 480px;
+  height: 480px;
+  left: -135px;
+  bottom: -125px;
+  opacity: 0.38;
+}
+
+#hero .hero-contour-svg {
+  height: 260px;
+  opacity: 0.52;
+}
+
+@media (max-width: 767px) {
+  #hero .hero-title__prefix {
+    font-size: clamp(1.25rem, 5.15vw, 1.54rem);
+  }
+
+  #hero .hero-title__accent {
+    font-size: clamp(1.88rem, 7.9vw, 2.45rem);
+  }
+
+  #hero .hero-seal-svg--right {
+    width: 420px;
+    height: 420px;
+    top: -95px;
+    right: -135px;
+    opacity: 0.4;
+  }
+
+  #hero .hero-guilloche-svg {
+    width: 280px;
+    height: 280px;
+    left: -88px;
+    bottom: -78px;
+    opacity: 0.3;
+  }
+
+  #hero .hero-contour-svg {
+    height: 195px;
+    opacity: 0.42;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hero .hero-title__accent {
+    animation: none !important;
+    background: none;
+    -webkit-text-fill-color: #93f3ff;
+    color: #93f3ff;
+  }
+}
+
+/* ==========================================================================
+   Nâng cấp v48 — Hiệu ứng Vòng quỹ đạo Hero Data Stream (học từ voyc.ai)
+   + Nhịp thở đồng tâm Section 3 (statement__swell) + Tinh chỉnh độ nổi thẻ
+   ========================================================================== */
+
+/* --- 1. Voyc Hero Data Stream: Vòng quỹ đạo đối xứng + Radial Mask + Hào quang dịu --- */
+.hero-stream {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.hero-stream__glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(560px, 68vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    closest-side,
+    rgba(0, 199, 246, 0.16) 0%,
+    rgba(22, 138, 155, 0.08) 48%,
+    rgba(0, 50, 66, 0) 100%
+  );
+  opacity: 0.78;
+}
+
+.hero-stream__canvas {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Radial mask chuẩn Voyc: làm mờ vùng trung tâm sau chữ & mép ngoài để chữ cực kỳ rõ nét */
+  -webkit-mask-image: radial-gradient(
+    ellipse 74% 78% at 50% 50%,
+    rgba(0, 0, 0, 0.14) 0%,
+    rgba(0, 0, 0, 0.35) 26%,
+    rgba(0, 0, 0, 0.96) 54%,
+    rgba(0, 0, 0, 0.92) 76%,
+    rgba(0, 0, 0, 0) 96%
+  );
+  mask-image: radial-gradient(
+    ellipse 74% 78% at 50% 50%,
+    rgba(0, 0, 0, 0.14) 0%,
+    rgba(0, 0, 0, 0.35) 26%,
+    rgba(0, 0, 0, 0.96) 54%,
+    rgba(0, 0, 0, 0.92) 76%,
+    rgba(0, 0, 0, 0) 96%
+  );
+}
+
+.hero-stream__svg {
+  width: 108%;
+  height: 108%;
+  min-width: 1180px;
+  display: block;
+}
+
+.hero-stream__node {
+  filter: drop-shadow(0 0 6px rgba(147, 243, 255, 0.82));
+}
+
+/* Cân chỉnh nhẹ 2 lớp nền cũ ở Hero để nhường độ sâu cho vòng quỹ đạo Data Stream */
+#hero .hero-seal-svg--right {
+  opacity: 0.28;
+}
+
+#hero .hero-guilloche-svg {
+  opacity: 0.24;
+}
+
+/* --- 2. Nhịp thở đồng tâm (Voyc Section 3 statement__swell) cho vòng tròn #lookup & #contact --- */
+@keyframes voycRingSwell {
+  0%, 100% {
+    opacity: 0.42;
+    transform: scale(1);
+  }
+  25% {
+    opacity: 0.72;
+    transform: scale(1.045);
+  }
+}
+
+.section-deco-rings--lookup circle,
+.section-deco-orbit--contact circle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+section.is-in-view .section-deco-rings--lookup circle:nth-child(1),
+section.is-in-view .section-deco-orbit--contact circle:nth-child(1) {
+  animation: voycRingSwell 4.8s ease-in-out 0s infinite;
+}
+
+section.is-in-view .section-deco-rings--lookup circle:nth-child(2),
+section.is-in-view .section-deco-orbit--contact circle:nth-child(2) {
+  animation: voycRingSwell 4.8s ease-in-out 0.35s infinite;
+}
+
+section.is-in-view .section-deco-rings--lookup circle:nth-child(3),
+section.is-in-view .section-deco-orbit--contact circle:nth-child(3) {
+  animation: voycRingSwell 4.8s ease-in-out 0.7s infinite;
+}
+
+html.is-page-hidden .section-deco-rings--lookup circle,
+html.is-page-hidden .section-deco-orbit--contact circle {
+  animation-play-state: paused !important;
+}
+
+/* --- 3. Voyc Elevated Hairline Card Polish (viền mảnh sắc + bóng nghỉ nhẹ có chiều sâu) --- */
+.program-card,
+.stat-card,
+#result-modal .result-item {
+  border-color: rgba(0, 50, 66, 0.12);
+  box-shadow: 0 3px 6px rgba(0, 50, 66, 0.045);
+}
+
+/* --- 4. Responsive & Reduced Motion --- */
+@media (max-width: 980px) {
+  .hero-stream__svg {
+    width: 170%;
+    height: 115%;
+    min-width: 780px;
+  }
+}
+
+@media (max-width: 767px) {
+  .hero-stream__svg {
+    width: 210%;
+    height: 115%;
+    min-width: 680px;
+  }
+
+  .hero-stream__glow {
+    width: 82vw;
+    opacity: 0.6;
+  }
+
+  .hero-stream__node {
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-stream__nodes {
+    display: none;
+  }
+
+  .section-deco-rings--lookup circle,
+  .section-deco-orbit--contact circle {
+    animation: none !important;
+  }
+}

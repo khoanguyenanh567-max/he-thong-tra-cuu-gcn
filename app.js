@@ -3852,6 +3852,7 @@
     }
     const wasOpen = els.navMenu.classList.contains('is-open');
     els.navMenu.classList.toggle('is-open', open);
+    if (els.header) els.header.classList.toggle('is-nav-open', open);
     els.navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     els.navToggle.setAttribute('aria-label', open ? 'Đóng menu điều hướng' : 'Mở menu điều hướng');
 
