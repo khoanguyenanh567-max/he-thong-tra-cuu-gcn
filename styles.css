@@ -54,7 +54,7 @@
   --ring-focus: 0 0 0 4px rgba(22, 138, 155, 0.16);
 
   /* 5. Hệ thống Typography, Spacing & Motion chuẩn hóa */
-  --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Google Sans Flex', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --container-max: 1320px;
   --header-height: 80px;
 
@@ -10167,5 +10167,511 @@ html.is-page-hidden .section-deco-wave--contact {
   .section-deco-geo--contact,
   .section-deco-wave--contact {
     animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   Nâng cấp v36 — Hệ thống Typography Google Sans Flex, Đồng bộ Vòng ấn/Quỹ đạo
+   ở góc phải, Cân chỉnh Bố cục & Nhịp văn bản, Trau chuốt toàn bộ Animation
+   ========================================================================== */
+
+/* --- 1. Hệ thống Typography Google Sans Flex (Optical Sizing & Hierarchy) --- */
+html,
+body {
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
+  font-kerning: normal;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Thương hiệu trên thanh điều hướng — giữ nguyên tỉ lệ (-5% org / +10% system) */
+.brand-text {
+  gap: 4px;
+}
+
+.brand-org {
+  font-size: 0.665rem;
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: 0.025em;
+}
+
+.brand-system {
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+}
+
+/* Hero Typography */
+.hero-title {
+  margin: 0 0 22px;
+  gap: 8px;
+}
+
+.hero-title__prefix {
+  font-size: clamp(1.36rem, 2.3vw, 1.96rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+}
+
+.hero-title__accent {
+  font-size: clamp(2.04rem, 4.1vw, 3.28rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.026em;
+}
+
+.hero-description {
+  gap: 12px;
+  max-width: 64ch;
+}
+
+.hero-lead {
+  font-size: clamp(0.98rem, 1.2vw, 1.06rem);
+  font-weight: 450;
+  line-height: 1.68;
+}
+
+.hero-sublead {
+  font-size: 0.91rem;
+  font-weight: 400;
+  line-height: 1.64;
+}
+
+/* Section Headers — phân cấp đồng nhất giữa Eyebrow / H2 / Subtitle */
+.section-header {
+  margin-bottom: 40px;
+}
+
+.section-header--center {
+  text-align: center;
+  max-width: 680px;
+  margin-inline: auto;
+}
+
+.section-header--center .section-subtitle {
+  margin-inline: auto;
+}
+
+.section-header--split {
+  align-items: flex-end;
+  gap: 28px;
+}
+
+.section-eyebrow {
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.06em;
+  margin-bottom: 14px;
+}
+
+.section-title {
+  font-size: clamp(1.66rem, 2.55vw, 2.22rem);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.022em;
+  margin: 0 0 12px;
+}
+
+.section-subtitle {
+  font-size: 0.96rem;
+  font-weight: 400;
+  line-height: 1.68;
+  max-width: 62ch;
+}
+
+/* Card & Form Headings (H3) */
+.lookup-card__kicker {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.lookup-card__title {
+  font-size: clamp(1.18rem, 1.55vw, 1.38rem);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.016em;
+}
+
+.program-card__name,
+.guide-card__title,
+.contact-card__title {
+  font-size: 1.08rem;
+  font-weight: 650;
+  line-height: 1.38;
+  letter-spacing: -0.012em;
+}
+
+.faq-stage__question {
+  font-size: 1.18rem;
+  font-weight: 700;
+  line-height: 1.38;
+  letter-spacing: -0.015em;
+}
+
+/* Văn bản nội dung & khoảng cách đoạn chuẩn hóa toàn trang */
+.guide-card__desc,
+.contact-card__desc,
+.faq-answer,
+.faq-stage__answer,
+.modal-body {
+  font-size: 0.93rem;
+  font-weight: 400;
+  line-height: 1.7;
+}
+
+.faq-answer__inner > p + p,
+.faq-answer__inner > p + ul,
+.faq-answer__inner > p + ol,
+.faq-answer__inner > ul + p,
+.faq-answer__inner > ol + p,
+.faq-stage__answer > p + p,
+.faq-stage__answer > p + ul,
+.faq-stage__answer > p + ol,
+.faq-stage__answer > ul + p,
+.faq-stage__answer > ol + p {
+  margin-top: 12px;
+}
+
+.faq-answer__list,
+.faq-answer__steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  line-height: 1.66;
+}
+
+.form-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+.form-control,
+.directory-search__input,
+.faq-search__input {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 450;
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+
+.stat-card__label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.045em;
+}
+
+.stat-card__value {
+  font-size: clamp(1.02rem, 1.25vw, 1.16rem);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.012em;
+  font-variant-numeric: tabular-nums;
+}
+
+.footer-org {
+  font-size: 0.98rem;
+  font-weight: 650;
+  line-height: 1.4;
+  margin-bottom: 10px;
+}
+
+.footer-desc {
+  font-size: 0.88rem;
+  font-weight: 400;
+  line-height: 1.7;
+}
+
+.footer-heading {
+  font-size: 0.74rem;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: 0.065em;
+  margin-bottom: 16px;
+}
+
+.footer-links ul {
+  gap: 12px;
+}
+
+.footer-links a {
+  font-size: 0.88rem;
+  font-weight: 450;
+  line-height: 1.48;
+}
+
+.footer-bottom {
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+
+/* --- 2. Đưa toàn bộ Vòng ấn & Quỹ đạo trở về góc phải nhất quán --- */
+.hero-seal-svg--right {
+  width: 580px;
+  height: 580px;
+  top: -115px;
+  right: -160px;
+  left: auto;
+  margin: 0;
+  color: var(--color-primary-light);
+  opacity: 0.42;
+  transform-origin: center center;
+  animation: bgMotifSpin 96s linear infinite !important;
+  animation-play-state: paused !important;
+}
+
+.section-deco-orbit--contact {
+  top: -110px;
+  right: -105px;
+  left: auto;
+  width: 340px;
+  height: 340px;
+}
+
+.section-deco-geo--contact {
+  top: auto;
+  right: auto;
+  bottom: -18px;
+  left: -36px;
+  width: 260px;
+  height: 260px;
+}
+
+section.is-in-view .hero-seal-svg--right {
+  animation-play-state: running !important;
+}
+
+html.is-page-hidden .hero-seal-svg--right {
+  animation-play-state: paused !important;
+}
+
+/* --- 3. Cân chỉnh bố cục tổng thể & căn hàng chính xác --- */
+.section-lookup {
+  padding: 72px 0 32px;
+}
+
+.section-stats-band {
+  padding: 16px 0 12px;
+}
+
+.section-programs {
+  padding: 88px 0 92px;
+}
+
+.section-guide {
+  padding: 88px 0 92px;
+}
+
+.section-faq {
+  padding: 88px 0;
+}
+
+.section-contact {
+  padding: 88px 0 68px;
+}
+
+.contact-grid {
+  align-items: stretch;
+  gap: 24px;
+}
+
+.guide-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.guide-card__desc {
+  margin: 0 0 20px;
+  flex: 1 1 auto;
+}
+
+.guide-card__tag {
+  margin-top: auto;
+}
+
+.footer-inner {
+  grid-template-columns: 1.55fr 1fr 1fr;
+  align-items: start;
+  gap: 48px;
+}
+
+/* --- 4. Trau chuốt & Bổ sung Animation có chủ đích (nhất quán --ease-out) --- */
+/* Nhịp 2 bước cho Section Header: Chấm tròn Eyebrow nở nhẹ -> Thanh nhấn Tiêu đề vẽ nét */
+html.js .section-header.reveal .section-eyebrow::before {
+  transform: scale(0.45);
+  transition: transform 340ms var(--ease-out) 60ms;
+}
+
+html.js .section-header.reveal.is-revealed .section-eyebrow::before,
+html.js .section-header.reveal.is-visible .section-eyebrow::before {
+  transform: scale(1);
+}
+
+/* Phản hồi tinh tế cho mũi tên dropdown & nút xóa ô nhập liệu */
+.select-caret {
+  transition: transform 200ms var(--ease-out), color 180ms var(--ease-out);
+}
+
+.select-wrapper:focus-within .select-caret {
+  transform: translateY(-50%) rotate(180deg);
+  color: var(--color-primary);
+}
+
+@keyframes clearBtnPop {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.76);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+}
+
+.input-clear-btn:not([hidden]),
+.directory-search__clear:not([hidden]),
+.faq-search__clear:not([hidden]) {
+  animation: clearBtnPop 160ms var(--ease-out) both;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stat-card:hover {
+    transform: translate3d(0, -2px, 0);
+  }
+
+  .footer-links a {
+    transition: color 180ms var(--ease-out), transform 180ms var(--ease-out);
+  }
+}
+
+/* --- 5. Responsive Typography, Right-Corner Motifs & Spacing (Mobile <= 767px) --- */
+@media (max-width: 767px) {
+  .brand-org {
+    font-size: 0.56rem;
+  }
+
+  .brand-system {
+    font-size: 0.88rem;
+  }
+
+  .hero-title {
+    margin-bottom: 16px;
+    gap: 6px;
+  }
+
+  .hero-title__prefix {
+    font-size: clamp(1.06rem, 4.4vw, 1.32rem);
+  }
+
+  .hero-title__accent {
+    font-size: clamp(1.56rem, 6.8vw, 2.08rem);
+    line-height: 1.15;
+  }
+
+  .hero-description {
+    gap: 10px;
+  }
+
+  .hero-lead {
+    font-size: 0.9rem;
+    line-height: 1.64;
+  }
+
+  .hero-sublead {
+    font-size: 0.82rem;
+    line-height: 1.6;
+  }
+
+  .section-header {
+    margin-bottom: 28px;
+  }
+
+  .section-title {
+    font-size: clamp(1.36rem, 5.4vw, 1.62rem);
+    line-height: 1.24;
+  }
+
+  .section-subtitle {
+    font-size: 0.88rem;
+    line-height: 1.64;
+  }
+
+  .guide-card__desc,
+  .contact-card__desc,
+  .faq-answer,
+  .modal-body {
+    font-size: 0.875rem;
+    line-height: 1.66;
+  }
+
+  .hero-seal-svg--right {
+    width: 340px;
+    height: 340px;
+    top: -85px;
+    right: -130px;
+    opacity: 0.34;
+  }
+
+  .section-deco-orbit--contact {
+    width: 210px;
+    height: 210px;
+    top: -72px;
+    right: -74px;
+    left: auto;
+    opacity: 0.46;
+  }
+
+  .section-deco-geo--contact {
+    width: 170px;
+    height: 170px;
+    top: auto;
+    right: auto;
+    bottom: -12px;
+    left: -32px;
+    opacity: 0.42;
+  }
+
+  .section-lookup {
+    padding: 40px 0 20px;
+  }
+
+  .section-programs,
+  .section-guide,
+  .section-faq {
+    padding: 52px 0;
+  }
+
+  .section-contact {
+    padding: 52px 0 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-seal-svg--right,
+  .input-clear-btn:not([hidden]),
+  .directory-search__clear:not([hidden]),
+  .faq-search__clear:not([hidden]) {
+    animation: none !important;
+  }
+
+  html.js .section-header.reveal .section-eyebrow::before {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .select-caret,
+  .select-wrapper:focus-within .select-caret {
+    transform: translateY(-50%) !important;
+    transition: none !important;
   }
 }
