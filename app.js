@@ -2389,8 +2389,10 @@
       wrap.setAttribute('aria-busy', 'true');
       wrap.setAttribute('aria-label', 'Đang tải kết quả tra cứu cho ' + queriedName);
 
+      /* Lucian UX/UI Prompt #083 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#083 */
       wrap.innerHTML =
         '<p class="modal-skeleton__status" id="modal-loading-status" role="status">Đang đối chiếu dữ liệu chương trình...</p>' +
+        '<div class="ux u083-trk u083-trk--modal" role="progressbar" aria-label="Tiến trình tra cứu"><span class="u083-seg a" aria-hidden="true"></span><span class="u083-seg b" aria-hidden="true"></span><span class="u083-fill" aria-hidden="true"></span></div>' +
         '<div class="modal-skeleton__message">' +
         '  <div class="skeleton-line skeleton-line--md" style="width: 96%;"></div>' +
         '  <div class="skeleton-line skeleton-line--md" style="width: 72%;"></div>' +
@@ -3449,10 +3451,30 @@
   /* ========================================================================
      Thực hiện tra cứu (chống ghi đè kết quả, chống gửi trùng & retry có kiểm soát)
      ======================================================================== */
+  /* Lucian UX/UI Prompt #083 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#083 */
+  let searchDoneTimer = null;
+
   function setSearchLoading(isLoading) {
+    const wasSearching = state.isSearching;
     state.isSearching = Boolean(isLoading);
     if (els.lookupCard) {
-      els.lookupCard.classList.toggle('is-searching', state.isSearching);
+      if (searchDoneTimer) {
+        window.clearTimeout(searchDoneTimer);
+        searchDoneTimer = null;
+      }
+      if (state.isSearching) {
+        els.lookupCard.classList.remove('is-search-done');
+        els.lookupCard.classList.add('is-searching');
+      } else {
+        els.lookupCard.classList.remove('is-searching');
+        if (wasSearching && !isReducedMotionPreferred()) {
+          els.lookupCard.classList.add('is-search-done');
+          searchDoneTimer = window.setTimeout(function () {
+            if (els.lookupCard) els.lookupCard.classList.remove('is-search-done');
+            searchDoneTimer = null;
+          }, 420);
+        }
+      }
     }
     if (!els.submitBtn) return;
     els.submitBtn.classList.toggle('is-loading', state.isSearching);

@@ -4880,24 +4880,6 @@ section[id],
   }
 }
 
-@keyframes slowRotate {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes slowRotateReverse {
-  from {
-    transform: rotate(360deg);
-  }
-  to {
-    transform: rotate(0deg);
-  }
-}
-
 @keyframes pulseRing {
   0% {
     transform: scale(1);
@@ -5046,57 +5028,6 @@ section[id],
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-@keyframes ambientFloat {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(14px, -16px, 0) scale(1.03);
-  }
-}
-
-@keyframes ambientDrift {
-  0%, 100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(-16px, -6px, 0);
-  }
-}
-
-@keyframes ambientArcDrift {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-  }
-  50% {
-    transform: translate3d(10px, -10px, 0) rotate(2.5deg);
-  }
-}
-
-@keyframes ambientBlobDriftA {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
-  }
-  33% {
-    transform: translate3d(42px, -28px, 0) scale(1.13) rotate(6deg);
-  }
-  66% {
-    transform: translate3d(-24px, 26px, 0) scale(0.91) rotate(-5deg);
-  }
-}
-
-@keyframes ambientBlobDriftB {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
-  }
-  35% {
-    transform: translate3d(-44px, 30px, 0) scale(1.12) rotate(-6deg);
-  }
-  70% {
-    transform: translate3d(26px, -24px, 0) scale(0.92) rotate(5deg);
   }
 }
 
@@ -6402,111 +6333,6 @@ html.js [data-hero-anim="2"] { animation-delay: 50ms; }
 html.js [data-hero-anim="3"] { animation-delay: 100ms; }
 html.js [data-hero-anim="4"] { animation-delay: 150ms; }
 
-/* 7. Conic-Gradient Traveling Border Beam — Chỉ kích hoạt có chủ đích khi tương tác, không chạy nền cạnh tranh */
-@keyframes cemiarBorderSpin {
-  0% {
-    --cemiar-angle: 0deg;
-  }
-  100% {
-    --cemiar-angle: 360deg;
-  }
-}
-
-.lookup-card::after,
-.contact-card--highlight::after {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1.5px;
-  background: conic-gradient(
-    from var(--cemiar-angle),
-    transparent 0deg,
-    transparent 245deg,
-    rgba(127, 201, 214, 0.42) 292deg,
-    rgba(22, 138, 155, 0.95) 332deg,
-    rgba(127, 201, 214, 0.95) 348deg,
-    transparent 360deg
-  );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  pointer-events: none;
-  z-index: 2;
-  opacity: 0;
-  animation: cemiarBorderSpin 3.6s linear infinite;
-  animation-play-state: paused;
-  transition: opacity var(--dur-base) var(--ease-out);
-}
-
-.contact-card--highlight::after {
-  background: conic-gradient(
-    from var(--cemiar-angle),
-    transparent 0deg,
-    transparent 235deg,
-    rgba(127, 201, 214, 0.32) 286deg,
-    rgba(127, 201, 214, 0.96) 334deg,
-    rgba(255, 255, 255, 0.75) 348deg,
-    transparent 360deg
-  );
-}
-
-.lookup-card:hover::after,
-.lookup-card:focus-within::after,
-.lookup-card.is-searching::after,
-.lookup-card.is-highlighted::after,
-.contact-card--highlight:hover::after,
-.contact-card--highlight:focus-within::after {
-  opacity: 0.92;
-  animation-play-state: running;
-}
-
-.lookup-card.is-searching::after {
-  opacity: 1;
-  animation-duration: 2.6s;
-}
-
-html.is-page-hidden .lookup-card::after,
-html.is-page-hidden .contact-card--highlight::after,
-html.is-page-hidden .btn-nav-cta::after,
-html.is-page-hidden .btn-primary::after {
-  animation-play-state: paused !important;
-}
-
-/* Viền ánh sáng chạy nhẹ trên nút CTA chính khi hover/focus */
-.btn-nav-cta::after,
-.btn-primary::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1.5px;
-  background: conic-gradient(
-    from var(--cemiar-angle),
-    transparent 0deg,
-    transparent 220deg,
-    rgba(127, 201, 214, 0.5) 280deg,
-    rgba(255, 255, 255, 0.92) 338deg,
-    transparent 360deg
-  );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 180ms var(--ease-out);
-}
-
-.btn-nav-cta:hover::after,
-.btn-nav-cta:focus-visible::after,
-.btn-primary:hover:not(:disabled):not(.is-disabled-soft)::after,
-.btn-primary:focus-visible:not(:disabled):not(.is-disabled-soft)::after {
-  opacity: 1;
-  animation: cemiarBorderSpin 2.6s linear infinite;
-}
-
 /* 9. Interactive Sliding Vertical Rail trong #faq */
 .faq-items-shell {
   position: relative;
@@ -7339,7 +7165,8 @@ html.is-page-hidden .btn-primary::after {
     height: 4.5px;
     top: 9px;
     background: rgba(20, 40, 61, 0.22);
-    transition: background-color 160ms ease, width 160ms ease;
+    transform-origin: center center;
+    transition: background-color 160ms var(--ease-out), transform 160ms var(--ease-out);
   }
 
   .modal-dialog.is-dragging {
@@ -7352,7 +7179,7 @@ html.is-page-hidden .btn-primary::after {
   }
 
   .modal-dialog.is-dragging .modal-header::before {
-    width: 54px;
+    transform: translateX(-50%) scaleX(1.22);
     background: var(--color-primary);
   }
 
@@ -7676,13 +7503,13 @@ html.is-page-hidden .btn-primary::after {
   .guide-card {
     flex: 1 1 0;
     min-width: 0;
-    will-change: flex-grow, transform;
     transition:
-      flex 520ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 280ms var(--ease-out),
-      opacity 380ms var(--ease-out);
+      flex 460ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 340ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 220ms var(--ease-out),
+      background-color 220ms var(--ease-out),
+      opacity 300ms var(--ease-out);
   }
 
   .guide-grid:has(.guide-card:hover) .guide-card:not(:hover),
@@ -8964,38 +8791,31 @@ body {
   border-bottom: 0;
   box-shadow: none;
   padding: 10px var(--mtx-inset-x) 6px;
-  transition: padding 500ms var(--mtx-ease), transform var(--dur-base) var(--mtx-ease);
+  transition: transform var(--dur-base) var(--mtx-ease);
 }
 
 .site-header.is-scrolled {
   background: transparent;
   border-bottom: 0;
   box-shadow: none;
-  padding-top: 8px;
-  padding-bottom: 6px;
 }
 
 .site-header .header-inner {
-  max-width: 1280px;
-  min-height: 70px;
-  padding-inline: 24px;
+  max-width: 1240px;
+  min-height: 64px;
+  padding-inline: 22px;
   border-radius: 16px;
   border: 1px solid transparent;
   background: rgba(255, 255, 255, 0.94);
   box-shadow: none;
   transition:
-    max-width 500ms var(--mtx-ease),
-    min-height 500ms var(--mtx-ease),
-    padding 500ms var(--mtx-ease),
-    background-color 500ms var(--mtx-ease),
-    border-color 500ms var(--mtx-ease),
-    box-shadow 500ms var(--mtx-ease);
+    background-color 260ms var(--mtx-ease),
+    border-color 260ms var(--mtx-ease),
+    box-shadow 260ms var(--mtx-ease),
+    transform 260ms var(--mtx-ease);
 }
 
 .site-header.is-scrolled .header-inner {
-  max-width: 1180px;
-  min-height: 58px;
-  padding-inline: 20px;
   background: rgba(255, 255, 255, 0.98);
   border-color: rgba(20, 40, 61, 0.09);
   box-shadow: var(--mtx-shadow-pill);
@@ -9741,5 +9561,280 @@ body {
   .fanpage-item__arrow svg,
   .stat-card {
     transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Nâng cấp v34 — Hệ thống Motion thống nhất (Unslop + Lucian #083/#439/#251)
+   Đồng bộ 1 đường cong chủ đạo cubic-bezier(0.22, 1, 0.36, 1), 100% GPU-safe
+   ========================================================================== */
+
+:root {
+  --dur-micro: 130ms;
+  --dur-fast: 170ms;
+  --dur-base: 220ms;
+  --dur-reveal: 480ms;
+  --dur-reveal-card: 420ms;
+  --stagger-base: 48ms;
+  --stagger-tight: 38ms;
+  --dist-md: 10px;
+}
+
+/* --- 1. Page Entrance (Hero 4 nhịp gọn, không nháy, không trễ thao tác) --- */
+html.js [data-hero-anim] {
+  animation: cemiarHeroReveal 460ms var(--ease-out) both;
+}
+
+html.js [data-hero-anim="1"] { animation-delay: 0ms; }
+html.js [data-hero-anim="2"] { animation-delay: 48ms; }
+html.js [data-hero-anim="3"] { animation-delay: 96ms; }
+html.js [data-hero-anim="4"] { animation-delay: 144ms; }
+
+/* --- 2. Scroll Reveal & Section Accent Draw-in ---
+   Lucian UX/UI Prompt #251 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#251 */
+html.js .section-header.reveal .section-title::before {
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+  transition: transform 540ms var(--ease-out) 130ms;
+}
+
+html.js .section-header.reveal.is-revealed .section-title::before,
+html.js .section-header.reveal.is-visible .section-title::before {
+  transform: scaleY(1);
+}
+
+html.js .section-header--center.reveal .section-title::after {
+  transform: scaleX(0);
+  transform-origin: 50% 50%;
+  transition: transform 560ms var(--ease-out) 140ms;
+}
+
+html.js .section-header--center.reveal.is-revealed .section-title::after,
+html.js .section-header--center.reveal.is-visible .section-title::after {
+  transform: scaleX(1);
+}
+
+/* Icon bên trong thẻ hội tụ mượt khi khối cha đi vào khung nhìn (không bounce lố) */
+html.js .reveal-group > * .guide-card__icon,
+html.js .reveal-group > * .contact-card__icon,
+html.js .stats-panel.reveal .stat-card__icon {
+  transform: scale(0.86);
+  transition: transform 420ms var(--ease-out) 120ms, background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+
+html.js .reveal-group.is-revealed > * .guide-card__icon,
+html.js .reveal-group.is-visible > * .guide-card__icon,
+html.js .reveal-group.is-revealed > * .contact-card__icon,
+html.js .reveal-group.is-visible > * .contact-card__icon,
+html.js .stats-panel.reveal.is-revealed .stat-card__icon,
+html.js .stats-panel.reveal.is-visible .stat-card__icon {
+  transform: scale(1);
+}
+
+/* --- 3. Loading Queue Bar turning into Completion Progress ---
+   Lucian UX/UI Prompt #083 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#083 */
+.u083-trk.lookup-card__progress {
+  position: absolute;
+  top: 0;
+  left: 28px;
+  right: 28px;
+  height: 3.5px;
+  border-radius: 0 0 4px 4px;
+  background: rgba(22, 138, 155, 0.14);
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+  transition: opacity 220ms var(--ux-ease);
+}
+
+.u083-trk.lookup-card__progress::before,
+.u083-trk.lookup-card__progress::after {
+  display: none;
+}
+
+.u083-trk .u083-seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: inherit;
+  background: var(--ux-accent);
+  opacity: 0;
+  transition: opacity 240ms var(--ux-ease);
+}
+
+.u083-trk .u083-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--ux-mint);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  opacity: 0;
+  transition: transform 320ms var(--ux-ease), opacity 220ms var(--ux-ease);
+}
+
+.lookup-card.is-searching .u083-trk.lookup-card__progress,
+.lookup-card.is-search-done .u083-trk.lookup-card__progress {
+  opacity: 1;
+}
+
+.lookup-card.is-searching .u083-seg,
+.u083-trk--modal .u083-seg {
+  opacity: 1;
+}
+
+.lookup-card.is-searching .u083-seg.a,
+.u083-trk--modal .u083-seg.a {
+  animation: u083-a 1.6s cubic-bezier(0.65, 0.05, 0.35, 1) infinite;
+}
+
+.lookup-card.is-searching .u083-seg.b,
+.u083-trk--modal .u083-seg.b {
+  animation: u083-b 1.6s cubic-bezier(0.25, 0.6, 0.4, 1) 0.55s infinite;
+}
+
+.lookup-card.is-search-done .u083-seg {
+  opacity: 0;
+  animation: none;
+}
+
+.lookup-card.is-search-done .u083-fill {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.u083-trk--modal {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  margin: 2px 0 6px;
+  border-radius: 4px;
+  background: var(--ux-surface-3);
+  overflow: hidden;
+}
+
+@keyframes u083-a {
+  0% { left: -35%; right: 100%; }
+  60% { left: 100%; right: -90%; }
+  100% { left: 100%; right: -90%; }
+}
+
+@keyframes u083-b {
+  0% { left: -200%; right: 100%; }
+  60% { left: 107%; right: -8%; }
+  100% { left: 107%; right: -8%; }
+}
+
+/* --- 4. Skeleton Shimmer & Staggered Card Crossfade Bloom ---
+   Lucian UX/UI Prompt #439 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#439 */
+.skeleton-shimmer,
+.skeleton-line,
+.skeleton-block {
+  background-color: var(--ux-surface-3);
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.78) 50%,
+    transparent 70%
+  );
+  background-size: 220% 100%;
+  background-repeat: no-repeat;
+  animation: u439-sh 1.25s ease-in-out infinite;
+}
+
+.skeleton-shimmer::after,
+.skeleton-line::after,
+.skeleton-block::after {
+  display: none;
+}
+
+@keyframes u439-sh {
+  from { background-position: 130% 0; }
+  to { background-position: -30% 0; }
+}
+
+.program-card.is-card-enter {
+  animation: u439-bloom 380ms var(--ease-out) both;
+  animation-delay: min(calc(var(--card-index, 0) * 42ms), 210ms);
+}
+
+@keyframes u439-bloom {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* --- 5. Micro-interactions & Tactile Feedback (nhất quán 130–180ms) --- */
+.btn-nav-cta,
+.btn-submit,
+.btn-outline-sm,
+.btn-outline-md,
+.btn-hotline-call,
+.btn-result-primary,
+.btn-result-secondary,
+.btn-icon-subtle,
+.mobile-dock__item {
+  transition-timing-function: var(--ease-out);
+}
+
+.btn-nav-cta:active,
+.btn-submit:not(:disabled):not(.is-disabled-soft):active,
+.btn-outline-sm:active,
+.btn-outline-md:active,
+.btn-hotline-call:active,
+.btn-result-primary:active,
+.btn-result-secondary:active,
+.btn-icon-subtle:active,
+.mobile-dock__item:active {
+  transform: scale(0.98);
+  transition-duration: 110ms;
+}
+
+.form-control,
+.directory-search__input,
+.faq-search__input {
+  transition:
+    border-color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out);
+}
+
+/* --- 6. Reduced Motion Safety (tắt hoàn toàn chuyển động, giữ đúng trạng thái cuối) --- */
+@media (prefers-reduced-motion: reduce) {
+  html.js [data-hero-anim],
+  .program-card.is-card-enter,
+  .skeleton-shimmer,
+  .skeleton-line,
+  .skeleton-block,
+  .u083-trk .u083-seg {
+    animation: none !important;
+  }
+
+  .skeleton-shimmer,
+  .skeleton-line,
+  .skeleton-block {
+    background-image: none !important;
+  }
+
+  html.js .section-header.reveal .section-title::before,
+  html.js .section-header--center.reveal .section-title::after,
+  html.js .reveal-group > * .guide-card__icon,
+  html.js .reveal-group > * .contact-card__icon,
+  html.js .stats-panel.reveal .stat-card__icon {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .lookup-card.is-searching .u083-fill,
+  .u083-trk--modal .u083-fill {
+    opacity: 0.7;
+    transform: scaleX(0.45);
+    background: var(--ux-accent);
   }
 }

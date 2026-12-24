@@ -47,7 +47,7 @@
    rel="stylesheet"
  />
  <script>document.documentElement.classList.add('js');</script>
- <link rel="stylesheet" href="./styles.css?v=20261224-v33" />
+ <link rel="stylesheet" href="./styles.css?v=20261224-v34" />
 </head>
 <body>
  <noscript>
@@ -220,7 +220,12 @@
          <div class="lookup-frame__backdrop" aria-hidden="true"></div>
 
          <div id="lookup-card" class="lookup-card">
-           <div class="lookup-card__progress" aria-hidden="true"></div>
+           <!-- Lucian UX/UI Prompt #083 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#083 -->
+           <div class="ux u083-trk lookup-card__progress" aria-hidden="true">
+             <span class="u083-seg a"></span>
+             <span class="u083-seg b"></span>
+             <span class="u083-fill"></span>
+           </div>
            <span id="lookup-status-live" class="sr-only" aria-live="polite" aria-atomic="true"></span>
            <span class="lookup-card__corner lookup-card__corner--tl" aria-hidden="true"></span>
            <span class="lookup-card__corner lookup-card__corner--tr" aria-hidden="true"></span>
@@ -1102,6 +1107,6 @@
  </button>
 
  <script src="./config.js?v=20261216" defer></script>
- <script src="./app.js?v=20261224-v32" defer></script>
+ <script src="./app.js?v=20261224-v34" defer></script>
 </body>
 </html>
