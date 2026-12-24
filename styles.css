@@ -14158,125 +14158,154 @@ body {
 }
 
 /* ==========================================================================
-   Nâng cấp v47 — Tăng +20% cỡ Hero Title, Gradient chuyển động vô hạn cho
-   "GIẤY CHỨNG NHẬN ĐIỆN TỬ" & Mở rộng tỉ lệ họa tiết nền Hero
+   Nâng cấp v49 — Tinh gọn Hero Data Stream (hiệu ứng duy nhất tại Hero),
+   Bỏ đường kẻ phân cách Hero–Lookup, Nâng tầm khung THÔNG TIN TRA CỨU,
+   Tối ưu toàn diện Di động (320–767px), Typography (Google Sans Flex) & Animation
    ========================================================================== */
+
+/* --- 1. Typography Tokens & Visual Hierarchy (Google Sans Flex cho tiếng Việt) --- */
+:root {
+  --type-ls-display-pre: 0.072em;
+  --type-ls-display: 0.026em;
+  --type-ls-heading: 0.008em;
+  --type-ls-heading-caps: 0.026em;
+  --type-ls-subhead: 0.01em;
+  --type-ls-bold: 0.012em;
+  --type-ls-cta: 0.016em;
+  --type-ls-body: 0em;
+  --type-ls-caption: 0em;
+}
+
+.brand-org {
+  font-size: 0.6875rem;
+  letter-spacing: 0.014em;
+  line-height: 1.28;
+}
+
+.brand-system {
+  font-size: 0.88rem;
+  letter-spacing: 0.016em;
+  line-height: 1.24;
+}
+
+@media (max-width: 1360px) and (min-width: 1201px) {
+  .brand-org {
+    font-size: 0.64rem;
+  }
+
+  .brand-system {
+    font-size: 0.82rem;
+  }
+}
+
+/* --- 2. Zero-Flow Sticky Header (loại bỏ hoàn toàn khoảng trắng kẹt phía trên Hero trên di động) --- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  height: 0;
+  overflow: visible;
+  padding: 0 calc(var(--mtx-inset-x) + 12px);
+  margin-bottom: 0;
+  background: transparent;
+  border-bottom: 0;
+  box-shadow: none;
+  pointer-events: none;
+  transition:
+    padding 500ms var(--mtx-ease),
+    transform 420ms var(--mtx-ease);
+}
+
+.site-header.is-scroll-hidden {
+  transform: translate3d(0, -140px, 0);
+}
+
+.site-header.is-scrolled,
+.site-header.is-nav-open {
+  padding: 0 var(--mtx-inset-x);
+}
+
+.site-header .header-inner {
+  position: relative;
+  margin-top: 0;
+  top: 22px;
+  transition:
+    top 500ms var(--mtx-ease),
+    max-width 500ms var(--mtx-ease),
+    min-height 500ms var(--mtx-ease),
+    padding-inline 500ms var(--mtx-ease),
+    background-color 420ms var(--mtx-ease),
+    border-color 420ms var(--mtx-ease),
+    box-shadow 420ms var(--mtx-ease);
+}
+
+.site-header.is-scrolled .header-inner,
+.site-header.is-nav-open .header-inner {
+  top: 10px;
+}
+
+/* Ẩn hoàn toàn thanh tiến trình cuộn trên header (đã thay bằng vòng đọc #450 ở nút về đầu trang) */
+.site-header .header-progress,
+.site-header.is-scrolled .header-progress {
+  display: none !important;
+}
+
+/* --- 3. Hero Section: Chỉ giữ vòng quỹ đạo Hero Data Stream, bỏ toàn bộ chuyển động & đường phân cách thừa --- */
+#hero.hero-stage {
+  margin-top: 16px;
+  padding-top: 136px;
+  padding-bottom: 84px;
+  min-height: clamp(580px, 76vh, 740px);
+}
+
+/* Loại bỏ dải tối đè dưới đáy Hero để chuyển tiếp sang khu vực tra cứu mượt và sạch */
+#hero.hero-stage::after {
+  display: none;
+}
+
+/* Tắt toàn bộ hiệu ứng chuyển động khác trong Hero để chỉ giữ duy nhất vòng quỹ đạo Data Stream */
+html.js #hero [data-hero-anim] {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
 
 #hero .hero-content {
   max-width: 980px;
 }
 
 #hero .hero-title__prefix {
-  font-size: clamp(1.58rem, 2.64vw, 2.28rem);
-}
-
-@keyframes heroTitleFlow {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
+  font-size: clamp(1.52rem, 2.55vw, 2.22rem);
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: var(--type-ls-display-pre);
+  color: var(--type-ink-dark-primary);
 }
 
 #hero .hero-title__accent {
-  font-size: clamp(2.4rem, 4.8vw, 3.9rem);
-  background: linear-gradient(
-    110deg,
-    #93f3ff 0%,
-    #e7fdff 24%,
-    #00c7f6 50%,
-    #93f3ff 76%,
-    #e7fdff 100%
-  );
-  background-size: 240% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: #93f3ff;
-  animation: heroTitleFlow 7s ease-in-out infinite;
-  animation-play-state: paused;
+  font-size: clamp(2.34rem, 4.6vw, 3.82rem);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: var(--type-ls-display);
+  background: none !important;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: var(--pal-cyan-bright);
+  color: var(--pal-cyan-bright);
+  animation: none !important;
 }
 
-#hero.is-in-view .hero-title__accent {
-  animation-play-state: running;
+#hero .hero-lead {
+  letter-spacing: 0.004em;
+  line-height: 1.72;
 }
 
-html.is-page-hidden #hero .hero-title__accent {
-  animation-play-state: paused !important;
+#hero .hero-sublead {
+  letter-spacing: 0.004em;
+  line-height: 1.68;
 }
 
-/* Mở rộng kích thước bộ 3 họa tiết trang trí ở Hero để tạo độ đầy & chiều sâu */
-#hero .hero-seal-svg--right {
-  width: 740px;
-  height: 740px;
-  top: -150px;
-  right: -175px;
-  opacity: 0.48;
-}
-
-#hero .hero-guilloche-svg {
-  width: 480px;
-  height: 480px;
-  left: -135px;
-  bottom: -125px;
-  opacity: 0.38;
-}
-
-#hero .hero-contour-svg {
-  height: 260px;
-  opacity: 0.52;
-}
-
-@media (max-width: 767px) {
-  #hero .hero-title__prefix {
-    font-size: clamp(1.25rem, 5.15vw, 1.54rem);
-  }
-
-  #hero .hero-title__accent {
-    font-size: clamp(1.88rem, 7.9vw, 2.45rem);
-  }
-
-  #hero .hero-seal-svg--right {
-    width: 420px;
-    height: 420px;
-    top: -95px;
-    right: -135px;
-    opacity: 0.4;
-  }
-
-  #hero .hero-guilloche-svg {
-    width: 280px;
-    height: 280px;
-    left: -88px;
-    bottom: -78px;
-    opacity: 0.3;
-  }
-
-  #hero .hero-contour-svg {
-    height: 195px;
-    opacity: 0.42;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #hero .hero-title__accent {
-    animation: none !important;
-    background: none;
-    -webkit-text-fill-color: #93f3ff;
-    color: #93f3ff;
-  }
-}
-
-/* ==========================================================================
-   Nâng cấp v48 — Hiệu ứng Vòng quỹ đạo Hero Data Stream (học từ voyc.ai)
-   + Nhịp thở đồng tâm Section 3 (statement__swell) + Tinh chỉnh độ nổi thẻ
-   ========================================================================== */
-
-/* --- 1. Voyc Hero Data Stream: Vòng quỹ đạo đối xứng + Radial Mask + Hào quang dịu --- */
+/* Vòng quỹ đạo Hero Data Stream căn tâm tuyệt đối & cân đối trái – phải – trên – dưới */
 .hero-stream {
   position: absolute;
   inset: 0;
@@ -14285,69 +14314,220 @@ html.is-page-hidden #hero .hero-title__accent {
   z-index: 0;
 }
 
-.hero-stream__glow {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: min(560px, 68vw);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(
-    closest-side,
-    rgba(0, 199, 246, 0.16) 0%,
-    rgba(22, 138, 155, 0.08) 48%,
-    rgba(0, 50, 66, 0) 100%
-  );
-  opacity: 0.78;
-}
-
 .hero-stream__canvas {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  /* Radial mask chuẩn Voyc: làm mờ vùng trung tâm sau chữ & mép ngoài để chữ cực kỳ rõ nét */
   -webkit-mask-image: radial-gradient(
-    ellipse 74% 78% at 50% 50%,
-    rgba(0, 0, 0, 0.14) 0%,
-    rgba(0, 0, 0, 0.35) 26%,
+    ellipse 78% 82% at 50% 50%,
+    rgba(0, 0, 0, 0.12) 0%,
+    rgba(0, 0, 0, 0.34) 26%,
     rgba(0, 0, 0, 0.96) 54%,
-    rgba(0, 0, 0, 0.92) 76%,
-    rgba(0, 0, 0, 0) 96%
+    rgba(0, 0, 0, 0.9) 78%,
+    rgba(0, 0, 0, 0) 97%
   );
   mask-image: radial-gradient(
-    ellipse 74% 78% at 50% 50%,
-    rgba(0, 0, 0, 0.14) 0%,
-    rgba(0, 0, 0, 0.35) 26%,
+    ellipse 78% 82% at 50% 50%,
+    rgba(0, 0, 0, 0.12) 0%,
+    rgba(0, 0, 0, 0.34) 26%,
     rgba(0, 0, 0, 0.96) 54%,
-    rgba(0, 0, 0, 0.92) 76%,
-    rgba(0, 0, 0, 0) 96%
+    rgba(0, 0, 0, 0.9) 78%,
+    rgba(0, 0, 0, 0) 97%
   );
 }
 
 .hero-stream__svg {
-  width: 108%;
-  height: 108%;
-  min-width: 1180px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  height: 100%;
+  min-width: 1120px;
   display: block;
 }
 
 .hero-stream__node {
-  filter: drop-shadow(0 0 6px rgba(147, 243, 255, 0.82));
+  filter: drop-shadow(0 0 4px rgba(147, 243, 255, 0.72));
 }
 
-/* Cân chỉnh nhẹ 2 lớp nền cũ ở Hero để nhường độ sâu cho vòng quỹ đạo Data Stream */
-#hero .hero-seal-svg--right {
-  opacity: 0.28;
+/* --- 4. Bỏ đường thẳng đậm phân cách Hero–Lookup & Nâng tầm nổi bật khung THÔNG TIN TRA CỨU --- */
+.section-lookup {
+  padding: 56px 0 36px;
 }
 
-#hero .hero-guilloche-svg {
-  opacity: 0.24;
+/* Khắc phục kế thừa width/height 180px từ .section-white::before để lưới vi chấm phủ đều toàn section */
+.section-lookup::before {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: auto;
+  height: auto;
+  opacity: 1;
 }
 
-/* --- 2. Nhịp thở đồng tâm (Voyc Section 3 statement__swell) cho vòng tròn #lookup & #contact --- */
+/* Khay kiến trúc kép màu Mint (#E6F4F1) + viền Sage (#BAD3CC) làm nổi bật hẳn khung tra cứu trên nền trắng */
+.section-lookup .lookup-frame {
+  max-width: 940px;
+  padding: 10px;
+  border-radius: 30px;
+  background-color: var(--pal-mint-surface);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(0, 50, 66, 0.022) 0,
+    rgba(0, 50, 66, 0.022) 1px,
+    transparent 1px,
+    transparent 12px
+  );
+  border: 1px solid var(--pal-sage);
+  box-shadow: 0 24px 56px -34px rgba(0, 50, 66, 0.22);
+}
+
+/* Nested radius chuẩn: 30px (khay ngoài) - 10px (padding) = 20px (thẻ trong) */
+.section-lookup .lookup-card {
+  border: 1.5px solid rgba(22, 138, 155, 0.34);
+  border-radius: 20px;
+  background: var(--color-white);
+  padding: 0 38px 34px;
+  overflow: hidden;
+  box-shadow:
+    0 2px 6px rgba(0, 50, 66, 0.045),
+    0 16px 36px -22px rgba(0, 50, 66, 0.16);
+  transition:
+    border-color 320ms var(--mtx-ease),
+    box-shadow 360ms var(--mtx-ease);
+}
+
+/* Bỏ hẳn đường thẳng đậm phía trên thẻ tra cứu (phân cách giữa Hero và khu vực tra cứu) */
+.section-lookup .lookup-card::before {
+  display: none !important;
+}
+
+.section-lookup .lookup-card:focus-within {
+  border-color: var(--pal-teal);
+  box-shadow:
+    0 0 0 3px rgba(22, 138, 155, 0.14),
+    0 22px 46px -22px rgba(0, 50, 66, 0.22);
+}
+
+/* Thanh tiến trình #083 nằm phẳng mép trên thẻ, chỉ hiện khi đang tra cứu */
+.section-lookup .u083-trk.lookup-card__progress {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3.5px;
+  border-radius: 0;
+}
+
+/* Dải đầu thẻ #E7FDFF tinh tế nhấn mạnh cụm THÔNG TIN TRA CỨU */
+.section-lookup .lookup-card__header {
+  margin: 0 -38px 28px;
+  padding: 24px 68px 20px;
+  background: linear-gradient(180deg, var(--pal-ice) 0%, #f5fcfd 100%);
+  border-bottom: 1px solid rgba(22, 138, 155, 0.18);
+}
+
+.section-lookup .lookup-card__header .btn-icon-subtle {
+  top: 50%;
+  right: 20px;
+  transform: translateY(-50%);
+  background: var(--color-white);
+  border: 1px solid var(--pal-sage);
+  color: var(--pal-teal-dark);
+  transition:
+    background-color 220ms var(--mtx-ease),
+    border-color 220ms var(--mtx-ease),
+    color 220ms var(--mtx-ease),
+    transform 220ms var(--mtx-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .section-lookup .lookup-card__header .btn-icon-subtle:hover {
+    background: var(--pal-deep);
+    border-color: var(--pal-deep);
+    color: var(--color-white);
+  }
+}
+
+.section-lookup .lookup-card__header .btn-icon-subtle:active {
+  transform: translateY(-50%) scale(0.95);
+}
+
+.section-lookup .lookup-card__kicker {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--color-white);
+  border: 1px solid var(--pal-sage);
+  color: var(--pal-teal-dark);
+  margin-bottom: 8px;
+}
+
+.section-lookup .lookup-card__title {
+  font-size: clamp(1.32rem, 1.85vw, 1.56rem);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: var(--type-ls-heading-caps);
+  color: var(--pal-deep);
+}
+
+/* Tăng tương phản thị giác cho số bước & ô nhập liệu trong khung tra cứu */
+.section-lookup .step-pill {
+  background: var(--pal-deep);
+  color: var(--color-white);
+  border-color: var(--pal-deep);
+}
+
+.section-lookup .form-control {
+  background: var(--color-white);
+  border-color: rgba(0, 50, 66, 0.22);
+}
+
+.section-lookup .form-control:hover:not(:disabled) {
+  border-color: var(--pal-teal);
+}
+
+.section-lookup .form-control:disabled {
+  background: var(--pal-mint-surface);
+  border-color: var(--pal-sage);
+  color: var(--pal-dust-slate);
+}
+
+/* Chống mũi tên dropdown đè chữ & che kín hoàn toàn tới mép phải viền trên mọi trình duyệt */
+.section-lookup .form-select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: none;
+  padding: 12px 50px 12px 44px;
+}
+
+.select-caret {
+  right: 2px;
+  width: 44px;
+  height: calc(100% - 4px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px 0 12px;
+  border-radius: 0 10px 10px 0;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, #ffffff 30%, #ffffff 100%);
+}
+
+.select-caret svg {
+  width: 17px;
+  height: 17px;
+}
+
+.select-wrapper:has(.form-select:disabled) .select-caret {
+  background: linear-gradient(
+    90deg,
+    rgba(230, 244, 241, 0) 0%,
+    var(--pal-mint-surface) 30%,
+    var(--pal-mint-surface) 100%
+  );
+}
+
+/* --- 5. Nhịp thở đồng tâm cho vòng nền #lookup & #contact + Elevated Hairline Cards --- */
 @keyframes voycRingSwell {
   0%, 100% {
     opacity: 0.42;
@@ -14385,7 +14565,6 @@ html.is-page-hidden .section-deco-orbit--contact circle {
   animation-play-state: paused !important;
 }
 
-/* --- 3. Voyc Elevated Hairline Card Polish (viền mảnh sắc + bóng nghỉ nhẹ có chiều sâu) --- */
 .program-card,
 .stat-card,
 #result-modal .result-item {
@@ -14393,32 +14572,278 @@ html.is-page-hidden .section-deco-orbit--contact circle {
   box-shadow: 0 3px 6px rgba(0, 50, 66, 0.045);
 }
 
-/* --- 4. Responsive & Reduced Motion --- */
+/* Chuẩn hóa nhịp phản hồi nút bấm & liên kết theo 1 đường cong duy nhất --mtx-ease */
+.btn-primary:active:not(:disabled),
+.btn-nav-cta:active,
+.btn-hero-cta:active,
+.btn-hotline-call:active,
+#result-modal .btn-result-primary:active,
+#result-modal .btn-result-secondary:active,
+#result-modal .btn-result-copy:active {
+  transform: scale(0.98);
+  transition-duration: 120ms;
+}
+
+/* --- 6. Responsive Tablet & Mobile Audit Fixes (<= 1200px, <= 767px, <= 480px, <= 360px) --- */
+@media (max-width: 1200px) {
+  .site-header {
+    padding: 0 calc(var(--mtx-inset-x) + 8px);
+  }
+
+  .site-header.is-scrolled,
+  .site-header.is-nav-open {
+    padding: 0 var(--mtx-inset-x);
+  }
+
+  .site-header .header-inner {
+    margin-top: 0;
+    top: 16px;
+    min-height: 60px;
+    padding-inline: 14px;
+  }
+
+  /* Nền trắng đặc hoàn toàn trên <=1200px để tuyệt đối không bị lộ chữ Hero phía sau */
+  .site-header.is-scrolled .header-inner,
+  .site-header.is-nav-open .header-inner {
+    margin-top: 0;
+    top: 8px;
+    background: var(--color-white);
+    border-color: rgba(0, 50, 66, 0.14);
+    box-shadow: 0 12px 32px -16px rgba(0, 50, 66, 0.34);
+  }
+
+  #hero.hero-stage {
+    margin-top: 10px;
+    padding-top: 112px;
+  }
+}
+
 @media (max-width: 980px) {
   .hero-stream__svg {
-    width: 170%;
-    height: 115%;
-    min-width: 780px;
+    width: 132%;
+    height: 100%;
+    min-width: 740px;
   }
 }
 
 @media (max-width: 767px) {
-  .hero-stream__svg {
-    width: 210%;
-    height: 115%;
-    min-width: 680px;
+  /* Header di động luôn nằm gọn bên trong sân khấu tối #hero ở đầu trang, chuyển trắng đặc khi cuộn */
+  .site-header {
+    padding:
+      0
+      max(18px, calc(env(safe-area-inset-right, 0px) + 6px))
+      0
+      max(18px, calc(env(safe-area-inset-left, 0px) + 6px));
   }
 
-  .hero-stream__glow {
-    width: 82vw;
-    opacity: 0.6;
+  .site-header.is-scrolled,
+  .site-header.is-nav-open {
+    padding:
+      0
+      max(12px, env(safe-area-inset-right, 0px))
+      0
+      max(12px, env(safe-area-inset-left, 0px));
+  }
+
+  .site-header .header-inner {
+    margin-top: 0;
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    min-height: 56px;
+    padding: 8px 10px;
+    border-radius: 14px;
+  }
+
+  .site-header.is-scrolled .header-inner,
+  .site-header.is-nav-open .header-inner {
+    margin-top: 0;
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    min-height: 56px;
+    padding: 8px 12px;
+    border-radius: 14px;
+    background: var(--color-white);
+    border-color: rgba(0, 50, 66, 0.15);
+    box-shadow: 0 10px 28px -14px rgba(0, 50, 66, 0.36);
+  }
+
+  .site-header .brand-picture {
+    padding: 3px 6px;
+    border-radius: 8px;
+  }
+
+  .brand-logo {
+    height: 24px;
+  }
+
+  .brand-org {
+    font-size: 0.625rem;
+    line-height: 1.24;
+    letter-spacing: 0.008em;
+  }
+
+  .brand-system {
+    font-size: 0.76rem;
+    line-height: 1.22;
+    letter-spacing: 0.012em;
+  }
+
+  /* Hero di động thoáng phía trên, vòng Data Stream ôm nhẹ 2 bên không đè chữ */
+  #hero.hero-stage {
+    margin-top: calc(8px + env(safe-area-inset-top, 0px));
+    padding-top: 118px;
+    padding-bottom: 52px;
+    min-height: auto;
+  }
+
+  #hero .hero-title__prefix {
+    font-size: clamp(1.12rem, 4.4vw, 1.4rem);
+    letter-spacing: 0.056em;
+  }
+
+  #hero .hero-title__accent {
+    font-size: clamp(1.72rem, 7vw, 2.26rem);
+    line-height: 1.22;
+    letter-spacing: 0.02em;
+  }
+
+  .hero-stream__canvas {
+    -webkit-mask-image: radial-gradient(
+      ellipse 88% 80% at 50% 50%,
+      rgba(0, 0, 0, 0.08) 0%,
+      rgba(0, 0, 0, 0.24) 32%,
+      rgba(0, 0, 0, 0.88) 64%,
+      rgba(0, 0, 0, 0) 98%
+    );
+    mask-image: radial-gradient(
+      ellipse 88% 80% at 50% 50%,
+      rgba(0, 0, 0, 0.08) 0%,
+      rgba(0, 0, 0, 0.24) 32%,
+      rgba(0, 0, 0, 0.88) 64%,
+      rgba(0, 0, 0, 0) 98%
+    );
+  }
+
+  .hero-stream__svg {
+    width: 152%;
+    height: 100%;
+    min-width: 0;
   }
 
   .hero-stream__node {
     filter: none;
   }
+
+  /* Khung THÔNG TIN TRA CỨU nổi bật, gọn và thoáng trên điện thoại */
+  .section-lookup {
+    padding: 32px 0 20px;
+  }
+
+  .section-lookup .lookup-frame {
+    padding: 6px;
+    border-radius: 24px;
+    box-shadow: 0 18px 40px -28px rgba(0, 50, 66, 0.2);
+  }
+
+  .section-lookup .lookup-card {
+    padding: 0 16px 22px;
+    border-radius: 18px;
+  }
+
+  .section-lookup .lookup-card__header {
+    margin: 0 -16px 20px;
+    padding: 18px 56px 16px 16px;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .section-lookup .lookup-card__title-wrap {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .section-lookup .lookup-card__header .btn-icon-subtle {
+    right: 12px;
+    width: 42px;
+    height: 42px;
+  }
+
+  .section-lookup .lookup-card__kicker {
+    font-size: 0.65rem;
+    padding: 3px 10px;
+    margin-bottom: 6px;
+  }
+
+  .section-lookup .lookup-card__title {
+    font-size: 1.14rem;
+    letter-spacing: 0.022em;
+  }
+
+  .section-lookup .form-input {
+    padding: 12px 46px 12px 44px;
+  }
+
+  /* Thanh điều hướng đáy: hiển thị trọn vẹn chữ "Chương trình" không cắt dấu ... */
+  .mobile-dock {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.34fr) minmax(0, 0.9fr) minmax(0, 0.86fr);
+    gap: 2px;
+    padding: 5px;
+  }
+
+  .mobile-dock__item {
+    min-height: 48px;
+    padding: 6px 2px;
+    font-size: 0.65rem;
+    letter-spacing: 0;
+  }
+
+  .site-footer {
+    margin-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
+@media (max-width: 480px) {
+  #hero.hero-stage {
+    padding-top: 124px;
+  }
+
+  /* Giữ hiển thị nhãn "Đang mở tra cứu" gọn trên dòng đầu của Ticker thay vì ẩn mất thông tin */
+  #hero .hero-ticker__label {
+    display: inline-flex;
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+  }
+
+  .brand-logo {
+    height: 22px;
+  }
+
+  .brand-org {
+    font-size: 0.59rem;
+  }
+
+  .brand-system {
+    font-size: 0.71rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .brand-logo {
+    height: 20px;
+  }
+
+  .brand-org {
+    font-size: 0.56rem;
+  }
+
+  .brand-system {
+    font-size: 0.67rem;
+  }
+
+  .mobile-dock__item {
+    font-size: 0.61rem;
+  }
+}
+
+/* --- 7. Reduced Motion toàn cục --- */
 @media (prefers-reduced-motion: reduce) {
   .hero-stream__nodes {
     display: none;
@@ -14427,5 +14852,12 @@ html.is-page-hidden .section-deco-orbit--contact circle {
   .section-deco-rings--lookup circle,
   .section-deco-orbit--contact circle {
     animation: none !important;
+  }
+
+  .site-header,
+  .site-header .header-inner,
+  .section-lookup .lookup-card,
+  .section-lookup .lookup-card__header .btn-icon-subtle {
+    transition: none !important;
   }
 }

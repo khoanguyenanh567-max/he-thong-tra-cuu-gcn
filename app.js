@@ -3839,7 +3839,8 @@
         els.header.classList.remove('is-scroll-hidden');
         document.documentElement.classList.remove('header-is-hidden');
       }
-      const headerBottom = Math.max(0, Math.round(els.header.getBoundingClientRect().bottom));
+      const headerBox = els.header.querySelector('.header-inner') || els.header;
+      const headerBottom = Math.max(58, Math.round(headerBox.getBoundingClientRect().bottom));
       document.documentElement.style.setProperty('--nav-drawer-top', headerBottom + 'px');
     }
     if (state.navBackdropTimer) {
