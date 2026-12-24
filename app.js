@@ -85,7 +85,6 @@
     navBackdropTimer: null,
     navBackdropFrame: null,
     revealObserver: null,
-    ambientObserver: null,
     navListObserver: null,
     clickFeedbackTimers: new WeakMap(),
     urlParamApplied: false,
@@ -119,7 +118,6 @@
 
   const els = {
     header: document.getElementById('site-header'),
-    scrollProgress: document.getElementById('scroll-progress'),
     navToggle: document.getElementById('nav-toggle'),
     navMenu: document.getElementById('nav-menu'),
     navBackdrop: document.getElementById('nav-backdrop'),
@@ -179,10 +177,6 @@
     faqStageQuestion: document.getElementById('faq-stage-question'),
     faqStageAnswer: document.getElementById('faq-stage-answer'),
     faqConnectorNode: document.getElementById('faq-connector-node'),
-    guideSection: document.getElementById('guide'),
-    guideBlueprint: document.getElementById('guide-blueprint'),
-    siteFooter: document.getElementById('site-footer'),
-    footerBlueprint: document.getElementById('footer-blueprint'),
 
     toastContainer: document.getElementById('toast-container'),
     mobileDock: document.getElementById('mobile-bottom-dock'),
@@ -346,8 +340,8 @@
     icon.className = 'toast__icon';
     icon.setAttribute('aria-hidden', 'true');
     icon.innerHTML = isError
-      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>'
-      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>';
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>';
 
     const text = document.createElement('span');
     text.className = 'toast__text';
@@ -358,7 +352,7 @@
     closeBtn.className = 'toast__close';
     closeBtn.setAttribute('aria-label', 'Đóng thông báo');
     closeBtn.innerHTML =
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
       '<line x1="18" y1="6" x2="6" y2="18"></line>' +
       '<line x1="6" y1="6" x2="18" y2="18"></line>' +
       '</svg>';
@@ -531,8 +525,8 @@
     icon.setAttribute('aria-hidden', 'true');
     icon.innerHTML =
       type === 'warning'
-        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>'
-        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>';
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>';
 
     const text = document.createElement('span');
     text.textContent = message;
@@ -1038,7 +1032,7 @@
     icon.className = 'program-card__icon';
     icon.setAttribute('aria-hidden', 'true');
     icon.innerHTML =
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
       '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>' +
       '<polyline points="14 2 14 8 20 8"></polyline>' +
       '<line x1="16" y1="13" x2="8" y2="13"></line>' +
@@ -1102,7 +1096,7 @@
     arrow.className = 'program-card__arrow';
     arrow.setAttribute('aria-hidden', 'true');
     arrow.innerHTML =
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
       '<line x1="5" y1="12" x2="19" y2="12"></line>' +
       '<polyline points="12 5 19 12 12 19"></polyline>' +
       '</svg>';
@@ -2023,7 +2017,7 @@
     }
     if (iconType === 'success') {
       return (
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
         '<circle class="svg-check-circle" cx="12" cy="12" r="9.5"></circle>' +
         '<polyline class="svg-check-mark" points="7.8 12.3 10.7 15.2 16.4 9.2"></polyline>' +
         '</svg>'
@@ -2031,7 +2025,7 @@
     }
     if (iconType === 'not_found') {
       return (
-        '<svg class="svg-notfound-loupe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' +
+        '<svg class="svg-notfound-loupe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
         '<circle cx="11" cy="11" r="7"></circle>' +
         '<line x1="20" y1="20" x2="16.2" y2="16.2"></line>' +
         '</svg>'
@@ -2039,7 +2033,7 @@
     }
     if (iconType === 'warning') {
       return (
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
         '<circle cx="12" cy="12" r="10"></circle>' +
         '<line x1="12" y1="8" x2="12" y2="12"></line>' +
         '<line x1="12" y1="16" x2="12.01" y2="16"></line>' +
@@ -2048,7 +2042,7 @@
     }
     if (iconType === 'error') {
       return (
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
         '<circle cx="12" cy="12" r="10"></circle>' +
         '<line x1="15" y1="9" x2="9" y2="15"></line>' +
         '<line x1="9" y1="9" x2="15" y2="15"></line>' +
@@ -2056,7 +2050,7 @@
       );
     }
     return (
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
       '<circle cx="12" cy="12" r="10"></circle>' +
       '<line x1="12" y1="16" x2="12" y2="12"></line>' +
       '<line x1="12" y1="8" x2="12.01" y2="8"></line>' +
@@ -2304,7 +2298,7 @@
   function renderSearchSkeletonModal(programName, queriedName) {
     clearSearchLoadingTimers();
     clearErrorCountdownTimer();
-    setModalHeader('ĐANG TRA CỨU', 'loading', 'Đang tìm kiếm giấy chứng nhận...', 'loading');
+    setModalHeader('Đang tra cứu', 'loading', 'Đang tìm kiếm giấy chứng nhận...', 'loading');
     swapModalBodySmoothly(function () {
       els.resultModalBody.innerHTML = '';
 
@@ -2423,7 +2417,7 @@
     icon.className = 'result-note-box__icon';
     icon.setAttribute('aria-hidden', 'true');
     icon.innerHTML =
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
       '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>' +
       '<line x1="12" y1="9" x2="12" y2="13"></line>' +
       '<line x1="12" y1="17" x2="12.01" y2="17"></line>' +
@@ -2521,8 +2515,8 @@
     iconWrap.className = 'result-item__icon';
     iconWrap.setAttribute('aria-hidden', 'true');
     iconWrap.innerHTML = isPdf
-      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>'
-      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>';
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>';
 
     const infoWrap = document.createElement('div');
     infoWrap.className = 'result-item__info';
@@ -2558,12 +2552,14 @@
       chipsWrap.appendChild(sizeChip);
     }
 
-    const matchReason = typeof match.matchReason === 'string' ? match.matchReason.trim() : '';
+    const rawMatchReason = typeof match.matchReason === 'string' ? match.matchReason.trim() : '';
+    const matchReason =
+      rawMatchReason === 'Tên tệp có kèm thông tin bổ sung (lớp/MSSV)' ? '' : rawMatchReason;
     if (isExactMatch && !matchReason) {
       const verifiedChip = document.createElement('span');
       verifiedChip.className = 'result-chip result-chip--verified';
       verifiedChip.innerHTML =
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         '<polyline points="20 6 9 17 4 12"></polyline>' +
         '</svg><span>Khớp chính xác</span>';
       chipsWrap.appendChild(verifiedChip);
@@ -2577,7 +2573,7 @@
       const reasonEl = document.createElement('span');
       reasonEl.className = 'result-item__reason';
       reasonEl.innerHTML =
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         '<circle cx="12" cy="12" r="10"></circle>' +
         '<line x1="12" y1="16" x2="12" y2="12"></line>' +
         '<line x1="12" y1="8" x2="12.01" y2="8"></line>' +
@@ -2601,7 +2597,7 @@
       viewLink.rel = 'noopener noreferrer';
       viewLink.className = prioritizeView ? 'btn-result-primary' : 'btn-result-secondary';
       viewLink.innerHTML =
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>' +
         '<circle cx="12" cy="12" r="3"></circle>' +
         '</svg><span>Xem bản gốc</span>';
@@ -2618,7 +2614,7 @@
       downloadLink.rel = 'noopener noreferrer';
       downloadLink.className = prioritizeView ? 'btn-result-secondary' : 'btn-result-primary';
       downloadLink.innerHTML =
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>' +
         '<polyline points="7 10 12 15 17 10"></polyline>' +
         '<line x1="12" y1="15" x2="12" y2="3"></line>' +
@@ -2639,12 +2635,12 @@
       copyBtn.type = 'button';
       copyBtn.className = 'btn-result-copy';
       const copyIconSvg =
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>' +
         '<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>' +
         '</svg>';
       const copiedIconSvg =
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         '<polyline points="20 6 9 17 4 12"></polyline>' +
         '</svg>';
       copyBtn.innerHTML =
@@ -2749,7 +2745,7 @@
     }
 
     const titleText = formatFoundCountTitle(matches.length);
-    setModalHeader('TRA CỨU THÀNH CÔNG', 'success', titleText, 'success');
+    setModalHeader('Tra cứu thành công', 'success', titleText, 'success');
     swapModalBodySmoothly(function () {
       els.resultModalBody.innerHTML = '';
 
@@ -2841,7 +2837,7 @@
     const titleText = hasMore
       ? 'Tìm thấy ' + totalMatches + ' kết quả (đang hiển thị ' + matches.length + '/' + totalMatches + ')'
       : formatFoundCountTitle(matches.length);
-    setModalHeader('TRA CỨU THÀNH CÔNG', 'success', titleText, 'success');
+    setModalHeader('Tra cứu thành công', 'success', titleText, 'success');
     swapModalBodySmoothly(function () {
       els.resultModalBody.innerHTML = '';
 
@@ -3049,7 +3045,7 @@
   function renderNotFound(data, programName, queriedName) {
     const isEmptyProgram = Boolean(data && data.emptyProgram === true);
     if (isEmptyProgram) {
-      setModalHeader('CHƯA CẬP NHẬT', 'info', 'Chương trình chưa có giấy chứng nhận', 'info');
+      setModalHeader('Chưa cập nhật', 'info', 'Chương trình chưa có giấy chứng nhận', 'info');
       swapModalBodySmoothly(function () {
         els.resultModalBody.innerHTML = '';
 
@@ -3116,7 +3112,7 @@
       return;
     }
 
-    setModalHeader('TRA CỨU THẤT BẠI', 'warning', 'Không tìm thấy giấy chứng nhận phù hợp', 'not_found');
+    setModalHeader('Không tìm thấy', 'warning', 'Không tìm thấy giấy chứng nhận phù hợp', 'not_found');
     swapModalBodySmoothly(function () {
       els.resultModalBody.innerHTML = '';
 
@@ -3202,26 +3198,16 @@
       }
     });
 
-    const queryHasDiacriticsForAction = hasVietnameseDiacritics(queriedName);
-    const accentlessCandidate = queryHasDiacriticsForAction ? normalizeText(queriedName) : '';
     renderModalFooter(
-      accentlessCandidate
-        ? {
-            label: 'Thử tra cứu không dấu',
-            keepOpen: true,
-            onClick: function () {
-              performSearch({ fromModalRetry: true, nameOverride: accentlessCandidate });
-            },
+      {
+        label: 'Tra cứu khác',
+        onClick: function () {
+          if (els.fullnameInput) {
+            els.fullnameInput.focus();
+            els.fullnameInput.select();
           }
-        : {
-            label: 'Tiếp tục tra cứu',
-            onClick: function () {
-              if (els.fullnameInput) {
-                els.fullnameInput.focus();
-                els.fullnameInput.select();
-              }
-            },
-          },
+        },
+      },
       {
         label: 'Liên hệ hỗ trợ',
         onClick: function () {
@@ -4080,11 +4066,6 @@
         state.lastScrollY = scrollY;
       }
 
-      if (els.scrollProgress) {
-        els.scrollProgress.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
-        els.scrollProgress.classList.toggle('is-near-end', ratio > 0.9 || atBottom);
-      }
-
       if (els.backToTop) {
         const shouldShow = scrollY >= 420;
         els.backToTop.classList.toggle('is-visible', shouldShow);
@@ -4501,7 +4482,7 @@
           els.inappCopyBtn.classList.add('is-copied');
           if (iconEl) {
             iconEl.innerHTML =
-              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
           }
           if (labelEl) labelEl.textContent = 'Đã sao chép';
           const prevT = state.copyTimers.get(els.inappCopyBtn);
@@ -4603,12 +4584,18 @@
     }
 
     if (window.visualViewport) {
+      let lastViewportWidth = window.innerWidth || 0;
       let baseViewportHeight = Math.max(
         window.innerHeight || 0,
         Math.round(window.visualViewport.height || 0)
       );
       const syncVisualViewport = function () {
+        const curWidth = window.innerWidth || 0;
         const vvHeight = Math.round(window.visualViewport.height || window.innerHeight);
+        if (Math.abs(curWidth - lastViewportWidth) > 20) {
+          lastViewportWidth = curWidth;
+          baseViewportHeight = Math.max(window.innerHeight || 0, vvHeight);
+        }
         if (vvHeight > 200) {
           document.documentElement.style.setProperty('--vvh', vvHeight + 'px');
         }
@@ -4620,11 +4607,13 @@
         }
         const heightDrop = baseViewportHeight - vvHeight;
         const isKeyboardOpen =
-          window.innerWidth <= 900 &&
-          ((isInputFocused && heightDrop > 110) || heightDrop > 160);
+          curWidth <= 900 &&
+          isInputFocused &&
+          heightDrop > 110;
         document.documentElement.classList.toggle('is-keyboard-open', isKeyboardOpen);
       };
       window.visualViewport.addEventListener('resize', syncVisualViewport);
+      window.addEventListener('resize', syncVisualViewport, { passive: true });
       window.addEventListener('focusin', syncVisualViewport);
       window.addEventListener('focusout', function () {
         window.setTimeout(syncVisualViewport, 120);
@@ -4652,7 +4641,6 @@
       if (state.layoutObserver) state.layoutObserver.disconnect();
       if (state.navListObserver) state.navListObserver.disconnect();
       if (state.revealObserver) state.revealObserver.disconnect();
-      if (state.ambientObserver) state.ambientObserver.disconnect();
       clearModalOpenFrame(els.resultModal);
       clearModalTimer(els.resultModal);
       clearModalErrorShake();
@@ -5037,41 +5025,6 @@
   }
 
   function initMicroInteractions() {
-    // Ripple nhẹ tại điểm click cho nút CTA chính
-    document.querySelectorAll('.btn-primary, .btn-nav-cta').forEach(function (btn) {
-      btn.addEventListener('click', function (e) {
-        if (
-          isReducedMotionPreferred() ||
-          btn.disabled ||
-          btn.classList.contains('is-disabled-soft') ||
-          btn.getAttribute('aria-disabled') === 'true'
-        ) {
-          return;
-        }
-        const rect = btn.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        const size = Math.max(rect.width, rect.height);
-        const ripple = document.createElement('span');
-        ripple.className = 'btn-ripple';
-        ripple.style.width = size + 'px';
-        ripple.style.height = size + 'px';
-        const clientX = typeof e.clientX === 'number' && e.clientX > 0 ? e.clientX : rect.left + rect.width / 2;
-        const clientY = typeof e.clientY === 'number' && e.clientY > 0 ? e.clientY : rect.top + rect.height / 2;
-        ripple.style.left = clientX - rect.left - size / 2 + 'px';
-        ripple.style.top = clientY - rect.top - size / 2 + 'px';
-        let removed = false;
-        const cleanup = function () {
-          if (removed) return;
-          removed = true;
-          ripple.removeEventListener('animationend', cleanup);
-          if (ripple.parentNode) ripple.parentNode.removeChild(ripple);
-        };
-        ripple.addEventListener('animationend', cleanup);
-        btn.appendChild(ripple);
-        window.setTimeout(cleanup, 480);
-      });
-    });
-
     // Inline validation khi blur ô nhập họ tên
     if (els.fullnameInput) {
       els.fullnameInput.addEventListener('blur', function (e) {
@@ -5089,39 +5042,6 @@
         }
       });
     }
-  }
-
-  function initAmbientViewportObserver() {
-    const sections = Array.from(document.querySelectorAll('main > section'));
-    if (!sections.length) return;
-
-    if (!('IntersectionObserver' in window) || isReducedMotionPreferred()) {
-      sections.forEach(function (sec) {
-        sec.classList.add('is-in-view');
-      });
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          entry.target.classList.toggle('is-in-view', entry.isIntersecting);
-        });
-      },
-      { rootMargin: '120px 0px 120px 0px', threshold: 0.01 }
-    );
-
-    state.ambientObserver = observer;
-    sections.forEach(function (sec) {
-      observer.observe(sec);
-    });
-
-    document.addEventListener('visibilitychange', function () {
-      document.documentElement.classList.toggle(
-        'is-page-hidden',
-        document.visibilityState === 'hidden'
-      );
-    });
   }
 
   function initReducedMotionListener() {
@@ -5219,51 +5139,6 @@
     window.requestAnimationFrame(function () {
       moveThumbTo(null);
     });
-  }
-
-  function initCardSpotlight() {
-    if (
-      isReducedMotionPreferred() ||
-      !window.matchMedia ||
-      !window.matchMedia('(hover: hover) and (pointer: fine)').matches
-    ) {
-      return;
-    }
-    const selector = '.program-card, .guide-card, .contact-card:not(.contact-card--highlight)';
-    let pendingCard = null;
-    let lastClientX = 0;
-    let lastClientY = 0;
-    let rafId = 0;
-
-    function flushSpotlight() {
-      rafId = 0;
-      if (!pendingCard) return;
-      const rect = pendingCard.getBoundingClientRect();
-      if (rect.width && rect.height) {
-        const x = Math.round(lastClientX - rect.left);
-        const y = Math.round(lastClientY - rect.top);
-        pendingCard.style.setProperty('--spot-x', x + 'px');
-        pendingCard.style.setProperty('--spot-y', y + 'px');
-      }
-    }
-
-    document.addEventListener(
-      'pointermove',
-      function (e) {
-        const card = e.target && e.target.closest ? e.target.closest(selector) : null;
-        if (!card) {
-          pendingCard = null;
-          return;
-        }
-        pendingCard = card;
-        lastClientX = e.clientX;
-        lastClientY = e.clientY;
-        if (!rafId) {
-          rafId = window.requestAnimationFrame(flushSpotlight);
-        }
-      },
-      { passive: true }
-    );
   }
 
   function initModalSwipeToDismiss() {
@@ -5483,7 +5358,7 @@
       });
 
       if (els.faqStageIndex) {
-        els.faqStageIndex.textContent = 'CÂU HỎI ' + String(activeIdx + 1).padStart(2, '0');
+        els.faqStageIndex.textContent = 'Câu hỏi ' + String(activeIdx + 1).padStart(2, '0');
       }
 
       const qSource = active.querySelector('.faq-question__text');
@@ -5566,78 +5441,17 @@
     }
   }
 
-  function attachRadialBlueprint(containerEl, layerEl, varPrefix) {
-    if (
-      !containerEl ||
-      !layerEl ||
-      isReducedMotionPreferred() ||
-      !window.matchMedia ||
-      !window.matchMedia('(hover: hover) and (pointer: fine)').matches
-    ) {
-      return;
-    }
-
-    let rafId = 0;
-    let lastX = 0;
-    let lastY = 0;
-
-    function flushBlueprint() {
-      rafId = 0;
-      const rect = containerEl.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      layerEl.style.setProperty('--' + varPrefix + '-mx', Math.round(lastX - rect.left) + 'px');
-      layerEl.style.setProperty('--' + varPrefix + '-my', Math.round(lastY - rect.top) + 'px');
-    }
-
-    containerEl.addEventListener(
-      'pointerenter',
-      function (e) {
-        lastX = e.clientX;
-        lastY = e.clientY;
-        containerEl.classList.add('is-blueprint-active');
-        if (!rafId) rafId = window.requestAnimationFrame(flushBlueprint);
-      },
-      { passive: true }
-    );
-
-    containerEl.addEventListener(
-      'pointermove',
-      function (e) {
-        lastX = e.clientX;
-        lastY = e.clientY;
-        if (!rafId) rafId = window.requestAnimationFrame(flushBlueprint);
-      },
-      { passive: true }
-    );
-
-    containerEl.addEventListener(
-      'pointerleave',
-      function () {
-        containerEl.classList.remove('is-blueprint-active');
-      },
-      { passive: true }
-    );
-  }
-
-  function initRadialBlueprints() {
-    attachRadialBlueprint(els.guideSection, els.guideBlueprint, 'gd');
-    attachRadialBlueprint(els.siteFooter, els.footerBlueprint, 'ft');
-  }
-
   function init() {
     initResponsiveImageFallback();
     syncRuntimeSocialMeta();
     bindEvents();
     initMicroInteractions();
-    initCardSpotlight();
-    initRadialBlueprints();
     initModalSwipeToDismiss();
     initFaqStage();
     initFaqAccordion();
     initFaqSearch();
     initFaqRail();
     initScrollAndReveal();
-    initAmbientViewportObserver();
     initReducedMotionListener();
     if (els.programFilterInput && els.programFilterClear) {
       els.programFilterClear.hidden = !els.programFilterInput.value.length;
