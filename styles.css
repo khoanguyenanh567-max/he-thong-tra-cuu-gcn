@@ -15862,3 +15862,125 @@ html.is-page-hidden .section-deco-orbit--contact circle {
     display: none;
   }
 }
+
+/* ==========================================================================
+   V57 — Cách 1: Đầu thẻ "Thông tin tra cứu" nền Đậm Đại Dương (#003242 -> #004757)
+         + Sửa các lỗi rà soát toàn diện (step-pill.is-done, gradient text reset,
+         btn-icon-subtle transform, u083 contrast, Hero CTA tracking)
+   ========================================================================== */
+
+/* 1. Khung & Đầu thẻ tra cứu đậm đại dương — tạo mỏ neo thị giác rõ nét trên nền trắng */
+.section-lookup .lookup-card {
+  border-color: rgba(0, 50, 66, 0.2);
+  box-shadow:
+    0 2px 6px rgba(0, 50, 66, 0.05),
+    0 20px 44px -24px rgba(0, 50, 66, 0.2);
+}
+
+.section-lookup .lookup-card__header {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #003242 0%, #004757 64%, #065768 100%);
+  border-bottom: 1px solid rgba(147, 243, 255, 0.16);
+  padding: 28px 72px 24px;
+}
+
+/* Họa tiết vi chấm đồng bộ với Hero halftone, giữ độ nhẹ tối giản ở góc phải */
+.section-lookup .lookup-card__header::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(147, 243, 255, 0.15) 1px, transparent 1px);
+  background-size: 16px 16px;
+  -webkit-mask-image: radial-gradient(ellipse 68% 92% at 92% 50%, #000 0%, transparent 78%);
+  mask-image: radial-gradient(ellipse 68% 92% at 92% 50%, #000 0%, transparent 78%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.section-lookup .lookup-card__title-wrap {
+  position: relative;
+  z-index: 1;
+}
+
+.section-lookup .lookup-card__kicker {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(147, 243, 255, 0.26);
+  color: #e7fdff;
+}
+
+.section-lookup .lookup-card__kicker-dot {
+  background: #93f3ff;
+}
+
+/* Sửa lỗi gradient-text sót lại ở L1030 làm chữ mất tương phản trên nền đậm */
+.section-lookup .lookup-card__title {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: #ffffff;
+  color: #ffffff;
+}
+
+/* Nút làm mới trên nền đầu thẻ đậm: giữ chặt translateY(-50%) khi hover/active */
+.section-lookup .lookup-card__header .btn-icon-subtle {
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(147, 243, 255, 0.28);
+  color: #e7fdff;
+  box-shadow: none;
+}
+
+.section-lookup .lookup-card__header .btn-icon-subtle:focus-visible {
+  outline: 2px solid #93f3ff;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .section-lookup .lookup-card__header .btn-icon-subtle:hover:not(:disabled) {
+    background: #93f3ff;
+    border-color: #93f3ff;
+    color: #003242;
+    transform: translateY(-50%);
+    box-shadow: 0 8px 20px -10px rgba(147, 243, 255, 0.55);
+  }
+}
+
+.section-lookup .lookup-card__header .btn-icon-subtle:active:not(:disabled) {
+  transform: translateY(-50%) scale(0.95);
+}
+
+/* Thanh tiến trình #083 nổi bật trên mép trên đầu thẻ đậm */
+.section-lookup .u083-trk.lookup-card__progress {
+  z-index: 3;
+  background: rgba(147, 243, 255, 0.16);
+}
+
+.section-lookup .u083-trk.lookup-card__progress .u083-seg {
+  background: linear-gradient(90deg, #00c7f6 0%, #93f3ff 100%);
+}
+
+/* 2. Sửa lỗi specificity: khôi phục trạng thái hoàn tất xanh lục #007A5B cho chấm số bước 1 & 2 */
+.section-lookup .form-group.is-done .step-pill {
+  background: var(--pal-emerald);
+  border-color: var(--pal-emerald);
+  color: var(--color-white);
+}
+
+/* 3. Unslop: loại bỏ tracking âm trên chữ 14.4px tiếng Việt có dấu của Hero CTA */
+#hero .u002-btn.btn-hero-cta {
+  letter-spacing: 0.005em;
+}
+
+/* 4. Tối ưu căn chỉnh đầu thẻ đậm trên điện thoại (thang 4px, tránh chạm nút làm mới) */
+@media (max-width: 767px) {
+  .section-lookup .lookup-card__header {
+    padding: 20px 64px 18px 18px;
+  }
+
+  .section-lookup .lookup-card__header .btn-icon-subtle {
+    right: 14px;
+    width: 40px;
+    height: 40px;
+  }
+}
