@@ -47,7 +47,7 @@
    rel="stylesheet"
  />
  <script>document.documentElement.classList.add('js');</script>
- <link rel="stylesheet" href="./styles.css?v=20261224-v53" />
+ <link rel="stylesheet" href="./styles.css?v=20261225-v56" />
 </head>
 <body>
  <noscript>
@@ -130,7 +130,9 @@
          <li><a class="nav-link" href="#contact">Liên hệ</a></li>
          <li class="nav-indicator" id="nav-indicator" aria-hidden="true"></li>
        </ul>
-       <a class="btn-nav-cta" href="#lookup">
+       <!-- Lucian UX/UI Prompt #002 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#002 -->
+       <a class="ux u002-nav btn-nav-cta" href="#lookup">
+         <span class="u002-fill" aria-hidden="true"></span>
          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
            <circle cx="11" cy="11" r="7"></circle>
            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -363,14 +365,24 @@
            </div>
          </div>
 
-         <div class="hero-actions" data-hero-anim="4">
-           <a class="btn-hero-cta" href="#lookup">
-             <span>Tra cứu giấy chứng nhận</span>
-             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-               <line x1="12" y1="5" x2="12" y2="19"></line>
-               <polyline points="19 12 12 19 5 12"></polyline>
-             </svg>
-           </a>
+         <!-- Lucian UX/UI Prompt #002 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#002 -->
+         <div class="ux u002-wrap hero-actions" data-hero-anim="4" data-state="idle">
+           <div class="u002-mag">
+             <a class="u002-btn btn-hero-cta" href="#lookup">
+               <span class="u002-fill" aria-hidden="true"></span>
+               <span class="u002-txt"><span>Tra cứu giấy chứng nhận</span></span>
+               <span class="u002-orb" aria-hidden="true">
+                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                   <line x1="12" y1="5" x2="12" y2="19"></line>
+                   <polyline points="19 12 12 19 5 12"></polyline>
+                 </svg>
+                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                   <line x1="12" y1="5" x2="12" y2="19"></line>
+                   <polyline points="19 12 12 19 5 12"></polyline>
+                 </svg>
+               </span>
+             </a>
+           </div>
          </div>
        </div>
      </div>
@@ -415,9 +427,9 @@
              <div class="lookup-card__title-wrap">
                <span class="lookup-card__kicker">
                  <span class="lookup-card__kicker-dot" aria-hidden="true"></span>
-                 TRA CỨU GIẤY CHỨNG NHẬN
+                 Tra cứu giấy chứng nhận
                </span>
-               <h2 class="lookup-card__title">THÔNG TIN TRA CỨU</h2>
+               <h2 class="lookup-card__title">Thông tin tra cứu</h2>
              </div>
              <button
                type="button"
@@ -542,14 +554,15 @@
            <circle cx="1120" cy="40" r="110" stroke="rgba(127, 201, 214, 0.16)" stroke-width="1" stroke-dasharray="4 7" />
          </svg>
          <div class="stats-grid">
-           <article class="stat-card">
+           <!-- Lucian UX/UI Prompt #426 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#426 -->
+           <article id="stat-programs-card" class="stat-card ux u426-stat">
              <div class="stat-card__icon" aria-hidden="true">
                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
                </svg>
              </div>
              <div class="stat-card__body">
-               <span class="stat-card__label">CHƯƠNG TRÌNH CÓ THỂ TRA CỨU</span>
+               <span class="stat-card__label">Chương trình có thể tra cứu</span>
                <strong id="stat-programs" class="stat-card__value">--</strong>
              </div>
            </article>
@@ -561,7 +574,7 @@
                </svg>
              </div>
              <div class="stat-card__body">
-               <span class="stat-card__label">TÌNH TRẠNG HOẠT ĐỘNG</span>
+               <span class="stat-card__label">Tình trạng hoạt động</span>
                <strong class="stat-card__value stat-card__value--status">
                  <span id="stat-status-dot" class="status-dot status-dot--loading" aria-hidden="true"></span>
                  <span id="stat-status-text">Đang kết nối...</span>
@@ -579,7 +592,7 @@
                </svg>
              </div>
              <div class="stat-card__body">
-               <span class="stat-card__label">ĐỊNH DẠNG GIẤY CHỨNG NHẬN</span>
+               <span class="stat-card__label">Định dạng giấy chứng nhận</span>
                <strong id="stat-scope" class="stat-card__value">PDF, PNG và JPG/JPEG</strong>
              </div>
            </article>
@@ -612,7 +625,7 @@
      <div class="container">
        <div class="section-header section-header--split reveal">
          <div class="section-header__copy">
-           <span class="section-eyebrow">DANH MỤC TRA CỨU</span>
+           <span class="section-eyebrow">Danh mục tra cứu</span>
            <h2 class="section-title">Các chương trình có thể tra cứu</h2>
            <p class="section-subtitle">
              Danh sách các chương trình đã được cập nhật giấy chứng nhận trên hệ thống. Chọn chương trình bạn đã tham gia để bắt đầu tra cứu.
@@ -696,14 +709,30 @@
      </svg>
      <div class="container">
        <div class="section-header section-header--center reveal">
-         <span class="section-eyebrow">QUY TRÌNH TRA CỨU</span>
+         <span class="section-eyebrow">Quy trình tra cứu</span>
          <h2 class="section-title">Tra cứu giấy chứng nhận trong 3&nbsp;bước</h2>
          <p class="section-subtitle">
            Thực hiện theo ba bước đơn giản để tìm kiếm, kiểm tra và tải giấy chứng nhận về thiết bị cá nhân.
          </p>
        </div>
 
-       <ol id="guide-grid" class="guide-grid reveal reveal-group">
+       <!-- Lucian UX/UI Prompt #201 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#201 -->
+       <div class="guide-stage">
+         <div class="ux u201-rail" aria-hidden="true">
+           <svg id="guide-flow-svg" class="u201-cv" viewBox="0 0 1000 28" aria-hidden="true">
+             <path class="u201-base" d="M167 14 H500" />
+             <path class="u201-base" d="M500 14 H833" />
+             <path class="u201-seg" d="M167 14 H500" />
+             <path class="u201-seg" d="M500 14 H833" />
+             <circle class="u201-node" cx="167" cy="14" r="4.5" />
+             <circle class="u201-node" cx="500" cy="14" r="4.5" />
+             <circle class="u201-node" cx="833" cy="14" r="4.5" />
+             <circle class="u201-dot-halo" cx="167" cy="14" r="8.5" />
+             <circle class="u201-dot" cx="167" cy="14" r="4" />
+           </svg>
+         </div>
+
+         <ol id="guide-grid" class="guide-grid reveal reveal-group">
          <li class="guide-card">
            <span class="guide-watermark" aria-hidden="true">01</span>
            <div class="guide-card__top">
@@ -777,6 +806,7 @@
            </div>
          </li>
        </ol>
+       </div>
      </div>
    </section>
 
@@ -795,7 +825,7 @@
      <div class="container">
        <div class="section-header section-header--split faq-header reveal">
          <div class="section-header__copy">
-           <span class="section-eyebrow">HỖ TRỢ NGƯỜI DÙNG</span>
+           <span class="section-eyebrow">Hỗ trợ người dùng</span>
            <h2 class="section-title">Câu hỏi thường gặp</h2>
            <p class="section-subtitle">
              Giải đáp những thắc mắc phổ biến trong quá trình tra cứu, kiểm tra và tải giấy chứng nhận.
@@ -934,7 +964,7 @@
 
          <div id="faq-stage-panel" class="faq-stage__panel" aria-live="polite">
            <div class="faq-stage__panel-head">
-             <span id="faq-stage-index" class="faq-stage__index">CÂU HỎI 01</span>
+             <span id="faq-stage-index" class="faq-stage__index">Câu hỏi 01</span>
              <h3 id="faq-stage-question" class="faq-stage__question">Vì sao tôi đã nhập đúng họ và tên nhưng không tìm thấy kết quả?</h3>
            </div>
            <div id="faq-stage-answer" class="faq-stage__answer"></div>
@@ -997,7 +1027,7 @@
      </svg>
      <div class="container">
        <div class="section-header section-header--center reveal">
-         <span class="section-eyebrow">ĐOÀN THANH NIÊN – HỘI SINH VIÊN TRƯỜNG ĐẠI HỌC TÂY NGUYÊN</span>
+         <span class="section-eyebrow section-eyebrow--org">ĐOÀN THANH NIÊN – HỘI SINH VIÊN TRƯỜNG ĐẠI HỌC TÂY NGUYÊN</span>
          <h2 class="section-title">Thông tin liên hệ</h2>
          <p class="section-subtitle">
            Khi cần hỗ trợ tra cứu, kiểm tra danh sách hoặc điều chỉnh thông tin giấy chứng nhận, bạn có thể liên hệ Ban Tuyên giáo – Truyền thông qua hai kênh chính thức dưới đây.
@@ -1020,7 +1050,7 @@
                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
                </svg>
              </div>
-             <span class="contact-card__tag">FANPAGE</span>
+             <span class="contact-card__tag">Fanpage chính thức</span>
            </div>
            <h3 class="contact-card__title">Kênh thông tin chính thức</h3>
            <p class="contact-card__desc">
@@ -1287,6 +1317,6 @@
  </button>
 
  <script src="./config.js?v=20261216" defer></script>
- <script src="./app.js?v=20261224-v49" defer></script>
+ <script src="./app.js?v=20261225-v56" defer></script>
 </body>
 </html>

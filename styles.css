@@ -14224,9 +14224,14 @@ body {
   min-height: clamp(580px, 76vh, 740px);
 }
 
-/* Loại bỏ dải tối đè dưới đáy Hero để chuyển tiếp sang khu vực tra cứu mượt và sạch */
+/* Loại bỏ toàn bộ lớp lưới/dải/viền thừa ở cuối Hero để mặt nền sạch, chỉ còn halftone 4 góc & quỹ đạo */
+#hero.hero-stage {
+  border: 0;
+}
+
+#hero.hero-stage::before,
 #hero.hero-stage::after {
-  display: none;
+  display: none !important;
 }
 
 /* Tắt toàn bộ hiệu ứng chuyển động khác trong Hero để chỉ giữ duy nhất vòng quỹ đạo Data Stream */
@@ -14551,13 +14556,17 @@ html.js #hero [data-hero-anim] {
   color: var(--pal-dust-slate);
 }
 
-/* Chống mũi tên dropdown đè chữ & che kín hoàn toàn tới mép phải viền trên mọi trình duyệt */
+/* Chống mũi tên dropdown đè chữ & ẩn hoàn toàn mũi tên gốc trên mọi trình duyệt (gồm Chrome mới) */
 .section-lookup .form-select {
   appearance: none;
   -webkit-appearance: none;
   -moz-appearance: none;
   background-image: none;
   padding: 12px 50px 12px 44px;
+}
+
+.section-lookup .form-select::picker-icon {
+  display: none;
 }
 
 .select-caret {
@@ -14939,5 +14948,917 @@ html.is-page-hidden .section-deco-orbit--contact circle {
   .section-lookup .lookup-card,
   .section-lookup .lookup-card__header .btn-icon-subtle {
     transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Nâng cấp v54 — Tiết chế ALL CAPS (ưu tiên Sentence Case thân thiện),
+   Cân chỉnh hệ phân cấp thị giác & Lược bỏ các đường viền thừa
+   ========================================================================== */
+
+/* 1. Nhãn phụ & Kicker Sentence Case: giãn chữ tự nhiên (+0.008em..+0.012em), dễ đọc tiếng Việt */
+.section-eyebrow {
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.008em;
+  text-transform: none;
+}
+
+/* Riêng tên đơn vị IN HOA ở #contact giữ micro-label tracking rộng gọn gàng */
+.section-eyebrow.section-eyebrow--org {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.062em;
+}
+
+.section-lookup .lookup-card__kicker {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.008em;
+  text-transform: none;
+}
+
+.section-lookup .lookup-card__title {
+  font-size: clamp(1.42rem, 2.05vw, 1.72rem);
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: 0.006em;
+  color: var(--pal-deep);
+}
+
+.stat-card__label {
+  font-size: 0.78rem;
+  font-weight: 550;
+  line-height: 1.38;
+  letter-spacing: 0.004em;
+  text-transform: none;
+}
+
+.contact-card__tag,
+.faq-stage__index,
+#result-modal .modal-badge {
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: 0.008em;
+  text-transform: none;
+}
+
+.footer-heading {
+  font-size: 0.86rem;
+  font-weight: 650;
+  line-height: 1.36;
+  letter-spacing: 0.008em;
+  text-transform: none;
+}
+
+/* 2. Micro-label ALL CAPS siêu nhỏ kèm giãn chữ rộng (duy nhất ở nhãn live ticker & badge mới) */
+#hero .hero-ticker__label {
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.095em;
+  text-transform: uppercase;
+}
+
+/* 3. Cân chỉnh nhịp Proximity (H2 gần Subtitle, thoáng với nội dung bên dưới) & bỏ đường viền thừa ở #faq */
+.section-title,
+.section-guide .section-title {
+  font-size: clamp(1.7rem, 2.55vw, 2.24rem);
+  margin: 0 0 10px;
+}
+
+.section-header--center .section-title {
+  margin-bottom: 12px;
+}
+
+.section-faq {
+  border-top: 0;
+  border-bottom: 0;
+}
+
+@media (max-width: 767px) {
+  .section-eyebrow {
+    font-size: 0.76rem;
+    letter-spacing: 0.006em;
+  }
+
+  .section-eyebrow.section-eyebrow--org {
+    font-size: 0.66rem;
+    letter-spacing: 0.048em;
+  }
+
+  .section-lookup .lookup-card__kicker {
+    font-size: 0.74rem;
+    letter-spacing: 0.006em;
+  }
+
+  .section-lookup .lookup-card__title {
+    font-size: 1.28rem;
+    letter-spacing: 0.006em;
+  }
+
+  .stat-card__label {
+    font-size: 0.74rem;
+    letter-spacing: 0;
+  }
+
+  .footer-heading {
+    font-size: 0.84rem;
+  }
+}
+
+/* ==========================================================================
+   Nâng cấp v55 — Hệ thống Button & Animation nâng cao với Lucian UX/UI
+   (#002 Magnetic Arrow CTA, #228 Cursor-Lit Card Borders, #424 FAQ Spring)
+   + Đồng bộ vi tương tác nút bấm toàn trang (đáp ứng 100% Reduced Motion)
+   ========================================================================== */
+
+/* --- 1. Lucian UX/UI Prompt #002 · Magnetic Arrow Button (.btn-hero-cta & .btn-nav-cta)
+   Lucian UX/UI Prompt #002 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#002 --- */
+.u002-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.u002-mag {
+  display: inline-flex;
+  transition: translate 0.9s var(--ux-spring);
+}
+
+#hero .u002-btn.btn-hero-cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 6px 8px 6px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-white);
+  color: var(--pal-deep);
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow:
+    0 18px 36px -22px rgba(0, 20, 28, 0.56),
+    0 0 0 1px rgba(231, 253, 255, 0.2);
+  transition:
+    transform 0.55s var(--ux-spring),
+    box-shadow 0.55s var(--ux-ease),
+    color 0.4s var(--ux-ease);
+}
+
+#hero .u002-btn.btn-hero-cta .u002-fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(135deg, var(--pal-cyan-bright) 0%, var(--pal-ice) 100%);
+  clip-path: circle(16px at calc(100% - 26px) 50%);
+  transition: clip-path 0.76s var(--ux-ease);
+}
+
+#hero .u002-btn.btn-hero-cta .u002-txt {
+  position: relative;
+  display: inline-block;
+  font-size: 0.92rem;
+  font-weight: 650;
+  letter-spacing: var(--type-ls-cta);
+  white-space: nowrap;
+  transition: translate 0.7s var(--ux-spring);
+}
+
+#hero .u002-btn.btn-hero-cta .u002-orb {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--pal-deep);
+  color: var(--pal-cyan-bright);
+  overflow: hidden;
+  flex: none;
+  transition:
+    translate 0.7s var(--ux-spring),
+    background-color 0.45s var(--ux-ease),
+    color 0.45s var(--ux-ease);
+}
+
+#hero .u002-btn.btn-hero-cta .u002-orb svg {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  transition: transform 0.52s var(--ux-spring);
+}
+
+#hero .u002-btn.btn-hero-cta .u002-orb svg:last-child {
+  transform: translateY(-34px);
+}
+
+@keyframes u002-out-y {
+  to {
+    transform: translateY(34px);
+  }
+}
+
+@keyframes u002-in-y {
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #hero .u002-btn.btn-hero-cta:hover,
+  #hero .u002-btn.btn-hero-cta:focus-visible {
+    background: var(--color-white);
+    color: var(--pal-deep);
+    box-shadow:
+      0 22px 44px -20px rgba(0, 199, 246, 0.48),
+      0 0 0 1px rgba(147, 243, 255, 0.5);
+  }
+
+  #hero .u002-btn.btn-hero-cta:hover .u002-fill,
+  #hero .u002-btn.btn-hero-cta:focus-visible .u002-fill {
+    clip-path: circle(160% at calc(100% - 26px) 50%);
+  }
+
+  #hero .u002-btn.btn-hero-cta:hover .u002-orb svg:first-child {
+    transform: translateY(34px);
+  }
+
+  #hero .u002-btn.btn-hero-cta:hover .u002-orb svg:last-child {
+    transform: translateY(0);
+  }
+}
+
+#hero .u002-wrap[data-state="go"] .u002-orb svg:first-child {
+  animation: u002-out-y 0.48s var(--ux-ease) forwards;
+}
+
+#hero .u002-wrap[data-state="go"] .u002-orb svg:last-child {
+  animation: u002-in-y 0.54s var(--ux-spring) 0.16s forwards;
+}
+
+#hero .u002-btn.btn-hero-cta:active {
+  transform: scale(0.96);
+  transition-duration: 130ms;
+}
+
+/* Header CTA (.btn-nav-cta) dùng cùng ngôn ngữ tràn hình tròn #002, tự thích ứng 2 trạng thái sáng/tối */
+.site-header .u002-nav.btn-nav-cta {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 999px;
+}
+
+.site-header .u002-nav.btn-nav-cta .u002-fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--pal-cyan-bright);
+  clip-path: circle(0% at 22px 50%);
+  transition: clip-path 0.62s var(--ux-ease), background-color 0.4s var(--ux-ease);
+}
+
+.site-header.is-scrolled .u002-nav.btn-nav-cta .u002-fill,
+.site-header.is-nav-open .u002-nav.btn-nav-cta .u002-fill {
+  background: var(--pal-teal-hover);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-header .u002-nav.btn-nav-cta:hover,
+  .site-header .u002-nav.btn-nav-cta:focus-visible {
+    background: var(--color-white);
+    color: var(--pal-deep);
+  }
+
+  .site-header.is-scrolled .u002-nav.btn-nav-cta:hover,
+  .site-header.is-scrolled .u002-nav.btn-nav-cta:focus-visible,
+  .site-header.is-nav-open .u002-nav.btn-nav-cta:hover,
+  .site-header.is-nav-open .u002-nav.btn-nav-cta:focus-visible {
+    background: var(--pal-deep);
+    color: var(--color-white);
+  }
+
+  .site-header .u002-nav.btn-nav-cta:hover .u002-fill,
+  .site-header .u002-nav.btn-nav-cta:focus-visible .u002-fill {
+    clip-path: circle(165% at 22px 50%);
+  }
+
+  .site-header .u002-nav.btn-nav-cta:hover svg {
+    transform: rotate(-10deg) scale(1.08);
+  }
+}
+
+.site-header .u002-nav.btn-nav-cta:active {
+  transform: scale(0.96);
+  transition-duration: 120ms;
+}
+
+/* --- 2. Lucian UX/UI Prompt #228 · Cursor-Lit Glowing Card Borders (lan ánh sáng viền giữa thẻ lân cận)
+   Lucian UX/UI Prompt #228 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#228 --- */
+@media (hover: hover) and (pointer: fine) {
+  .stats-grid .stat-card,
+  .programs-grid .program-card,
+  .guide-grid .guide-card,
+  .contact-grid .contact-card:not(.contact-card--highlight) {
+    position: relative;
+  }
+
+  .stats-grid .stat-card::after,
+  .programs-grid .program-card::after,
+  .guide-grid .guide-card::after,
+  .contact-grid .contact-card:not(.contact-card--highlight)::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1.5px;
+    pointer-events: none;
+    z-index: 2;
+    background: radial-gradient(
+      210px circle at var(--cx, -500px) var(--cy, -500px),
+      rgba(0, 199, 246, calc(var(--o, 0) * 0.72)),
+      rgba(22, 138, 155, calc(var(--o, 0) * 0.36)) 44%,
+      transparent 74%
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+}
+
+/* --- 3. Lucian UX/UI Prompt #424 · FAQ Accordion Spring Chevron & Delayed Answer Entrance
+   Lucian UX/UI Prompt #424 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#424 --- */
+.faq-chevron {
+  transition:
+    transform 0.55s cubic-bezier(0.3, 1.6, 0.5, 1),
+    background-color 0.3s var(--ux-ease),
+    color 0.3s var(--ux-ease);
+}
+
+.faq-question:hover .faq-chevron {
+  transform: scale(1.08);
+}
+
+.faq-item[open]:not(.is-closing) .faq-question:hover .faq-chevron {
+  transform: rotate(180deg) scale(1.06);
+}
+
+@media (min-width: 1025px) {
+  .faq-stage__list .faq-question:hover .faq-chevron {
+    transform: rotate(-90deg) scale(1.08);
+  }
+
+  .faq-stage__list .faq-item.is-stage-active .faq-question:hover .faq-chevron {
+    transform: rotate(-90deg) translateY(2px) scale(1.06);
+  }
+}
+
+/* --- 4. Đồng bộ vi tương tác & cảm giác bấm tinh tế cho toàn bộ nút bấm còn lại --- */
+/* Nút chính "Tra cứu giấy chứng nhận": dải sáng lướt 1 lần khi hover (không chạy lặp) + xoay nhẹ kính lúp */
+.lookup-card .btn-submit {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.lookup-card .btn-submit::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 22%, rgba(147, 243, 255, 0.24) 50%, transparent 78%);
+  transform: translateX(-115%);
+  transition: transform 0.68s var(--ux-ease);
+  pointer-events: none;
+}
+
+.lookup-card .btn-submit .btn-submit__icon svg {
+  transition: transform 0.42s var(--ux-spring);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lookup-card .btn-submit:not(:disabled):not(.is-disabled-soft):hover {
+    background: var(--pal-teal-hover);
+    transform: translateY(-1.5px);
+    box-shadow: 0 16px 32px -18px rgba(0, 71, 87, 0.5);
+  }
+
+  .lookup-card .btn-submit:not(:disabled):not(.is-disabled-soft):hover::before {
+    transform: translateX(115%);
+  }
+
+  .lookup-card .btn-submit:not(:disabled):not(.is-disabled-soft):hover .btn-submit__icon svg {
+    transform: rotate(-10deg) scale(1.08);
+  }
+}
+
+.lookup-card .btn-submit:not(:disabled):not(.is-disabled-soft):active {
+  transform: scale(0.985);
+  transition-duration: 110ms;
+}
+
+/* Nút làm mới & nút phụ (.btn-icon-subtle, .btn-outline-sm, .btn-outline-md) */
+.btn-icon-subtle svg,
+#programs-directory-refresh svg,
+#result-modal .modal-close-btn svg,
+.btn-hotline-call svg {
+  transition: transform 0.48s var(--ux-spring);
+}
+
+@keyframes btnPhoneTilt {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(-12deg) scale(1.06);
+  }
+  65% {
+    transform: rotate(8deg) scale(1.04);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-icon-subtle:hover svg,
+  #programs-directory-refresh:hover svg {
+    transform: rotate(180deg);
+  }
+
+  .btn-outline-sm:hover,
+  .btn-outline-md:hover {
+    transform: translateY(-1.5px);
+  }
+
+  .btn-hotline-call:hover {
+    transform: translateY(-1.5px);
+    box-shadow: 0 14px 28px -16px rgba(147, 243, 255, 0.48);
+  }
+
+  .btn-hotline-call:hover svg {
+    animation: btnPhoneTilt 0.46s var(--ux-ease) 1;
+  }
+
+  #result-modal .modal-close-btn:hover svg {
+    transform: rotate(90deg);
+  }
+}
+
+.btn-outline-sm:active,
+.btn-outline-md:active,
+.btn-icon-subtle:active {
+  transform: scale(0.96);
+  transition-duration: 110ms;
+}
+
+/* Vi tương tác thanh điều hướng đáy di động */
+@media (max-width: 767px) {
+  #hero .u002-wrap,
+  #hero .u002-mag {
+    width: 100%;
+  }
+
+  #hero .u002-btn.btn-hero-cta {
+    width: 100%;
+    min-height: 50px;
+    justify-content: space-between;
+    padding: 6px 8px 6px 22px;
+  }
+
+  .mobile-dock__icon {
+    transition: transform 0.36s var(--ux-spring);
+  }
+
+  .mobile-dock__item.is-active .mobile-dock__icon {
+    transform: translateY(-1.5px) scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u002-mag,
+  #hero .u002-btn.btn-hero-cta,
+  #hero .u002-btn.btn-hero-cta .u002-fill,
+  #hero .u002-btn.btn-hero-cta .u002-txt,
+  #hero .u002-btn.btn-hero-cta .u002-orb,
+  #hero .u002-btn.btn-hero-cta .u002-orb svg,
+  .site-header .u002-nav.btn-nav-cta .u002-fill,
+  .lookup-card .btn-submit::before,
+  .lookup-card .btn-submit .btn-submit__icon svg,
+  .btn-icon-subtle svg,
+  #programs-directory-refresh svg,
+  #result-modal .modal-close-btn svg,
+  .btn-hotline-call svg,
+  .faq-chevron,
+  .mobile-dock__icon {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .stats-grid .stat-card::after,
+  .programs-grid .program-card::after,
+  .guide-grid .guide-card::after,
+  .contact-grid .contact-card:not(.contact-card--highlight)::after {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   V56 — Lucian UX/UI Prompt #426 (Odometer KPI), #004 (Download Progress),
+         #201 (3-Step Glowing Flow Connector)
+   ========================================================================== */
+
+/* --- 1. Lucian UX/UI Prompt #426 · Stats Odometer Digit Roll (#stat-programs)
+   Lucian UX/UI Prompt #426 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#426 --- */
+#stat-programs .u426-n {
+  --u426-h: 1.3em;
+  display: inline-flex;
+  align-items: center;
+  height: var(--u426-h);
+  line-height: var(--u426-h);
+  font-variant-numeric: tabular-nums;
+}
+
+#stat-programs .u426-col {
+  display: inline-block;
+  height: var(--u426-h);
+  line-height: var(--u426-h);
+  overflow: hidden;
+  vertical-align: top;
+}
+
+#stat-programs .u426-col > span {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--d, 0) * -5%));
+  transition: transform 1.3s cubic-bezier(0.25, 1.12, 0.4, 1);
+  transition-delay: calc(var(--k, 0) * 70ms);
+  will-change: transform;
+}
+
+#stat-programs .u426-col > span > b {
+  display: block;
+  flex: 0 0 var(--u426-h);
+  height: var(--u426-h);
+  line-height: var(--u426-h);
+  padding: 0 0.5px;
+  font-weight: inherit;
+  text-align: center;
+}
+
+#stat-programs .u426-suf {
+  font-style: normal;
+  margin-left: 0.28em;
+  line-height: var(--u426-h);
+}
+
+/* --- 2. Lucian UX/UI Prompt #004 · Progress Download Button (Popup kết quả)
+   Lucian UX/UI Prompt #004 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#004 --- */
+#result-modal .u004-dl {
+  --p: 0;
+  --bar: linear-gradient(90deg, var(--pal-deep), var(--pal-teal) 56%, var(--pal-emerald));
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    background-color 0.45s var(--ux-ease),
+    border-color 0.45s var(--ux-ease),
+    color 0.35s var(--ux-ease),
+    transform 0.36s var(--ux-spring),
+    box-shadow 0.4s var(--ux-ease);
+}
+
+#result-modal .u004-dl .u004-track {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: rgba(0, 50, 66, 0.08);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.32s var(--ux-ease);
+}
+
+#result-modal .u004-dl .u004-bar {
+  position: absolute;
+  inset: 0;
+  background: var(--bar);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p));
+  border-radius: inherit;
+}
+
+#result-modal .u004-dl .u004-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 28%, rgba(255, 255, 255, 0.32) 50%, transparent 72%);
+  background-size: 220% 100%;
+  animation: u004-shine 1.3s linear infinite;
+}
+
+@keyframes u004-shine {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@keyframes u004-bob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(2.5px);
+  }
+}
+
+#result-modal .u004-dl .u004-idle {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: opacity 0.28s var(--ux-ease), transform 0.42s var(--ux-ease);
+}
+
+#result-modal .u004-dl .u004-arw {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+#result-modal .u004-dl .u004-arw svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#result-modal .u004-dl .u004-arw .u004-a {
+  transition: transform 0.42s var(--ux-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #result-modal .u004-dl[data-state='idle']:hover .u004-arw .u004-a {
+    animation: u004-bob 1s var(--ux-ease) infinite;
+  }
+}
+
+#result-modal .u004-dl .u004-ok {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  color: #ffffff;
+  opacity: 0;
+  transform: translateY(8px) scale(0.92);
+  pointer-events: none;
+  transition: opacity 0.3s var(--ux-ease), transform 0.45s var(--ux-spring);
+}
+
+#result-modal .u004-dl .u004-chk {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+#result-modal .u004-dl .u004-chk svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#result-modal .u004-dl .u004-chk path {
+  stroke-dasharray: 18;
+  stroke-dashoffset: 18;
+  transition: stroke-dashoffset 0.45s var(--ux-ease) 0.12s;
+}
+
+#result-modal .u004-dl .u004-ok span {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+}
+
+#result-modal .u004-dl[data-state='run'] {
+  color: #ffffff;
+  border-color: var(--pal-teal);
+}
+
+#result-modal .u004-dl[data-state='run'] .u004-track {
+  opacity: 1;
+}
+
+#result-modal .u004-dl[data-state='run'] .u004-arw .u004-a {
+  transform: translateY(18px);
+}
+
+#result-modal .u004-dl[data-state='run'] .u004-idle {
+  opacity: 0.92;
+  transform: translateY(1px);
+}
+
+#result-modal .u004-dl[data-state='done'] {
+  background: #007a5b;
+  border-color: #007a5b;
+  color: #ffffff;
+  box-shadow: 0 10px 22px -12px rgba(0, 122, 91, 0.55);
+}
+
+#result-modal .u004-dl[data-state='done']:hover {
+  background: #006b4f;
+  border-color: #006b4f;
+  color: #ffffff;
+}
+
+#result-modal .u004-dl[data-state='done'] .u004-track {
+  opacity: 0;
+}
+
+#result-modal .u004-dl[data-state='done'] .u004-idle {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+#result-modal .u004-dl[data-state='done'] .u004-ok {
+  opacity: 1;
+  transform: none;
+}
+
+#result-modal .u004-dl[data-state='done'] .u004-chk path {
+  stroke-dashoffset: 0;
+}
+
+@media (max-width: 480px) {
+  #result-modal .u004-dl .u004-ok {
+    gap: 5px;
+    padding: 0 6px;
+  }
+
+  #result-modal .u004-dl .u004-chk {
+    width: 17px;
+    height: 17px;
+  }
+
+  #result-modal .u004-dl .u004-ok span {
+    font-size: 0.76rem;
+  }
+}
+
+/* --- 3. Lucian UX/UI Prompt #201 · Step-by-Step Glowing Flow Connector (#guide)
+   Lucian UX/UI Prompt #201 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#201 --- */
+.guide-stage {
+  position: relative;
+}
+
+.guide-grid::before,
+.guide-grid::after {
+  display: none;
+}
+
+.u201-rail {
+  position: relative;
+  height: 28px;
+  margin-bottom: 14px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.u201-rail .u201-cv {
+  display: block;
+  width: 100%;
+  height: 28px;
+  overflow: visible;
+}
+
+.u201-rail .u201-base {
+  fill: none;
+  stroke: rgba(22, 138, 155, 0.22);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 6;
+  stroke-linecap: round;
+}
+
+.u201-rail .u201-seg {
+  fill: none;
+  stroke: rgba(0, 199, 246, 0.72);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 0.35s var(--ux-ease), stroke 0.45s var(--ux-ease);
+}
+
+.u201-rail .u201-seg.is-on {
+  opacity: 1;
+}
+
+.u201-rail .u201-seg.is-settled {
+  opacity: 0.36;
+  stroke: var(--pal-teal);
+}
+
+.u201-rail .u201-node {
+  fill: var(--color-white);
+  stroke: rgba(22, 138, 155, 0.36);
+  stroke-width: 1.75;
+  transition: fill 0.32s var(--ux-ease), stroke 0.32s var(--ux-ease), filter 0.32s var(--ux-ease);
+}
+
+.u201-rail .u201-node.is-hit {
+  fill: #e7fdff;
+  stroke: #00c7f6;
+  filter: drop-shadow(0 0 6px rgba(0, 199, 246, 0.78));
+}
+
+.u201-rail .u201-node.is-done {
+  fill: var(--pal-teal);
+  stroke: var(--pal-teal);
+  filter: none;
+}
+
+.u201-rail .u201-dot-halo {
+  fill: rgba(0, 199, 246, 0.28);
+  opacity: 0;
+  transition: opacity 0.24s var(--ux-ease);
+}
+
+.u201-rail .u201-dot {
+  fill: #e7fdff;
+  stroke: #00c7f6;
+  stroke-width: 1.6;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px rgba(0, 199, 246, 0.92));
+  transition: opacity 0.24s var(--ux-ease);
+}
+
+.guide-card .guide-step-num {
+  transition:
+    background-color 0.35s var(--ux-ease),
+    border-color 0.35s var(--ux-ease),
+    color 0.35s var(--ux-ease),
+    box-shadow 0.35s var(--ux-ease),
+    transform 0.38s var(--ux-spring);
+}
+
+.guide-card.is-u201-hit .guide-step-num {
+  background: rgba(0, 199, 246, 0.14);
+  border-color: rgba(0, 199, 246, 0.55);
+  color: var(--pal-deep);
+  box-shadow: 0 0 0 4px rgba(0, 199, 246, 0.14);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 900px) {
+  .u201-rail {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #stat-programs .u426-col > span,
+  #result-modal .u004-dl,
+  #result-modal .u004-dl .u004-track,
+  #result-modal .u004-dl .u004-bar::after,
+  #result-modal .u004-dl .u004-idle,
+  #result-modal .u004-dl .u004-arw .u004-a,
+  #result-modal .u004-dl .u004-ok,
+  #result-modal .u004-dl .u004-chk path,
+  .u201-rail .u201-seg,
+  .u201-rail .u201-node,
+  .u201-rail .u201-dot,
+  .u201-rail .u201-dot-halo,
+  .guide-card .guide-step-num {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .u201-rail .u201-dot,
+  .u201-rail .u201-dot-halo {
+    display: none;
   }
 }

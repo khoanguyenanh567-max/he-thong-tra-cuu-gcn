@@ -102,6 +102,14 @@
     tickerPaused: false,
     statCountFrame: null,
     statProgramsAnimatedTo: null,
+    statOdometer: {
+      count: null,
+      cols: [],
+      rolled: false,
+      inView: false,
+      busyAt: 0,
+    },
+    guideFlowPlayed: false,
     updateFaqRail: null,
     selectFaqStageItem: null,
     syncFaqStage: null,
@@ -146,6 +154,8 @@
     submitLabel: document.querySelector('#submit-btn .btn-submit__label'),
 
     statPrograms: document.getElementById('stat-programs'),
+    statProgramsCard: document.getElementById('stat-programs-card'),
+    overviewSection: document.getElementById('overview'),
     statStatusDot: document.getElementById('stat-status-dot'),
     statStatusText: document.getElementById('stat-status-text'),
 
@@ -180,6 +190,8 @@
     faqStageAnswer: document.getElementById('faq-stage-answer'),
     faqConnectorNode: document.getElementById('faq-connector-node'),
     guideSection: document.getElementById('guide'),
+    guideGrid: document.getElementById('guide-grid'),
+    guideFlowSvg: document.getElementById('guide-flow-svg'),
     guideBlueprint: document.getElementById('guide-blueprint'),
     siteFooter: document.getElementById('site-footer'),
     footerBlueprint: document.getElementById('footer-blueprint'),
@@ -1554,6 +1566,80 @@
     }
   }
 
+  /* Lucian UX/UI Prompt #426 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#426 */
+  const U426_DIGITS_HTML = '01234567890123456789'
+    .split('')
+    .map(function (d) {
+      return '<b>' + d + '</b>';
+    })
+    .join('');
+
+  function rollStatOdometer(from) {
+    const odo = state.statOdometer;
+    if (!els.statPrograms || !odo || !odo.cols.length) return;
+    if (isReducedMotionPreferred()) {
+      odo.cols.forEach(function (strip) {
+        strip.style.transition = 'none';
+        strip.style.setProperty('--d', String(Number(strip.getAttribute('data-d')) + 10));
+      });
+      odo.rolled = true;
+      return;
+    }
+    odo.cols.forEach(function (strip) {
+      const d = Number(strip.getAttribute('data-d')) || 0;
+      strip.style.transition = 'none';
+      strip.style.setProperty('--d', String(from === null ? d : from));
+    });
+    void els.statPrograms.offsetWidth;
+    odo.cols.forEach(function (strip) {
+      const d = Number(strip.getAttribute('data-d')) || 0;
+      strip.style.transition = '';
+      strip.style.setProperty('--d', String(d + 10));
+    });
+    odo.rolled = true;
+  }
+
+  function initStatProgramsOdometer() {
+    const target = els.overviewSection || els.statProgramsCard || els.statPrograms;
+    if (!target) return;
+
+    if (els.statProgramsCard) {
+      els.statProgramsCard.addEventListener(
+        'pointerenter',
+        function () {
+          const odo = state.statOdometer;
+          if (!odo.rolled || !odo.cols.length || isReducedMotionPreferred()) return;
+          const now = Date.now();
+          if (now - odo.busyAt < 900) return;
+          odo.busyAt = now;
+          rollStatOdometer(null);
+        },
+        { passive: true }
+      );
+    }
+
+    if (!('IntersectionObserver' in window)) {
+      state.statOdometer.inView = true;
+      if (state.statOdometer.cols.length && !state.statOdometer.rolled) {
+        rollStatOdometer(0);
+      }
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      function (entries) {
+        if (!entries[0] || !entries[0].isIntersecting) return;
+        state.statOdometer.inView = true;
+        if (state.statOdometer.cols.length && !state.statOdometer.rolled) {
+          rollStatOdometer(0);
+        }
+        observer.disconnect();
+      },
+      { threshold: 0.35 }
+    );
+    observer.observe(target);
+  }
+
   function animateStatProgramsCount(targetCount) {
     if (!els.statPrograms) return;
     const count = Math.max(0, Number(targetCount) || 0);
@@ -1561,27 +1647,70 @@
       window.cancelAnimationFrame(state.statCountFrame);
       state.statCountFrame = null;
     }
-    if (isReducedMotionPreferred() || count <= 1 || state.statProgramsAnimatedTo === count) {
-      state.statProgramsAnimatedTo = count;
-      els.statPrograms.textContent = String(count).padStart(2, '0') + ' chương trình';
+    const digitsText = String(count).padStart(2, '0');
+    const fullLabel = digitsText + ' chương trình';
+    const odo = state.statOdometer;
+
+    if (state.statProgramsAnimatedTo === count && odo.cols.length) {
+      if (odo.inView && !odo.rolled) {
+        rollStatOdometer(0);
+      }
       return;
     }
+
     state.statProgramsAnimatedTo = count;
-    const startVal = 0;
-    const duration = Math.min(720, 320 + count * 22);
-    const startTime = performance.now();
-    const tick = function (now) {
-      const t = Math.min(1, (now - startTime) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      const current = Math.round(startVal + (count - startVal) * eased);
-      els.statPrograms.textContent = String(current).padStart(2, '0') + ' chương trình';
-      if (t < 1) {
-        state.statCountFrame = window.requestAnimationFrame(tick);
+    odo.count = count;
+    odo.cols = [];
+    odo.rolled = false;
+
+    const sr = document.createElement('span');
+    sr.className = 'sr-only';
+    sr.textContent = fullLabel;
+
+    const visual = document.createElement('span');
+    visual.className = 'u426-n';
+    visual.setAttribute('aria-hidden', 'true');
+
+    let k = 0;
+    digitsText.split('').forEach(function (ch) {
+      if (/\d/.test(ch)) {
+        const col = document.createElement('span');
+        col.className = 'u426-col';
+        col.innerHTML = '<span>' + U426_DIGITS_HTML + '</span>';
+        const strip = col.firstChild;
+        strip.style.setProperty('--k', String(k++));
+        strip.setAttribute('data-d', ch);
+        strip.style.setProperty('--d', isReducedMotionPreferred() ? String(Number(ch) + 10) : '0');
+        visual.appendChild(col);
+        odo.cols.push(strip);
       } else {
-        state.statCountFrame = null;
+        const lit = document.createElement('i');
+        lit.textContent = ch;
+        visual.appendChild(lit);
       }
-    };
-    state.statCountFrame = window.requestAnimationFrame(tick);
+    });
+
+    const suf = document.createElement('i');
+    suf.className = 'u426-suf';
+    suf.textContent = 'chương trình';
+    visual.appendChild(suf);
+
+    els.statPrograms.innerHTML = '';
+    els.statPrograms.setAttribute('aria-label', fullLabel);
+    els.statPrograms.appendChild(sr);
+    els.statPrograms.appendChild(visual);
+
+    if (isReducedMotionPreferred()) {
+      odo.rolled = true;
+      return;
+    }
+
+    const rect = (els.overviewSection || els.statPrograms).getBoundingClientRect();
+    const currentlyVisible = rect.top < window.innerHeight * 0.92 && rect.bottom > 0;
+    if (odo.inView || currentlyVisible) {
+      odo.inView = true;
+      rollStatOdometer(0);
+    }
   }
 
   function clearHeroTickerTimers() {
@@ -1807,7 +1936,14 @@
             '<option value="">Không tải được danh sách chương trình</option>';
           els.programSelect.disabled = true;
         }
-        if (els.statPrograms) els.statPrograms.textContent = '--';
+        if (els.statPrograms) {
+          els.statPrograms.textContent = '--';
+          els.statPrograms.removeAttribute('aria-label');
+        }
+        state.statProgramsAnimatedTo = null;
+        state.statOdometer.count = null;
+        state.statOdometer.cols = [];
+        state.statOdometer.rolled = false;
         if (els.heroTickerBtn && els.heroTickerText) {
           clearHeroTickerTimers();
           els.heroTickerBtn.disabled = true;
@@ -2380,7 +2516,7 @@
   function renderSearchSkeletonModal(programName, queriedName) {
     clearSearchLoadingTimers();
     clearErrorCountdownTimer();
-    setModalHeader('ĐANG TRA CỨU', 'loading', 'Đang tìm kiếm giấy chứng nhận...', 'loading');
+    setModalHeader('Đang tra cứu', 'loading', 'Đang tìm kiếm giấy chứng nhận...', 'loading');
     swapModalBodySmoothly(function () {
       els.resultModalBody.innerHTML = '';
 
@@ -2692,19 +2828,87 @@
     }
 
     if (isSafeCertificateUrl(match.downloadUrl)) {
+      /* Lucian UX/UI Prompt #004 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#004 */
       const downloadLink = document.createElement('a');
       downloadLink.href = match.downloadUrl;
       downloadLink.target = '_blank';
       downloadLink.rel = 'noopener noreferrer';
-      downloadLink.className = prioritizeView ? 'btn-result-secondary' : 'btn-result-primary';
+      downloadLink.className = (prioritizeView ? 'btn-result-secondary' : 'btn-result-primary') + ' ux u004-dl';
+      downloadLink.dataset.state = 'idle';
+      downloadLink.setAttribute('aria-label', 'Tải xuống giấy chứng nhận');
       downloadLink.innerHTML =
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">' +
-        '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>' +
-        '<polyline points="7 10 12 15 17 10"></polyline>' +
-        '<line x1="12" y1="15" x2="12" y2="3"></line>' +
-        '</svg><span>Tải xuống</span>';
+        '<span class="u004-track" aria-hidden="true"><span class="u004-bar"></span></span>' +
+        '<span class="u004-idle" aria-hidden="true">' +
+        '<span class="u004-arw"><svg viewBox="0 0 24 24">' +
+        '<g class="u004-a"><path d="M12 4.5v11M7 11l5 5 5-5"></path></g>' +
+        '<path d="M5 19.5h14"></path>' +
+        '</svg></span>' +
+        '<span class="u004-txt">Tải xuống</span>' +
+        '</span>' +
+        '<span class="u004-ok" aria-hidden="true">' +
+        '<i class="u004-chk"><svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.4"></path></svg></i>' +
+        '<span>Đã bắt đầu tải</span>' +
+        '</span>' +
+        '<span class="u004-live sr-only" aria-live="polite"></span>';
+
+      let dlRaf = 0;
+      let dlTimers = [];
+      const dlLive = downloadLink.querySelector('.u004-live');
+
+      const clearDlAnim = function () {
+        dlTimers.forEach(function (t) {
+          window.clearTimeout(t);
+        });
+        dlTimers = [];
+        if (dlRaf) {
+          window.cancelAnimationFrame(dlRaf);
+          dlRaf = 0;
+        }
+      };
+
+      const scheduleDl = function (fn, ms) {
+        dlTimers.push(
+          window.setTimeout(function () {
+            if (downloadLink.isConnected) fn();
+          }, ms)
+        );
+      };
+
+      const finishDownloadState = function () {
+        downloadLink.dataset.state = 'done';
+        downloadLink.style.setProperty('--p', '1');
+        if (dlLive) dlLive.textContent = 'Đã bắt đầu tải giấy chứng nhận';
+        scheduleDl(function () {
+          clearDlAnim();
+          downloadLink.dataset.state = 'idle';
+          downloadLink.style.setProperty('--p', '0');
+          if (dlLive) dlLive.textContent = '';
+        }, 1500);
+      };
+
       downloadLink.addEventListener('click', function () {
-        triggerButtonFeedback(downloadLink);
+        clearDlAnim();
+        downloadLink.style.setProperty('--p', '0');
+        if (isReducedMotionPreferred()) {
+          finishDownloadState();
+          return;
+        }
+        downloadLink.dataset.state = 'run';
+        const dur = 360;
+        const t0 = performance.now();
+        const step = function (now) {
+          if (!downloadLink.isConnected) return;
+          const x = Math.min(1, (now - t0) / dur);
+          const v = Math.min(1, x + Math.sin(x * Math.PI * 3) * 0.045 * (1 - x));
+          downloadLink.style.setProperty('--p', v.toFixed(4));
+          if (x < 1) {
+            dlRaf = window.requestAnimationFrame(step);
+          } else {
+            dlRaf = 0;
+            finishDownloadState();
+          }
+        };
+        dlRaf = window.requestAnimationFrame(step);
       });
       actions.appendChild(downloadLink);
     }
@@ -2829,7 +3033,7 @@
     }
 
     const titleText = formatFoundCountTitle(matches.length);
-    setModalHeader('TRA CỨU THÀNH CÔNG', 'success', titleText, 'success');
+    setModalHeader('Tra cứu thành công', 'success', titleText, 'success');
     swapModalBodySmoothly(function () {
       els.resultModalBody.innerHTML = '';
 
@@ -2921,7 +3125,7 @@
     const titleText = hasMore
       ? 'Tìm thấy ' + totalMatches + ' kết quả (đang hiển thị ' + matches.length + '/' + totalMatches + ')'
       : formatFoundCountTitle(matches.length);
-    setModalHeader('TRA CỨU THÀNH CÔNG', 'success', titleText, 'success');
+    setModalHeader('Tra cứu thành công', 'success', titleText, 'success');
     swapModalBodySmoothly(function () {
       els.resultModalBody.innerHTML = '';
 
@@ -3129,7 +3333,7 @@
   function renderNotFound(data, programName, queriedName) {
     const isEmptyProgram = Boolean(data && data.emptyProgram === true);
     if (isEmptyProgram) {
-      setModalHeader('CHƯA CẬP NHẬT', 'info', 'Chương trình chưa có giấy chứng nhận', 'info');
+      setModalHeader('Chưa cập nhật', 'info', 'Chương trình chưa có giấy chứng nhận', 'info');
       swapModalBodySmoothly(function () {
         els.resultModalBody.innerHTML = '';
 
@@ -3196,7 +3400,7 @@
       return;
     }
 
-    setModalHeader('TRA CỨU THẤT BẠI', 'warning', 'Không tìm thấy giấy chứng nhận phù hợp', 'not_found');
+    setModalHeader('Tra cứu thất bại', 'warning', 'Không tìm thấy giấy chứng nhận phù hợp', 'not_found');
     swapModalBodySmoothly(function () {
       els.resultModalBody.innerHTML = '';
 
@@ -4782,6 +4986,31 @@
     const items = Array.from(document.querySelectorAll('details.faq-item'));
     if (!items.length) return;
 
+    /* Lucian UX/UI Prompt #424 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#424 */
+    const summaries = items
+      .map(function (it) {
+        return it.querySelector('summary.faq-question');
+      })
+      .filter(Boolean);
+    summaries.forEach(function (summary, idx) {
+      summary.addEventListener('keydown', function (e) {
+        const visibleSummaries = summaries.filter(function (s) {
+          const parent = s.closest('details.faq-item');
+          return parent && !parent.hidden;
+        });
+        const pos = visibleSummaries.indexOf(summary);
+        if (pos === -1 || visibleSummaries.length < 2) return;
+        let next = null;
+        if (e.key === 'ArrowDown') next = (pos + 1) % visibleSummaries.length;
+        else if (e.key === 'ArrowUp') next = (pos - 1 + visibleSummaries.length) % visibleSummaries.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = visibleSummaries.length - 1;
+        if (next === null) return;
+        e.preventDefault();
+        visibleSummaries[next].focus();
+      });
+    });
+
     const supportsWAAPI =
       typeof Element !== 'undefined' && typeof Element.prototype.animate === 'function';
     if (!supportsWAAPI) return;
@@ -5078,6 +5307,9 @@
       if (typeof state.cancelAllFaqAnimations === 'function') {
         state.cancelAllFaqAnimations();
       }
+      if (state.statOdometer && state.statOdometer.cols.length && !state.statOdometer.rolled) {
+        rollStatOdometer(null);
+      }
       const q = normalizeText(raw || '');
       if (q && !wasFilteringFaq) {
         indexedFaq.forEach(function (entry) {
@@ -5252,6 +5484,9 @@
       if (typeof state.cancelAllFaqAnimations === 'function') {
         state.cancelAllFaqAnimations();
       }
+      if (state.statOdometer && state.statOdometer.cols.length && !state.statOdometer.rolled) {
+        rollStatOdometer(null);
+      }
       clearHeroTickerTimers();
       if (state.headerHidden && els.header) {
         state.headerHidden = false;
@@ -5333,6 +5568,61 @@
     });
   }
 
+  /* Lucian UX/UI Prompt #002 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#002 */
+  function initMagneticButtons() {
+    const wraps = Array.from(document.querySelectorAll('.u002-wrap'));
+    if (!wraps.length) return;
+    const finePointer =
+      window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    wraps.forEach(function (root) {
+      const btn = root.querySelector('.u002-btn');
+      const mag = root.querySelector('.u002-mag');
+      const txt = root.querySelector('.u002-txt');
+      const orb = root.querySelector('.u002-orb');
+      if (!btn || !mag) return;
+      let timer = 0;
+
+      if (finePointer) {
+        btn.addEventListener(
+          'pointermove',
+          function (e) {
+            if (isReducedMotionPreferred()) return;
+            const r = btn.getBoundingClientRect();
+            const dx = e.clientX - (r.left + r.width / 2);
+            const dy = e.clientY - (r.top + r.height / 2);
+            const p = Math.max(0, 1 - Math.hypot(dx, dy) / 220);
+            mag.style.translate = (dx * 0.1 * p).toFixed(1) + 'px ' + (dy * 0.18 * p).toFixed(1) + 'px';
+            if (txt) txt.style.translate = (dx * 0.04 * p).toFixed(1) + 'px ' + (dy * 0.07 * p).toFixed(1) + 'px';
+            if (orb) orb.style.translate = (dx * 0.08 * p).toFixed(1) + 'px ' + (dy * 0.12 * p).toFixed(1) + 'px';
+          },
+          { passive: true }
+        );
+        btn.addEventListener(
+          'pointerleave',
+          function () {
+            mag.style.translate = '0px 0px';
+            if (txt) txt.style.translate = '0px 0px';
+            if (orb) orb.style.translate = '0px 0px';
+          },
+          { passive: true }
+        );
+      }
+
+      btn.addEventListener('click', function () {
+        if (isReducedMotionPreferred()) return;
+        window.clearTimeout(timer);
+        root.dataset.state = 'idle';
+        void btn.offsetWidth;
+        root.dataset.state = 'go';
+        timer = window.setTimeout(function () {
+          if (root.isConnected) root.dataset.state = 'idle';
+        }, 900);
+      });
+    });
+  }
+
+  /* Lucian UX/UI Prompt #228 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#228 */
   function initCardSpotlight() {
     if (
       isReducedMotionPreferred() ||
@@ -5341,41 +5631,81 @@
     ) {
       return;
     }
-    const selector = '.program-card, .guide-card, .contact-card:not(.contact-card--highlight)';
-    let pendingCard = null;
-    let lastClientX = 0;
-    let lastClientY = 0;
-    let rafId = 0;
+    const gridConfigs = [
+      { grid: '.stats-grid', card: '.stat-card' },
+      { grid: '.programs-grid', card: '.program-card' },
+      { grid: '.guide-grid', card: '.guide-card' },
+      { grid: '.contact-grid', card: '.contact-card:not(.contact-card--highlight)' },
+    ];
 
-    function flushSpotlight() {
-      rafId = 0;
-      if (!pendingCard) return;
-      const rect = pendingCard.getBoundingClientRect();
-      if (rect.width && rect.height) {
-        const x = Math.round(lastClientX - rect.left);
-        const y = Math.round(lastClientY - rect.top);
-        pendingCard.style.setProperty('--spot-x', x + 'px');
-        pendingCard.style.setProperty('--spot-y', y + 'px');
+    gridConfigs.forEach(function (cfg) {
+      const root = document.querySelector(cfg.grid);
+      if (!root) return;
+      let px = -500;
+      let py = -500;
+      let o = 0;
+      let oTarget = 0;
+      let rafId = 0;
+      let last = 0;
+
+      function apply() {
+        const cards = root.querySelectorAll(cfg.card);
+        if (!cards.length) return;
+        const rb = root.getBoundingClientRect();
+        cards.forEach(function (el) {
+          const r = el.getBoundingClientRect();
+          const lx = px - (r.left - rb.left);
+          const ly = py - (r.top - rb.top);
+          el.style.setProperty('--cx', lx.toFixed(1) + 'px');
+          el.style.setProperty('--cy', ly.toFixed(1) + 'px');
+          el.style.setProperty('--o', o.toFixed(3));
+          el.style.setProperty('--spot-x', lx.toFixed(1) + 'px');
+          el.style.setProperty('--spot-y', ly.toFixed(1) + 'px');
+        });
       }
-    }
 
-    document.addEventListener(
-      'pointermove',
-      function (e) {
-        const card = e.target && e.target.closest ? e.target.closest(selector) : null;
-        if (!card) {
-          pendingCard = null;
-          return;
+      function frame(now) {
+        rafId = 0;
+        if (!root.isConnected || isReducedMotionPreferred()) return;
+        const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+        last = now;
+        o += (oTarget - o) * Math.min(1, dt * (oTarget ? 8 : 2.5));
+        apply();
+        if (Math.abs(oTarget - o) > 0.005) {
+          rafId = window.requestAnimationFrame(frame);
         }
-        pendingCard = card;
-        lastClientX = e.clientX;
-        lastClientY = e.clientY;
+      }
+
+      function kick() {
         if (!rafId) {
-          rafId = window.requestAnimationFrame(flushSpotlight);
+          last = performance.now();
+          rafId = window.requestAnimationFrame(frame);
         }
-      },
-      { passive: true }
-    );
+      }
+
+      root.addEventListener(
+        'pointermove',
+        function (e) {
+          if (isReducedMotionPreferred()) return;
+          const b = root.getBoundingClientRect();
+          px = e.clientX - b.left;
+          py = e.clientY - b.top;
+          oTarget = 1;
+          apply();
+          kick();
+        },
+        { passive: true }
+      );
+
+      root.addEventListener(
+        'pointerleave',
+        function () {
+          oTarget = 0;
+          kick();
+        },
+        { passive: true }
+      );
+    });
   }
 
   function initModalSwipeToDismiss() {
@@ -5595,7 +5925,7 @@
       });
 
       if (els.faqStageIndex) {
-        els.faqStageIndex.textContent = 'CÂU HỎI ' + String(activeIdx + 1).padStart(2, '0');
+        els.faqStageIndex.textContent = 'Câu hỏi ' + String(activeIdx + 1).padStart(2, '0');
       }
 
       const qSource = active.querySelector('.faq-question__text');
@@ -5731,6 +6061,149 @@
     );
   }
 
+  /* Lucian UX/UI Prompt #201 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#201 */
+  function initGuideStepFlow() {
+    if (!els.guideGrid || !els.guideFlowSvg) return;
+    const cards = Array.from(els.guideGrid.querySelectorAll('.guide-card'));
+    const basePaths = Array.from(els.guideFlowSvg.querySelectorAll('.u201-base'));
+    const segPaths = Array.from(els.guideFlowSvg.querySelectorAll('.u201-seg'));
+    const nodes = Array.from(els.guideFlowSvg.querySelectorAll('.u201-node'));
+    const dot = els.guideFlowSvg.querySelector('.u201-dot');
+    const halo = els.guideFlowSvg.querySelector('.u201-dot-halo');
+    if (cards.length < 3 || segPaths.length < 2 || nodes.length < 3 || !dot || !halo) return;
+
+    function syncRailGeometry() {
+      if (window.innerWidth <= 900) return;
+      const stageRect = els.guideGrid.getBoundingClientRect();
+      if (!stageRect.width) return;
+      const w = Math.max(300, Math.round(stageRect.width));
+      els.guideFlowSvg.setAttribute('viewBox', '0 0 ' + w + ' 28');
+      const xs = cards.slice(0, 3).map(function (card) {
+        const r = card.getBoundingClientRect();
+        return Math.round(r.left - stageRect.left + r.width / 2);
+      });
+      const d1 = 'M' + xs[0] + ' 14 H' + xs[1];
+      const d2 = 'M' + xs[1] + ' 14 H' + xs[2];
+      if (basePaths[0]) basePaths[0].setAttribute('d', d1);
+      if (basePaths[1]) basePaths[1].setAttribute('d', d2);
+      segPaths[0].setAttribute('d', d1);
+      segPaths[1].setAttribute('d', d2);
+      nodes.forEach(function (node, idx) {
+        node.setAttribute('cx', String(xs[idx]));
+        node.setAttribute('cy', '14');
+      });
+      if (!state.guideFlowPlayed) {
+        dot.setAttribute('cx', String(xs[0]));
+        halo.setAttribute('cx', String(xs[0]));
+      } else {
+        segPaths.forEach(function (p) {
+          p.style.strokeDasharray = '';
+          p.style.strokeDashoffset = '';
+        });
+      }
+    }
+
+    function pulseStep(idx) {
+      if (nodes[idx]) nodes[idx].classList.add('is-hit');
+      if (cards[idx]) cards[idx].classList.add('is-u201-hit');
+      window.setTimeout(function () {
+        if (nodes[idx]) {
+          nodes[idx].classList.remove('is-hit');
+          nodes[idx].classList.add('is-done');
+        }
+        if (cards[idx]) cards[idx].classList.remove('is-u201-hit');
+      }, 420);
+    }
+
+    function travelSegment(segIdx, ms, done) {
+      const p = segPaths[segIdx];
+      const L = typeof p.getTotalLength === 'function' ? p.getTotalLength() : 0;
+      p.style.strokeDasharray = String(L);
+      p.style.strokeDashoffset = String(L);
+      p.classList.add('is-on');
+      if (!L || isReducedMotionPreferred() || window.innerWidth <= 900) {
+        p.style.strokeDashoffset = '0';
+        done();
+        return;
+      }
+      dot.style.opacity = '1';
+      halo.style.opacity = '1';
+      const t0 = performance.now();
+      (function frame(now) {
+        const q = Math.min(1, (now - t0) / ms);
+        const e = q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2;
+        const pt = p.getPointAtLength(L * e);
+        dot.setAttribute('cx', pt.x.toFixed(1));
+        dot.setAttribute('cy', pt.y.toFixed(1));
+        halo.setAttribute('cx', pt.x.toFixed(1));
+        halo.setAttribute('cy', pt.y.toFixed(1));
+        p.style.strokeDashoffset = String((L * (1 - e)).toFixed(1));
+        if (q < 1) {
+          window.requestAnimationFrame(frame);
+        } else {
+          p.classList.add('is-settled');
+          done();
+        }
+      })(t0);
+    }
+
+    function playOnce() {
+      if (state.guideFlowPlayed) return;
+      state.guideFlowPlayed = true;
+      syncRailGeometry();
+      if (isReducedMotionPreferred()) {
+        nodes.forEach(function (n) {
+          n.classList.add('is-done');
+        });
+        segPaths.forEach(function (p) {
+          p.classList.add('is-on', 'is-settled');
+        });
+        return;
+      }
+      window.setTimeout(function () {
+        pulseStep(0);
+        window.setTimeout(function () {
+          travelSegment(0, 560, function () {
+            pulseStep(1);
+            window.setTimeout(function () {
+              travelSegment(1, 560, function () {
+                pulseStep(2);
+                dot.style.opacity = '0';
+                halo.style.opacity = '0';
+              });
+            }, 140);
+          });
+        }, 160);
+      }, 220);
+    }
+
+    syncRailGeometry();
+    let resizeRailTimer = null;
+    window.addEventListener(
+      'resize',
+      function () {
+        if (resizeRailTimer) window.clearTimeout(resizeRailTimer);
+        resizeRailTimer = window.setTimeout(syncRailGeometry, 120);
+      },
+      { passive: true }
+    );
+
+    if (!('IntersectionObserver' in window)) {
+      playOnce();
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      function (entries) {
+        if (!entries[0] || !entries[0].isIntersecting) return;
+        playOnce();
+        observer.disconnect();
+      },
+      { threshold: 0.3 }
+    );
+    observer.observe(els.guideGrid);
+  }
+
   function initRadialBlueprints() {
     attachRadialBlueprint(els.guideSection, els.guideBlueprint, 'gd');
     attachRadialBlueprint(els.siteFooter, els.footerBlueprint, 'ft');
@@ -5741,7 +6214,10 @@
     syncRuntimeSocialMeta();
     bindEvents();
     initMicroInteractions();
+    initMagneticButtons();
     initCardSpotlight();
+    initStatProgramsOdometer();
+    initGuideStepFlow();
     initRadialBlueprints();
     initModalSwipeToDismiss();
     initFaqStage();
