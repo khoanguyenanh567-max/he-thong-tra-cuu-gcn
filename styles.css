@@ -11431,11 +11431,12 @@ html.js .site-header {
 }
 
 .brand-divider {
-  transition: height 500ms var(--mtx-ease), opacity 400ms var(--mtx-ease);
+  transform-origin: center;
+  transition: transform 500ms var(--mtx-ease), opacity 400ms var(--mtx-ease);
 }
 
 .site-header.is-scrolled .brand-divider {
-  height: 30px;
+  transform: scaleY(0.84);
   opacity: 0.72;
 }
 
@@ -15982,5 +15983,402 @@ html.is-page-hidden .section-deco-orbit--contact circle {
     right: 14px;
     width: 40px;
     height: 40px;
+  }
+}
+
+/* ==========================================================================
+   V58 — Căn chỉnh cân đối Back to Top Button (#450) & vòng tròn tiến độ,
+         và căn giữa popup "Không tìm thấy giấy chứng nhận phù hợp"
+   ========================================================================== */
+
+/* 1. Back to Top (#450): đồng tâm 0.0px giữa nút, vòng tiến độ và mũi tên ở cả Desktop (48px) & Mobile (44px) */
+.u450-top.back-to-top {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-white);
+  color: var(--pal-deep);
+  box-shadow:
+    0 10px 26px -10px rgba(0, 50, 66, 0.28),
+    0 2px 6px rgba(0, 50, 66, 0.08);
+  overflow: hidden;
+}
+
+.u450-top.back-to-top svg.rg {
+  position: absolute;
+  inset: 0;
+  grid-area: auto;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  transform: rotate(-90deg);
+}
+
+.u450-top.back-to-top .rg circle {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.u450-top.back-to-top .rg .tr {
+  stroke: rgba(0, 50, 66, 0.14);
+}
+
+.u450-top.back-to-top .rg .pr {
+  stroke: var(--pal-cyan-mid);
+  stroke-linecap: round;
+  stroke-dasharray: 135.09;
+  stroke-dashoffset: calc(135.09 * (1 - var(--p, 0)));
+  transition: stroke-dashoffset 140ms var(--ux-ease), stroke 200ms var(--ux-ease);
+}
+
+.u450-top.back-to-top svg.ar {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  stroke-width: 2.1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .u450-top.back-to-top.is-visible:hover {
+    background: var(--pal-deep);
+    color: var(--color-white);
+    box-shadow:
+      0 14px 28px -12px rgba(0, 50, 66, 0.42),
+      0 2px 8px rgba(0, 50, 66, 0.12);
+  }
+
+  .u450-top.back-to-top.is-visible:hover .rg .tr {
+    stroke: rgba(255, 255, 255, 0.22);
+  }
+
+  .u450-top.back-to-top.is-visible:hover .rg .pr {
+    stroke: var(--pal-cyan-bright);
+  }
+}
+
+@media (max-width: 767px) {
+  .u450-top.back-to-top {
+    width: 44px;
+    height: 44px;
+  }
+
+  .u450-top.back-to-top svg.ar {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* 2. Căn giữa nội dung thông báo chính & nút hành động của popup "Không tìm thấy giấy chứng nhận phù hợp" */
+#result-modal.modal--state-not-found .modal-message {
+  text-align: center;
+  text-wrap: balance;
+  max-width: 44ch;
+  margin: 2px auto 0;
+}
+
+#result-modal.modal--state-not-found .modal-footer {
+  justify-content: center;
+}
+
+/* ==========================================================================
+   V59 — Căn chỉnh cân đối nút trong "Gợi ý tên gần giống", chuẩn hóa Typography,
+         tối ưu Animation (Animate UI / GPU-only) & rà soát Mobile toàn diện
+   ========================================================================== */
+
+/* 1. Cân chỉnh toàn bộ khu vực "Gợi ý tên gần giống" & lưới nút hành động trong Popup */
+#result-modal .result-suggestions {
+  margin-top: 2px;
+  padding: 16px;
+  gap: 12px;
+  border-radius: 18px;
+  background: #fffdf7;
+  border: 1px solid rgba(173, 104, 0, 0.22);
+}
+
+#result-modal .result-suggestions__header {
+  gap: 5px;
+}
+
+#result-modal .result-suggestions__title {
+  color: var(--pal-deep);
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1.38;
+  letter-spacing: var(--type-ls-subhead);
+}
+
+#result-modal .result-suggestions__warning {
+  color: #8c5300;
+  font-size: 0.83rem;
+  line-height: 1.58;
+}
+
+#result-modal .result-suggestions__list {
+  gap: 12px;
+}
+
+#result-modal .result-suggestions .result-item {
+  padding: 16px;
+  gap: 12px;
+  border-radius: 16px;
+  background: var(--color-white);
+  border-color: rgba(0, 50, 66, 0.12);
+}
+
+/* Lưới nút cân đối: 2 nút chính 50/50 hàng trên (Xem bản gốc | Tải xuống) + Sao chép full-width hàng dưới
+   Tránh hoàn toàn tình trạng 3 nút rớt thành 2 trên + 1 lẻ bên trái trong khung 540px */
+#result-modal .result-suggestions .result-item__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(0, 50, 66, 0.08);
+}
+
+#result-modal .result-suggestions .result-item__actions .btn-result-primary,
+#result-modal .result-suggestions .result-item__actions .btn-result-secondary {
+  min-height: 44px;
+  padding: 10px 12px;
+  font-size: 0.83rem;
+}
+
+#result-modal .result-suggestions .result-item__actions .btn-result-copy {
+  grid-column: 1 / -1;
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 0.81rem;
+  background: var(--pal-mint-surface);
+  border-color: rgba(0, 50, 66, 0.12);
+}
+
+/* Trường hợp thẻ gợi ý chỉ có đúng 2 nút (vd: chỉ có Xem + Sao chép), để 2 nút đứng ngang hàng 50/50 */
+#result-modal .result-suggestions .result-item__actions:has(> :nth-child(2):last-child) .btn-result-copy {
+  grid-column: auto;
+  min-height: 44px;
+}
+
+/* Trường hợp chỉ có 1 nút duy nhất, giãn đầy 100% cân xứng */
+#result-modal .result-suggestions .result-item__actions:has(> :only-child) {
+  grid-template-columns: 1fr;
+}
+
+/* 2. Đồng bộ phân cấp Typography cho nút & chỉ số trên toàn website */
+#result-modal .btn-result-copy {
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.008em;
+}
+
+.faq-item-num,
+.program-card__index,
+.guide-step-num,
+.stat-card__value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 3. Animate UI: Phản hồi bấm (Press) & chuyển động tinh tế, chỉ bật hover trên thiết bị chuột */
+#result-modal .btn-result-primary,
+#result-modal .btn-result-secondary,
+#result-modal .btn-result-copy {
+  transition:
+    background-color 260ms var(--ux-ease),
+    border-color 260ms var(--ux-ease),
+    color 240ms var(--ux-ease),
+    box-shadow 260ms var(--ux-ease),
+    transform 160ms var(--ux-spring);
+}
+
+#result-modal .btn-result-primary:active,
+#result-modal .btn-result-secondary:active,
+#result-modal .btn-result-copy:active {
+  transform: scale(0.97);
+}
+
+.program-card,
+.fanpage-item__link,
+#hero .hero-ticker__btn {
+  transition:
+    transform 240ms var(--ux-spring),
+    border-color 260ms var(--ux-ease),
+    background-color 260ms var(--ux-ease),
+    box-shadow 300ms var(--ux-ease);
+}
+
+.program-card:active,
+.fanpage-item__link:active {
+  transform: scale(0.985);
+}
+
+#hero .hero-ticker__btn:active:not(:disabled) {
+  transform: scale(0.988);
+}
+
+/* Nút xóa nhanh trong ô tìm kiếm & họ tên xuất hiện/ẩn mượt */
+.input-clear-btn,
+.directory-search__clear {
+  transition:
+    opacity 180ms var(--ux-ease),
+    transform 200ms var(--ux-spring),
+    color 180ms var(--ux-ease);
+}
+
+.input-clear-btn:active,
+.directory-search__clear:active {
+  transform: translateY(-50%) scale(0.92);
+}
+
+/* Hiệu ứng xuất hiện tuần tự gọn gàng cho thẻ gợi ý trong popup */
+#result-modal.is-open .result-suggestions .result-item {
+  animation: resultItemIn 260ms var(--ux-ease) both;
+  animation-delay: min(calc(110ms + var(--item-index, 0) * 50ms), 260ms);
+}
+
+/* Tắt hover ảo gây dính màu trên thiết bị cảm ứng */
+@media (hover: none) and (pointer: coarse) {
+  #result-modal .btn-result-primary:hover,
+  #result-modal .btn-result-secondary:hover,
+  #result-modal .btn-result-copy:hover,
+  #result-modal .result-item:hover,
+  .u450-top.back-to-top.is-visible:hover {
+    transform: none;
+  }
+}
+
+/* 4. Rà soát & tinh chỉnh toàn diện giao diện Mobile (<= 767px, <= 640px, <= 480px, <= 360px) */
+@media (max-width: 767px) {
+  /* Giữ mobile dock dễ đọc chuẩn >= 11px mà vẫn trọn vẹn chữ "Chương trình" */
+  .mobile-dock__item {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  .result-item__meta,
+  .result-chip {
+    font-size: 0.76rem;
+    line-height: 1.38;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Cân đối tuyệt đối 2 nút footer (50/50) thay vì tỷ lệ lệch 1 : 1.35 cũ */
+  #result-modal .modal-footer {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 14px 18px calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  #result-modal .modal-footer:has(> :only-child) {
+    grid-template-columns: 1fr;
+  }
+
+  #result-modal .modal-footer > button {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 10px 12px;
+    flex: none;
+  }
+
+  #result-modal .result-suggestions {
+    padding: 14px 12px;
+    border-radius: 16px;
+  }
+
+  #result-modal .result-suggestions .result-item {
+    padding: 14px 12px;
+    border-radius: 14px;
+  }
+
+  #result-modal .result-suggestions .result-item__actions {
+    gap: 8px;
+  }
+
+  #result-modal .result-suggestions .result-item__actions .btn-result-primary,
+  #result-modal .result-suggestions .result-item__actions .btn-result-secondary {
+    min-height: 46px;
+    padding: 10px 8px;
+    font-size: 0.81rem;
+  }
+
+  #result-modal .result-suggestions .result-item__actions .btn-result-copy {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Cải thiện độ rõ nét của cụm tên cơ quan ở thanh điều hướng điện thoại */
+  .brand-org {
+    font-size: 0.625rem;
+    line-height: 1.24;
+  }
+
+  .brand-system {
+    font-size: 0.75rem;
+    line-height: 1.24;
+  }
+
+  /* Chuyển chân trang về 1 cột thoáng trên điện thoại nhỏ để link không bị bẻ xuống 3–4 dòng */
+  .footer-inner {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .footer-links a {
+    line-height: 1.5;
+  }
+}
+
+@media (max-width: 360px) {
+  #result-modal .modal-footer,
+  #result-modal .result-suggestions .result-item__actions {
+    grid-template-columns: 1fr;
+  }
+
+  #result-modal .result-suggestions .result-item__actions .btn-result-copy {
+    grid-column: auto;
+  }
+
+  .brand-org {
+    font-size: 0.58rem;
+  }
+
+  .brand-system {
+    font-size: 0.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-divider,
+  #result-modal .btn-result-primary,
+  #result-modal .btn-result-secondary,
+  #result-modal .btn-result-copy,
+  .program-card,
+  .fanpage-item__link,
+  #hero .hero-ticker__btn,
+  .input-clear-btn,
+  .directory-search__clear,
+  #result-modal.is-open .result-suggestions .result-item {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  #result-modal .btn-result-primary:active,
+  #result-modal .btn-result-secondary:active,
+  #result-modal .btn-result-copy:active,
+  .program-card:active,
+  .fanpage-item__link:active,
+  #hero .hero-ticker__btn:active {
+    transform: none !important;
   }
 }

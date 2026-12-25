@@ -6,7 +6,7 @@
  <meta name="theme-color" content="#003242" />
  <meta
    http-equiv="Content-Security-Policy"
-   content="default-src 'self'; script-src 'self' 'sha256-/x7W7R75k8Roq0WaVRQX9blP4OufE5xbAdzklGxsgpw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'self'; form-action 'self';"
+   content="default-src 'self'; object-src 'none'; script-src 'self' 'sha256-/x7W7R75k8Roq0WaVRQX9blP4OufE5xbAdzklGxsgpw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'self'; form-action 'self';"
  />
  <meta
    name="description"
@@ -47,7 +47,7 @@
    rel="stylesheet"
  />
  <script>document.documentElement.classList.add('js');</script>
- <link rel="stylesheet" href="./styles.css?v=20261225-v57" />
+ <link rel="stylesheet" href="./styles.css?v=20261225-v60" />
 </head>
 <body>
  <noscript>
@@ -221,32 +221,45 @@
                  </linearGradient>
                </defs>
 
-               <!-- 12 đường quỹ đạo lưỡng cực giữ nguyên tọa độ đối xứng qua tâm (748.5, 748.5), đan xen nét liền – nét đứt -->
+               <!-- 22 đường quỹ đạo lưỡng cực đối xứng tuyệt đối qua tâm (748.5, 748.5), tăng mật độ cân đối và đan xen nét liền – nét đứt -->
                <g class="hero-stream__tracks">
-                 <!-- 3 vòng khép kín bên phải: Liền (r1) -> Đứt (r2) -> Liền (r3) -->
+                 <!-- 6 vòng khép kín bên phải: Đứt (r0) -> Liền (r1) -> Đứt (r2) -> Liền (r2b) -> Đứt (r3) -> Liền (r4) -->
+                 <path id="hs-r0" d="M1270 412.5A400 336 0 1 1 1270 1084.5A400 336 0 1 1 1270 412.5Z" stroke="url(#hs-grad-r1)" stroke-width="1.35" stroke-dasharray="6 8" vector-effect="non-scaling-stroke" />
                  <path id="hs-r1" d="M1197 504.5A307.5 244 0 1 1 1197 992.5A307.5 244 0 1 1 1197 504.5Z" stroke="url(#hs-grad-r1)" stroke-width="1.5" vector-effect="non-scaling-stroke" />
                  <path id="hs-r2" d="M1123 596.5A212.5 152 0 1 1 1123 900.5A212.5 152 0 1 1 1123 596.5Z" stroke="url(#hs-grad-r2)" stroke-width="1.4" stroke-dasharray="5 7" vector-effect="non-scaling-stroke" />
-                 <path id="hs-r3" d="M1028.5 684.5A86 64 0 1 1 1028.5 812.5A86 64 0 1 1 1028.5 684.5Z" stroke="url(#hs-grad-r3)" stroke-width="1.35" vector-effect="non-scaling-stroke" />
+                 <path id="hs-r2b" d="M1076 640.5A149 108 0 1 1 1076 856.5A149 108 0 1 1 1076 640.5Z" stroke="url(#hs-grad-r2)" stroke-width="1.35" vector-effect="non-scaling-stroke" />
+                 <path id="hs-r3" d="M1028.5 684.5A86 64 0 1 1 1028.5 812.5A86 64 0 1 1 1028.5 684.5Z" stroke="url(#hs-grad-r3)" stroke-width="1.35" stroke-dasharray="4 6" vector-effect="non-scaling-stroke" />
+                 <path id="hs-r4" d="M993 719.5A40 29 0 1 1 993 777.5A40 29 0 1 1 993 719.5Z" stroke="url(#hs-grad-r3)" stroke-width="1.25" vector-effect="non-scaling-stroke" />
 
-                 <!-- 3 vòng khép kín bên trái: Liền (l1) -> Đứt (l2) -> Liền (l3) -->
+                 <!-- 6 vòng khép kín bên trái (đối xứng gương chính xác qua tâm 748.5, 748.5) -->
+                 <path id="hs-l0" d="M227 1084.5A400 336 0 1 1 227 412.5A400 336 0 1 1 227 1084.5Z" stroke="url(#hs-grad-l1)" stroke-width="1.35" stroke-dasharray="6 8" vector-effect="non-scaling-stroke" />
                  <path id="hs-l1" d="M300 992.5A307.5 244 0 1 1 300 504.5A307.5 244 0 1 1 300 992.5Z" stroke="url(#hs-grad-l1)" stroke-width="1.5" vector-effect="non-scaling-stroke" />
                  <path id="hs-l2" d="M374 900.5A212.5 152 0 1 1 374 596.5A212.5 152 0 1 1 374 900.5Z" stroke="url(#hs-grad-l2)" stroke-width="1.4" stroke-dasharray="5 7" vector-effect="non-scaling-stroke" />
-                 <path id="hs-l3" d="M468.5 812.5A86 64 0 1 1 468.5 684.5A86 64 0 1 1 468.5 812.5Z" stroke="url(#hs-grad-l3)" stroke-width="1.35" vector-effect="non-scaling-stroke" />
+                 <path id="hs-l2b" d="M421 856.5A149 108 0 1 1 421 640.5A149 108 0 1 1 421 856.5Z" stroke="url(#hs-grad-l2)" stroke-width="1.35" vector-effect="non-scaling-stroke" />
+                 <path id="hs-l3" d="M468.5 812.5A86 64 0 1 1 468.5 684.5A86 64 0 1 1 468.5 812.5Z" stroke="url(#hs-grad-l3)" stroke-width="1.35" stroke-dasharray="4 6" vector-effect="non-scaling-stroke" />
+                 <path id="hs-l4" d="M504 777.5A40 29 0 1 1 504 719.5A40 29 0 1 1 504 777.5Z" stroke="url(#hs-grad-l3)" stroke-width="1.25" vector-effect="non-scaling-stroke" />
 
-                 <!-- 3 đường sức uốn lượn bên phải: Liền (vr1) -> Đứt (vr2) -> Liền (vr3) -->
+                 <!-- 5 đường sức uốn lượn bên phải: Liền (vr1) -> Đứt (vr1b) -> Liền (vr2) -> Đứt (vr2b) -> Liền (vr3) -->
                  <path id="hs-vr1" d="M1362.73 281.25C1181.46 281.43 851.5 463.93 851.5 709.44C851.5 1047.35 1116.56 1165.62 1400.5 1215.25" stroke="url(#hs-grad-vr)" stroke-width="1.45" vector-effect="non-scaling-stroke" />
-                 <path id="hs-vr2" d="M1289.82 61.25C1119.78 61.51 810.25 330.19 810.25 691.62C810.25 1189.08 1058.89 1363.19 1325.25 1436.25" stroke="url(#hs-grad-vr)" stroke-width="1.35" stroke-dasharray="7 8" vector-effect="non-scaling-stroke" />
+                 <path id="hs-vr1b" d="M1326.28 171.25C1150.62 171.47 830.88 397.06 830.88 700.53C830.88 1118.22 1087.73 1264.41 1362.88 1325.75" stroke="url(#hs-grad-vr)" stroke-width="1.3" stroke-dasharray="6 8" vector-effect="non-scaling-stroke" />
+                 <path id="hs-vr2" d="M1289.82 61.25C1119.78 61.51 810.25 330.19 810.25 691.62C810.25 1189.08 1058.89 1363.19 1325.25 1436.25" stroke="url(#hs-grad-vr)" stroke-width="1.35" vector-effect="non-scaling-stroke" />
+                 <path id="hs-vr2b" d="M1226.64 -108.88C1071.96 -108.55 790.38 226.57 790.38 677.37C790.38 1297.84 1016.57 1515 1258.88 1606.13" stroke="url(#hs-grad-vr)" stroke-width="1.25" stroke-dasharray="7 8" vector-effect="non-scaling-stroke" />
                  <path id="hs-vr3" d="M1163.46 -279C1024.13 -278.61 770.5 122.94 770.5 663.12C770.5 1406.59 974.24 1666.8 1192.5 1776" stroke="url(#hs-grad-vr)" stroke-width="1.3" vector-effect="non-scaling-stroke" />
 
-                 <!-- 3 đường sức uốn lượn bên trái: Liền (vl1) -> Đứt (vl2) -> Liền (vl3) -->
+                 <!-- 5 đường sức uốn lượn bên trái (đối xứng tâm chính xác qua 748.5, 748.5) -->
                  <path id="hs-vl1" d="M134.27 1215.75C315.54 1215.57 645.5 1033.07 645.5 787.56C645.5 449.65 380.44 331.38 96.5 281.75" stroke="url(#hs-grad-vl)" stroke-width="1.45" vector-effect="non-scaling-stroke" />
-                 <path id="hs-vl2" d="M207.18 1435.75C377.22 1435.49 686.75 1166.81 686.75 805.38C686.75 307.92 438.11 133.81 171.75 60.75" stroke="url(#hs-grad-vl)" stroke-width="1.35" stroke-dasharray="7 8" vector-effect="non-scaling-stroke" />
+                 <path id="hs-vl1b" d="M170.72 1325.75C346.38 1325.53 666.12 1099.94 666.12 796.47C666.12 378.78 409.27 232.59 134.12 171.25" stroke="url(#hs-grad-vl)" stroke-width="1.3" stroke-dasharray="6 8" vector-effect="non-scaling-stroke" />
+                 <path id="hs-vl2" d="M207.18 1435.75C377.22 1435.49 686.75 1166.81 686.75 805.38C686.75 307.92 438.11 133.81 171.75 60.75" stroke="url(#hs-grad-vl)" stroke-width="1.35" vector-effect="non-scaling-stroke" />
+                 <path id="hs-vl2b" d="M270.36 1605.88C425.04 1605.55 706.62 1270.43 706.62 819.63C706.62 199.16 480.43 -18 238.12 -109.13" stroke="url(#hs-grad-vl)" stroke-width="1.25" stroke-dasharray="7 8" vector-effect="non-scaling-stroke" />
                  <path id="hs-vl3" d="M333.54 1776C472.87 1775.61 726.5 1374.06 726.5 833.88C726.5 90.41 522.76 -169.8 304.5 -279" stroke="url(#hs-grad-vl)" stroke-width="1.3" vector-effect="non-scaling-stroke" />
                </g>
 
-               <!-- 22 điểm dữ liệu (Particles) kích thước màn hình cố định bằng non-scaling-stroke (11 trái + 11 phải, chu kỳ 12s–32s) -->
+               <!-- 30 điểm dữ liệu (Particles) kích thước màn hình cố định bằng non-scaling-stroke (15 trái + 15 phải, chu kỳ 12s–32s) -->
                <g class="hero-stream__nodes">
-                 <!-- 3 vòng phải (ngược chiều kim đồng hồ) -->
+                 <!-- Các vòng khép kín bên phải (ngược chiều kim đồng hồ) -->
+                 <circle class="hero-stream__node hero-stream__node--far" cx="0" cy="0" r="0.01" stroke="#93F3FF" stroke-width="5.2" stroke-linecap="round" vector-effect="non-scaling-stroke">
+                   <animateMotion dur="28s" begin="-4s" repeatCount="indefinite" calcMode="linear" keyPoints="1;0" keyTimes="0;1"><mpath href="#hs-r0" /></animateMotion>
+                 </circle>
                  <circle class="hero-stream__node hero-stream__node--near" cx="0" cy="0" r="0.01" stroke="#E7FDFF" stroke-width="6.5" stroke-linecap="round" vector-effect="non-scaling-stroke">
                    <animateMotion dur="24s" begin="0s" repeatCount="indefinite" calcMode="linear" keyPoints="1;0" keyTimes="0;1"><mpath href="#hs-r1" /></animateMotion>
                  </circle>
@@ -259,22 +272,31 @@
                  <circle class="hero-stream__node hero-stream__node--mid" cx="0" cy="0" r="0.01" stroke="#93F3FF" stroke-width="5.2" stroke-linecap="round" vector-effect="non-scaling-stroke">
                    <animateMotion dur="18s" begin="-12s" repeatCount="indefinite" calcMode="linear" keyPoints="1;0" keyTimes="0;1"><mpath href="#hs-r2" /></animateMotion>
                  </circle>
+                 <circle class="hero-stream__node hero-stream__node--mid" cx="0" cy="0" r="0.01" stroke="#E7FDFF" stroke-width="5.4" stroke-linecap="round" vector-effect="non-scaling-stroke">
+                   <animateMotion dur="15s" begin="-2s" repeatCount="indefinite" calcMode="linear" keyPoints="1;0" keyTimes="0;1"><mpath href="#hs-r2b" /></animateMotion>
+                 </circle>
                  <circle class="hero-stream__node hero-stream__node--mid" cx="0" cy="0" r="0.01" stroke="#93F3FF" stroke-width="5.2" stroke-linecap="round" vector-effect="non-scaling-stroke">
                    <animateMotion dur="12s" begin="-5s" repeatCount="indefinite" calcMode="linear" keyPoints="1;0" keyTimes="0;1"><mpath href="#hs-r3" /></animateMotion>
                  </circle>
 
-                 <!-- 3 tia phải (chảy xuôi trên -> dưới) -->
+                 <!-- Các tia bên phải (chảy xuôi trên -> dưới) -->
                  <circle class="hero-stream__node hero-stream__node--near" cx="0" cy="0" r="0.01" stroke="#E7FDFF" stroke-width="6.5" stroke-linecap="round" vector-effect="non-scaling-stroke">
                    <animateMotion dur="20s" begin="0s" repeatCount="indefinite"><mpath href="#hs-vr1" /></animateMotion>
                  </circle>
                  <circle class="hero-stream__node hero-stream__node--mid" cx="0" cy="0" r="0.01" stroke="#93F3FF" stroke-width="5.5" stroke-linecap="round" vector-effect="non-scaling-stroke">
                    <animateMotion dur="20s" begin="-10s" repeatCount="indefinite"><mpath href="#hs-vr1" /></animateMotion>
                  </circle>
+                 <circle class="hero-stream__node hero-stream__node--mid" cx="0" cy="0" r="0.01" stroke="#93F3FF" stroke-width="5.2" stroke-linecap="round" vector-effect="non-scaling-stroke">
+                   <animateMotion dur="23s" begin="-7s" repeatCount="indefinite"><mpath href="#hs-vr1b" /></animateMotion>
+                 </circle>
                  <circle class="hero-stream__node hero-stream__node--near" cx="0" cy="0" r="0.01" stroke="#E7FDFF" stroke-width="6" stroke-linecap="round" vector-effect="non-scaling-stroke">
                    <animateMotion dur="26s" begin="-4s" repeatCount="indefinite"><mpath href="#hs-vr2" /></animateMotion>
                  </circle>
                  <circle class="hero-stream__node hero-stream__node--mid" cx="0" cy="0" r="0.01" stroke="#93F3FF" stroke-width="5.2" stroke-linecap="round" vector-effect="non-scaling-stroke">
                    <animateMotion dur="26s" begin="-17s" repeatCount="indefinite"><mpath href="#hs-vr2" /></animateMotion>
+                 </circle>
+                 <circle class="hero-stream__node hero-stream__node--far" cx="0" cy="0" r="0.01" stroke="#93F3FF" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke">
+                   <animateMotion dur="29s" begin="-11s" repeatCount="indefinite"><mpath href="#hs-vr2b" /></animateMotion>
                  </circle>
                  <circle class="hero-stream__node hero-stream__node--mid" cx="0" cy="0" r="0.01" stroke="#E7FDFF" stroke-width="5.5" stroke-linecap="round" vector-effect="non-scaling-stroke">
                    <animateMotion dur="32s" begin="-8s" repeatCount="indefinite"><mpath href="#hs-vr3" /></animateMotion>
@@ -283,7 +305,10 @@
                    <animateMotion dur="32s" begin="-24s" repeatCount="indefinite"><mpath href="#hs-vr3" /></animateMotion>
                  </circle>
 
-                 <!-- 3 vòng trái (thuận chiều kim đồng hồ, lệch pha hài hòa với bên phải) -->
+                 <!-- Các vòng khép kín bên trái (thuận chiều kim đồng hồ, lệch pha hài hòa với bên phải) -->
+                 <circle class="hero-stream__node hero-stream__node--far" cx="0" cy="0" r="0.01" stroke="#93F3FF" stroke-width="5.2" stroke-linecap="round" vector-effect="non-scaling-stroke">
+                   <animateMotion dur="28s" begin="-18s" repeatCount="indefinite"><mpath href="#hs-l0" /></animateMotion>
+                 </circle>
                  <circle class="hero-stream__node hero-stream__node--near" cx="0" cy="0" r="0.01" stroke="#E7FDFF" stroke-width="6.5" stroke-linecap="round" vector-effect="non-scaling-stroke">
                    <animateMotion dur="24s" begin="-6s" repeatCount="indefinite"><mpath href="#hs-l1" /></animateMotion>
                  </circle>
@@ -296,22 +321,31 @@
                  <circle class="hero-stream__node hero-stream__node--mid" cx="0" cy="0" r="0.01" stroke="#93F3FF" stroke-width="5.2" stroke-linecap="round" vector-effect="non-scaling-stroke">
                    <animateMotion dur="18s" begin="-10s" repeatCount="indefinite"><mpath href="#hs-l2" /></animateMotion>
                  </circle>
+                 <circle class="hero-stream__node hero-stream__node--mid" cx="0" cy="0" r="0.01" stroke="#E7FDFF" stroke-width="5.4" stroke-linecap="round" vector-effect="non-scaling-stroke">
+                   <animateMotion dur="15s" begin="-9s" repeatCount="indefinite"><mpath href="#hs-l2b" /></animateMotion>
+                 </circle>
                  <circle class="hero-stream__node hero-stream__node--mid" cx="0" cy="0" r="0.01" stroke="#93F3FF" stroke-width="5.2" stroke-linecap="round" vector-effect="non-scaling-stroke">
                    <animateMotion dur="12s" begin="-7s" repeatCount="indefinite"><mpath href="#hs-l3" /></animateMotion>
                  </circle>
 
-                 <!-- 3 tia trái (chảy ngược chiều tương ứng tạo dòng tuần hoàn liên tục) -->
+                 <!-- Các tia bên trái (chảy ngược chiều tương ứng tạo dòng tuần hoàn liên tục) -->
                  <circle class="hero-stream__node hero-stream__node--near" cx="0" cy="0" r="0.01" stroke="#E7FDFF" stroke-width="6.5" stroke-linecap="round" vector-effect="non-scaling-stroke">
                    <animateMotion dur="20s" begin="-5s" repeatCount="indefinite" calcMode="linear" keyPoints="1;0" keyTimes="0;1"><mpath href="#hs-vl1" /></animateMotion>
                  </circle>
                  <circle class="hero-stream__node hero-stream__node--mid" cx="0" cy="0" r="0.01" stroke="#93F3FF" stroke-width="5.5" stroke-linecap="round" vector-effect="non-scaling-stroke">
                    <animateMotion dur="20s" begin="-15s" repeatCount="indefinite" calcMode="linear" keyPoints="1;0" keyTimes="0;1"><mpath href="#hs-vl1" /></animateMotion>
                  </circle>
+                 <circle class="hero-stream__node hero-stream__node--mid" cx="0" cy="0" r="0.01" stroke="#93F3FF" stroke-width="5.2" stroke-linecap="round" vector-effect="non-scaling-stroke">
+                   <animateMotion dur="23s" begin="-18s" repeatCount="indefinite" calcMode="linear" keyPoints="1;0" keyTimes="0;1"><mpath href="#hs-vl1b" /></animateMotion>
+                 </circle>
                  <circle class="hero-stream__node hero-stream__node--near" cx="0" cy="0" r="0.01" stroke="#E7FDFF" stroke-width="6" stroke-linecap="round" vector-effect="non-scaling-stroke">
                    <animateMotion dur="26s" begin="-9s" repeatCount="indefinite" calcMode="linear" keyPoints="1;0" keyTimes="0;1"><mpath href="#hs-vl2" /></animateMotion>
                  </circle>
                  <circle class="hero-stream__node hero-stream__node--mid" cx="0" cy="0" r="0.01" stroke="#93F3FF" stroke-width="5.2" stroke-linecap="round" vector-effect="non-scaling-stroke">
                    <animateMotion dur="26s" begin="-22s" repeatCount="indefinite" calcMode="linear" keyPoints="1;0" keyTimes="0;1"><mpath href="#hs-vl2" /></animateMotion>
+                 </circle>
+                 <circle class="hero-stream__node hero-stream__node--far" cx="0" cy="0" r="0.01" stroke="#93F3FF" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke">
+                   <animateMotion dur="29s" begin="-25s" repeatCount="indefinite" calcMode="linear" keyPoints="1;0" keyTimes="0;1"><mpath href="#hs-vl2b" /></animateMotion>
                  </circle>
                  <circle class="hero-stream__node hero-stream__node--mid" cx="0" cy="0" r="0.01" stroke="#E7FDFF" stroke-width="5.5" stroke-linecap="round" vector-effect="non-scaling-stroke">
                    <animateMotion dur="32s" begin="-14s" repeatCount="indefinite" calcMode="linear" keyPoints="1;0" keyTimes="0;1"><mpath href="#hs-vl3" /></animateMotion>
@@ -1233,6 +1267,7 @@
    role="dialog"
    aria-modal="true"
    aria-labelledby="result-modal-title"
+   aria-describedby="result-modal-body"
    hidden
  >
    <div id="result-modal-backdrop" class="modal-backdrop"></div>
@@ -1307,16 +1342,16 @@
 
  <!-- Nút cuộn về đầu trang (Lucian UX/UI Prompt #450 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#450) -->
  <button type="button" id="back-to-top" class="ux u450-top back-to-top" aria-label="Cuộn lên đầu trang" hidden>
-   <svg class="rg" viewBox="0 0 44 44" aria-hidden="true">
-     <circle class="tr" cx="22" cy="22" r="19.5"></circle>
-     <circle class="pr" cx="22" cy="22" r="19.5"></circle>
+   <svg class="rg" viewBox="0 0 48 48" aria-hidden="true">
+     <circle class="tr" cx="24" cy="24" r="21.5"></circle>
+     <circle class="pr" cx="24" cy="24" r="21.5"></circle>
    </svg>
-   <svg class="ar back-to-top__arrow" viewBox="0 0 18 18" aria-hidden="true">
-     <path d="M9 14.5V4M4.5 8 9 3.5 13.5 8"></path>
+   <svg class="ar back-to-top__arrow" viewBox="0 0 24 24" aria-hidden="true">
+     <path d="M12 17V7M7.5 11.5 12 7l4.5 4.5"></path>
    </svg>
  </button>
 
  <script src="./config.js?v=20261216" defer></script>
- <script src="./app.js?v=20261225-v57" defer></script>
+ <script src="./app.js?v=20261225-v60" defer></script>
 </body>
 </html>

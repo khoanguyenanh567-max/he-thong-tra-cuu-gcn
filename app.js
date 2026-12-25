@@ -919,6 +919,23 @@
       );
       if (state.activeHealthController !== controller || !data) return;
 
+      if (data.status === 'error') {
+        const errCode = data.error && data.error.code;
+        if (errCode === 'E_RATE_LIMIT') {
+          return;
+        }
+        state.healthConsecutiveFailures += 1;
+        if (state.programsLoaded && state.healthConsecutiveFailures >= 2) {
+          setStatus(
+            'degraded',
+            'Chưa thể kết nối máy chủ',
+            (data.error && data.error.message) ||
+              'Không thể xác minh trạng thái máy chủ tra cứu lúc này. Bạn có thể thử làm mới hoặc kiểm tra kết nối mạng.'
+          );
+        }
+        return;
+      }
+
       state.healthConsecutiveFailures = 0;
       if (data.status === 'degraded') {
         state.serverVerified = true;
@@ -2142,6 +2159,12 @@
       clearModalSkeletonExit();
       clearSearchLoadingTimers();
       clearErrorCountdownTimer();
+      if (state.activeSearchController) {
+        state.searchRequestSeq += 1;
+        state.activeSearchController.abort();
+        state.activeSearchController = null;
+        setSearchLoading(false, false);
+      }
       if (state.activeLoadMoreController) {
         state.activeLoadMoreController.abort();
         state.activeLoadMoreController = null;
@@ -3237,7 +3260,10 @@
 
             let firstNewCard = null;
             nextData.matches.forEach(function (match, idx) {
-              const cardEl = buildMatchCard(match, pag.loadedCount + idx, { prioritizeView: true });
+              const cardEl = buildMatchCard(match, pag.loadedCount + idx, {
+                prioritizeView: true,
+                isExact: !isAccentlessMatch,
+              });
               cardEl.classList.add('is-loaded-more');
               cardEl.style.setProperty('--load-more-delay', Math.min(idx, 5) * 45 + 'ms');
               if (idx === 0) firstNewCard = cardEl;
@@ -3855,7 +3881,11 @@
         renderNotFound(cachedSearchData, cachedSearchData.programName || programName, fullName);
         return true;
       }
-      if (cachedMatches.length === 1) {
+      const cachedSingle =
+        cachedMatches.length === 1 &&
+        !cachedSearchData.hasMore &&
+        !(typeof cachedSearchData.totalMatches === 'number' && cachedSearchData.totalMatches > 1);
+      if (cachedSingle) {
         renderSuccess(cachedSearchData, cachedSearchData.programName || programName, fullName);
       } else {
         renderMulti(cachedSearchData, cachedSearchData.programName || programName, fullName, programId);
@@ -3942,7 +3972,11 @@
 
       searchCompletedCleanly = true;
       writeSearchMemCache(programId, fullName, data);
-      if (matches.length === 1) {
+      const isSingleResult =
+        matches.length === 1 &&
+        !data.hasMore &&
+        !(typeof data.totalMatches === 'number' && data.totalMatches > 1);
+      if (isSingleResult) {
         renderSuccess(data, data.programName || programName, fullName);
       } else {
         renderMulti(data, data.programName || programName, fullName, programId);
