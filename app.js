@@ -6008,11 +6008,16 @@
       }
 
       if (animate && !isReducedMotionPreferred()) {
-        els.faqStageAnswer.classList.remove('is-swapping');
-        void els.faqStageAnswer.offsetWidth;
-        els.faqStageAnswer.classList.add('is-swapping');
+        [els.faqStageIndex, els.faqStageQuestion, els.faqStageAnswer].forEach(function (el) {
+          if (!el) return;
+          el.classList.remove('is-swapping');
+          void el.offsetWidth;
+          el.classList.add('is-swapping');
+        });
       } else {
-        els.faqStageAnswer.classList.remove('is-swapping');
+        [els.faqStageIndex, els.faqStageQuestion, els.faqStageAnswer].forEach(function (el) {
+          if (el) el.classList.remove('is-swapping');
+        });
       }
 
       window.requestAnimationFrame(function () {

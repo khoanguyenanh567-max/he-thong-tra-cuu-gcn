@@ -16394,3 +16394,179 @@ html.is-page-hidden .section-deco-orbit--contact circle {
 .skeleton-w-88 { width: 88%; }
 .skeleton-w-90 { width: 90%; }
 .skeleton-w-96 { width: 96%; }
+
+/* ==========================================================================
+   V62 — Trau chuốt toàn diện Shape & Animation cho Section "Câu hỏi thường gặp" (#faq)
+         (/unslop + /animate-ui + /lucian-uxui #424)
+   ========================================================================== */
+
+/* 1. Họa tiết nền #faq: bỏ drop-shadow nặng GPU, bo mask mềm ở mép & hài hòa màu #93F3FF */
+.section-faq .section-deco-arcs {
+  color: rgba(147, 243, 255, 0.72);
+  opacity: 0.28;
+  -webkit-mask-image: radial-gradient(circle at 0% 100%, #000 18%, transparent 78%);
+  mask-image: radial-gradient(circle at 0% 100%, #000 18%, transparent 78%);
+}
+
+.section-faq .section-deco-rings--faq {
+  color: rgba(147, 243, 255, 0.68);
+  opacity: 0.24;
+  filter: none;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 26%, transparent 76%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 26%, transparent 76%);
+}
+
+/* 2. Shape thẻ câu hỏi, viền chọn, thanh dẫn & khung phản hồi bên trong #faq */
+.section-faq .faq-search__input {
+  border-radius: 14px;
+  transition:
+    background-color 220ms var(--ux-ease),
+    border-color 220ms var(--ux-ease),
+    box-shadow 220ms var(--ux-ease);
+}
+
+.section-faq .faq-item {
+  border-radius: 16px;
+  transition:
+    transform 180ms var(--ux-spring),
+    border-color 240ms var(--ux-ease),
+    background-color 240ms var(--ux-ease),
+    box-shadow 280ms var(--ux-ease);
+}
+
+.section-faq .faq-item:active {
+  transform: scale(0.992);
+}
+
+.section-faq .faq-item::before {
+  width: 3.5px;
+  border-radius: 16px 0 0 16px;
+  background: linear-gradient(180deg, var(--pal-teal) 0%, var(--pal-cyan-mid) 100%);
+  transition: transform 280ms var(--ux-spring), opacity 220ms var(--ux-ease);
+}
+
+.section-faq .faq-answer__note {
+  border-radius: 12px;
+  border: 1px solid rgba(22, 138, 155, 0.16);
+  border-left: 3px solid var(--pal-teal);
+  background: var(--pal-mint-surface);
+}
+
+.section-faq .faq-rail__thumb {
+  border-radius: 999px;
+  background: linear-gradient(180deg, #00c7f6 0%, var(--pal-teal) 100%);
+  transition:
+    transform 360ms var(--ux-spring),
+    height 320ms var(--ux-ease),
+    opacity 200ms var(--ux-ease);
+}
+
+/* 3. Desktop Stage (#faq-stage-frame): đường nối, nút tròn trên vạch chia & nhịp đổi câu hỏi */
+@media (min-width: 1025px) {
+  .section-faq .faq-stage-frame {
+    border-radius: 26px;
+    border-color: rgba(147, 243, 255, 0.22);
+  }
+
+  .section-faq .faq-stage__list {
+    padding: 24px 28px 24px 24px;
+    background: linear-gradient(180deg, #f8fcfd 0%, #f1f8fa 100%);
+  }
+
+  .section-faq .faq-stage__list .faq-item {
+    border-radius: 16px;
+  }
+
+  .section-faq .faq-stage__list .faq-item.is-stage-active {
+    border-color: var(--pal-teal);
+    box-shadow:
+      0 12px 28px -18px rgba(0, 50, 66, 0.26),
+      0 0 0 1px rgba(22, 138, 155, 0.18);
+  }
+
+  .section-faq .faq-stage__list .faq-item::after {
+    width: 28px;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--pal-teal) 0%, #00c7f6 100%);
+    transition: transform 260ms var(--ux-ease) 50ms, opacity 200ms var(--ux-ease);
+  }
+
+  .section-faq .faq-stage__node {
+    width: 12px;
+    height: 12px;
+    margin-left: -6px;
+    margin-top: -6px;
+    background: #00c7f6;
+    border: 2.5px solid #ffffff;
+    box-shadow:
+      0 0 0 4px rgba(0, 199, 246, 0.18),
+      0 2px 8px rgba(0, 50, 66, 0.2);
+    transition:
+      transform 360ms var(--ux-spring),
+      opacity 200ms var(--ux-ease),
+      box-shadow 260ms var(--ux-ease);
+  }
+
+  .section-faq .faq-stage__panel {
+    padding: 30px 36px 26px;
+  }
+
+  /* Nhịp xuất hiện đồng bộ cho Badge -> Tiêu đề câu hỏi -> Nội dung câu trả lời khi đổi mục */
+  @keyframes faqStageTitleIn {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 6px, 0);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .section-faq .faq-stage__index.is-swapping {
+    animation: faqStageTitleIn 240ms var(--ux-ease) 0ms both;
+  }
+
+  .section-faq .faq-stage__question.is-swapping {
+    animation: faqStageTitleIn 280ms var(--ux-ease) 35ms both;
+  }
+
+  .section-faq .faq-stage__answer.is-swapping {
+    animation: faqStageTitleIn 320ms var(--ux-ease) 75ms both;
+  }
+}
+
+/* 4. Tablet & Mobile Accordion (#faq <= 1024px): chevron lò xo 180deg mượt mà & shape cân đối */
+@media (max-width: 1024px) {
+  .section-faq .faq-item {
+    border-radius: 16px;
+    box-shadow: 0 8px 22px -16px rgba(0, 18, 28, 0.45);
+  }
+
+  .section-faq .faq-item[open]:not(.is-closing) .faq-chevron {
+    background: var(--pal-teal);
+    color: #ffffff;
+    transform: rotate(180deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-faq .section-deco-arcs,
+  .section-faq .section-deco-rings--faq,
+  .section-faq .faq-search__input,
+  .section-faq .faq-item,
+  .section-faq .faq-item::before,
+  .section-faq .faq-rail__thumb,
+  .section-faq .faq-stage__node,
+  .section-faq .faq-stage__index.is-swapping,
+  .section-faq .faq-stage__question.is-swapping,
+  .section-faq .faq-stage__answer.is-swapping {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .section-faq .faq-item:active {
+    transform: none !important;
+  }
+}
