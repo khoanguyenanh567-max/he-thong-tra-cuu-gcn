@@ -12,8 +12,37 @@
     CONFIG.mode ||
     (CONFIG.gasUrl ? 'gas' : CONFIG.apiBaseUrl ? 'node' : 'unconfigured')
   ).toLowerCase();
-  const GAS_URL = String(CONFIG.gasUrl || '').trim();
-  const API_BASE_URL = String(CONFIG.apiBaseUrl || '').replace(/\/+$/, '');
+  function sanitizeGasEndpoint(rawUrl) {
+    const s = String(rawUrl || '').trim();
+    if (!s) return '';
+    try {
+      const parsed = new URL(s);
+      if (parsed.protocol !== 'https:') return '';
+      const host = parsed.hostname.toLowerCase();
+      if (host !== 'script.google.com' && host !== 'script.googleusercontent.com') return '';
+      return parsed.href;
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function sanitizeApiBaseUrl(rawUrl) {
+    const s = String(rawUrl || '').trim().replace(/\/+$/, '');
+    if (!s) return '';
+    try {
+      const parsed = new URL(s, window.location.origin);
+      const isLocal = parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1';
+      if (parsed.protocol !== 'https:' && !(isLocal && parsed.protocol === 'http:')) {
+        return '';
+      }
+      return parsed.href.replace(/\/+$/, '');
+    } catch (_) {
+      return '';
+    }
+  }
+
+  const GAS_URL = sanitizeGasEndpoint(CONFIG.gasUrl);
+  const API_BASE_URL = sanitizeApiBaseUrl(CONFIG.apiBaseUrl);
   const REQUEST_TIMEOUT_MS = Number(CONFIG.timeoutMs) > 0 ? Number(CONFIG.timeoutMs) : 30000;
   const INITIAL_VISIBLE_PROGRAMS = 6;
   const FILTER_DEBOUNCE_MS = 120;
@@ -1492,8 +1521,8 @@
     if (state.urlParamApplied) return;
     try {
       const params = new URLSearchParams(window.location.search);
-      const rawId = (params.get('programId') || '').trim();
-      const rawName = (params.get('program') || '').trim();
+      const rawId = (params.get('programId') || '').trim().slice(0, 128);
+      const rawName = (params.get('program') || '').trim().slice(0, 200);
       if (!rawId && !rawName) {
         state.urlParamApplied = true;
         return;
@@ -2553,26 +2582,26 @@
         '<p class="modal-skeleton__status" id="modal-loading-status" role="status">Đang đối chiếu dữ liệu chương trình...</p>' +
         '<div class="ux u083-trk u083-trk--modal" role="progressbar" aria-label="Tiến trình tra cứu"><span class="u083-seg a" aria-hidden="true"></span><span class="u083-seg b" aria-hidden="true"></span><span class="u083-fill" aria-hidden="true"></span></div>' +
         '<div class="modal-skeleton__message">' +
-        '  <div class="skeleton-line skeleton-line--md" style="width: 96%;"></div>' +
-        '  <div class="skeleton-line skeleton-line--md" style="width: 72%;"></div>' +
+        '  <div class="skeleton-line skeleton-line--md skeleton-w-96"></div>' +
+        '  <div class="skeleton-line skeleton-line--md skeleton-w-72"></div>' +
         '</div>' +
         '<div class="modal-skeleton__hint">' +
-        '  <div class="skeleton-line skeleton-line--md" style="width: 46%;"></div>' +
+        '  <div class="skeleton-line skeleton-line--md skeleton-w-46"></div>' +
         '  <div class="modal-skeleton__checklist">' +
         '    <div class="modal-skeleton__check-row">' +
         '      <span class="modal-skeleton__dot" aria-hidden="true"></span>' +
-        '      <div class="skeleton-line skeleton-line--sm" style="width: 84%;"></div>' +
+        '      <div class="skeleton-line skeleton-line--sm skeleton-w-84"></div>' +
         '    </div>' +
         '    <div class="modal-skeleton__check-row">' +
         '      <span class="modal-skeleton__dot" aria-hidden="true"></span>' +
-        '      <div class="skeleton-line skeleton-line--sm" style="width: 76%;"></div>' +
+        '      <div class="skeleton-line skeleton-line--sm skeleton-w-76"></div>' +
         '    </div>' +
         '    <div class="modal-skeleton__check-row">' +
         '      <span class="modal-skeleton__dot" aria-hidden="true"></span>' +
-        '      <div class="skeleton-line skeleton-line--sm" style="width: 88%;"></div>' +
+        '      <div class="skeleton-line skeleton-line--sm skeleton-w-88"></div>' +
         '    </div>' +
         '  </div>' +
-        '  <div class="skeleton-line skeleton-line--sm" style="width: 90%;"></div>' +
+        '  <div class="skeleton-line skeleton-line--sm skeleton-w-90"></div>' +
         '</div>';
 
       els.resultModalBody.appendChild(wrap);
@@ -5855,8 +5884,8 @@
   function initResponsiveImageFallback() {
     function applyFallback(img) {
       if (!img || img.dataset.fallbackApplied === '1') return;
-      const fallbackSrc = img.getAttribute('data-fallback-src');
-      if (!fallbackSrc) return;
+      const fallbackSrc = (img.getAttribute('data-fallback-src') || '').trim();
+      if (!fallbackSrc || !/^(?:\.\/|\/|https:\/\/)/i.test(fallbackSrc)) return;
       img.dataset.fallbackApplied = '1';
       const picture = img.closest('picture');
       if (picture) {

@@ -16382,3 +16382,15 @@ html.is-page-hidden .section-deco-orbit--contact circle {
     transform: none !important;
   }
 }
+
+/* ==========================================================================
+   V61 — Security Hardening: Loại bỏ inline style="" trên Modal Skeleton
+         để siết chặt CSP style-src 'self' (bỏ hoàn toàn 'unsafe-inline')
+   ========================================================================== */
+.skeleton-w-46 { width: 46%; }
+.skeleton-w-72 { width: 72%; }
+.skeleton-w-76 { width: 76%; }
+.skeleton-w-84 { width: 84%; }
+.skeleton-w-88 { width: 88%; }
+.skeleton-w-90 { width: 90%; }
+.skeleton-w-96 { width: 96%; }
