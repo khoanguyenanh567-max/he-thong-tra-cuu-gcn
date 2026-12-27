@@ -16572,21 +16572,18 @@ html.is-page-hidden .section-deco-orbit--contact circle {
 }
 
 /* ==========================================================================
-   V63 — Nâng cấp có chọn lọc lấy cảm hứng từ DOE Media, HODL.swiss & CCO Padel
-         1) Vị trí, hình dạng đồ họa & nhịp animation cho #faq
-         2) Ô KPI #1 (#stat-programs-card) nền đậm đại dương #003242
-         3) Double-pill [PDF | Khớp chính xác] vẽ nét dấu tích 280ms trong #result-modal
-         4) Tonal progression 3 bước (#FFFFFF -> #F4FBFC -> #E6F4F1) + crosshair +
-         5) Hairline 1px cho danh sách Fanpage & 4 góc chữ L trên thẻ Hotline
+   V63–V64 — Đồng bộ 3 ô KPI sáng, Double-Pill [PDF | ✓ Khớp chính xác],
+             Tonal Progression 3 bước (#guide), Hairline Fanpage (#contact),
+             Trau chuốt chính xác #faq & Cân chỉnh toàn diện bố cục 3 breakpoint
    ========================================================================== */
 
-/* --- 1. #faq: Cân chỉnh vị trí neo chặt góc, hình dạng quỹ đạo & animation thở/nhịp nút --- */
+/* --- 1. #faq: Đồ họa đối xứng chéo cân đối (Top-Right 320px <-> Bottom-Left 340px) & Animation chuẩn nhịp --- */
 @keyframes faqArcBreath {
   0%, 100% {
     transform: scale(1);
   }
   50% {
-    transform: scale(1.032);
+    transform: scale(1.03);
   }
 }
 
@@ -16611,27 +16608,27 @@ html.is-page-hidden .section-deco-orbit--contact circle {
 .section-faq .section-deco-arcs {
   left: 0;
   bottom: 0;
-  width: 380px;
-  height: 380px;
+  width: 340px;
+  height: 340px;
   transform-origin: 0% 100%;
-  color: rgba(147, 243, 255, 0.8);
-  opacity: 0.34;
-  -webkit-mask-image: radial-gradient(circle at 0% 100%, #000 32%, transparent 82%);
-  mask-image: radial-gradient(circle at 0% 100%, #000 32%, transparent 82%);
+  color: rgba(147, 243, 255, 0.82);
+  opacity: 0.36;
+  -webkit-mask-image: radial-gradient(circle at 0% 100%, #000 34%, transparent 82%);
+  mask-image: radial-gradient(circle at 0% 100%, #000 34%, transparent 82%);
   animation: faqArcBreath 18s ease-in-out infinite !important;
   animation-play-state: paused !important;
 }
 
 .section-faq .section-deco-rings--faq {
-  top: -115px;
-  right: -115px;
-  width: 360px;
-  height: 360px;
+  top: -64px;
+  right: -64px;
+  width: 320px;
+  height: 320px;
   transform-origin: 50% 50%;
-  color: rgba(147, 243, 255, 0.76);
-  opacity: 0.3;
-  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 34%, transparent 78%);
-  mask-image: radial-gradient(circle at 50% 50%, #000 34%, transparent 78%);
+  color: rgba(147, 243, 255, 0.8);
+  opacity: 0.34;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 38%, transparent 80%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 38%, transparent 80%);
   animation: bgMotifSpin 112s linear infinite !important;
   animation-play-state: paused !important;
 }
@@ -16647,71 +16644,84 @@ html.is-page-hidden .section-faq .section-deco-rings--faq {
 }
 
 @media (min-width: 1025px) {
+  .section-faq .faq-header {
+    align-items: flex-end;
+    margin-bottom: 38px;
+  }
+
+  /* Nới nhẹ ô tìm kiếm lên 464px để hiển thị đầy đủ placeholder không bị cắt dấu ... */
+  .section-faq .faq-header .faq-search {
+    flex: 0 1 464px;
+    width: 100%;
+    max-width: 464px;
+  }
+
+  /* Căn giữa dọc cột câu hỏi bên trái so với panel câu trả lời bên phải, loại bỏ mảng trống dưới Câu hỏi 04 */
+  .section-faq .faq-stage__list {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 28px 28px 28px 24px;
+  }
+
+  .section-faq .faq-stage__list .faq-items-stack {
+    gap: 14px;
+  }
+
   .section-faq .faq-stage__node.is-pulsing {
     animation: faqNodeRipple 420ms var(--ux-ease) 1;
   }
 }
 
 @media (max-width: 767px) {
+  .section-faq > .container {
+    padding-inline: 12px;
+  }
+
   .section-faq .section-deco-arcs {
-    width: 240px;
-    height: 240px;
-    opacity: 0.22;
+    width: 220px;
+    height: 220px;
+    opacity: 0.24;
   }
 
   .section-faq .section-deco-rings--faq {
-    width: 220px;
-    height: 220px;
-    top: -78px;
-    right: -78px;
-    opacity: 0.2;
+    width: 200px;
+    height: 200px;
+    top: -52px;
+    right: -52px;
+    opacity: 0.22;
   }
 }
 
-/* --- 2. #overview: Ô KPI #1 (#stat-programs-card) nền Đậm Đại Dương #003242 (ô neo Bento) --- */
+/* --- 2. #overview: Đồng bộ cả 3 ô KPI nền sáng #FFFFFF sạch sẽ trên khay Mint #E6F4F1 --- */
+#overview .stat-card,
 #overview #stat-programs-card {
-  background: linear-gradient(135deg, #003242 0%, #004757 100%);
-  border-color: rgba(147, 243, 255, 0.24);
-  color: #ffffff;
-  box-shadow: 0 14px 32px -20px rgba(0, 50, 66, 0.55);
+  background: #ffffff;
+  border-color: rgba(0, 50, 66, 0.09);
+  color: var(--pal-deep);
+  box-shadow: none;
 }
 
+#overview .stat-card:hover,
 #overview #stat-programs-card:hover {
-  background: linear-gradient(135deg, #00394b 0%, #055264 100%);
-  border-color: rgba(147, 243, 255, 0.44);
+  background: #ffffff;
+  border-color: rgba(22, 138, 155, 0.3);
 }
 
 #overview #stat-programs-card .stat-card__icon {
-  background: rgba(147, 243, 255, 0.12);
-  border-color: rgba(147, 243, 255, 0.28);
-  color: #93f3ff;
+  background: var(--pal-ice);
+  border-color: var(--pal-sage);
+  color: var(--pal-teal-dark);
 }
 
 #overview #stat-programs-card .stat-card__label {
-  color: rgba(231, 253, 255, 0.84);
+  color: var(--type-ink-muted);
 }
 
-#overview #stat-programs-card .stat-card__value {
-  color: #ffffff;
-}
-
-#overview #stat-programs-card .u426-col {
-  color: #93f3ff;
-}
-
+#overview #stat-programs-card .stat-card__value,
+#overview #stat-programs-card .u426-col,
 #overview #stat-programs-card .u426-suf {
-  color: #ffffff;
-}
-
-/* 2 thẻ KPI còn lại giữ nền sáng sạch #FFFFFF / #E6F4F1 tạo tương phản rõ với ô neo #003242 */
-#overview .stat-card:nth-child(2) {
-  background: #ffffff;
-  border-color: rgba(0, 50, 66, 0.09);
-}
-
-#overview .stat-card:nth-child(3) {
-  background: #f5fbfb;
-  border-color: rgba(22, 138, 155, 0.14);
+  color: var(--pal-deep);
 }
 
 /* --- 3. #result-modal: Cụm Double-Pill [PDF | ✓ Khớp chính xác] tách biệt hình khối nút 14px --- */
@@ -16774,23 +16784,7 @@ html.is-page-hidden .section-faq .section-deco-rings--faq {
   animation: resultVerifyDraw 280ms var(--ux-ease) 180ms both;
 }
 
-/* --- 4. #guide: Tonal Progression 3 bước (#FFFFFF -> #F4FBFC -> #E6F4F1) + điểm giao + crosshair --- */
-.u201-rail {
-  height: 36px;
-  margin-bottom: 10px;
-}
-
-.u201-rail .u201-cv {
-  height: 36px;
-}
-
-.u201-rail .u201-cross {
-  fill: none;
-  stroke: rgba(22, 138, 155, 0.52);
-  stroke-width: 1.3;
-  stroke-linecap: round;
-}
-
+/* --- 4. #guide: Tonal Progression 3 bước (#FFFFFF -> #F4FBFC -> #E6F4F1) & thanh nối #201 gọn 28px --- */
 .guide-grid .guide-card:nth-child(1) {
   background: #ffffff;
   border-color: rgba(0, 50, 66, 0.1);
@@ -16806,7 +16800,7 @@ html.is-page-hidden .section-faq .section-deco-rings--faq {
   border-color: rgba(22, 138, 155, 0.25);
 }
 
-/* --- 5. #contact: Hairline 1px cho danh sách Fanpage & 4 góc chữ L (┌ ┐ └ ┘) trên thẻ Hotline --- */
+/* --- 5. #contact: Hairline 1px sạch sẽ cho danh sách Fanpage chính thức --- */
 .contact-card--fanpage .fanpage-list {
   gap: 0;
   border-radius: 16px;
@@ -16835,53 +16829,91 @@ html.is-page-hidden .section-faq .section-deco-rings--faq {
   }
 }
 
-.contact-card--highlight {
-  position: relative;
+/* --- 6. Rà soát & Cân chỉnh toàn diện bố cục trên Desktop, Tablet và Mobile --- */
+/* A. Desktop: Cân nhịp khoảng trắng #lookup -> #overview -> #programs hài hòa (không còn hở gấp đôi) */
+@media (min-width: 1025px) {
+  .section-lookup {
+    padding: 52px 0 28px;
+  }
+
+  .section-stats-band {
+    padding: 20px 0 36px;
+  }
+
+  .section-programs {
+    padding: 76px 0 92px;
+  }
+
+  .section-guide {
+    padding: 88px 0 92px;
+  }
+
+  .section-contact {
+    padding: 88px 0 72px;
+  }
 }
 
-.contact-card--highlight .hotline-corner {
-  position: absolute;
-  width: 12px;
-  height: 12px;
-  pointer-events: none;
-  z-index: 2;
-  border-color: rgba(147, 243, 255, 0.36);
-  border-style: solid;
-  border-width: 0;
-  transition: border-color 280ms var(--ux-ease), opacity 280ms var(--ux-ease);
+/* B. Tablet (<= 1024px): Lấp khoảng trống thừa ở #programs toolbar, #site-footer 2 cột đều, và bỏ lệch 2 cột #lookup ở <= 900px */
+@media (max-width: 1024px) {
+  .section-programs .directory-toolbar {
+    width: 100%;
+    max-width: none;
+  }
+
+  .section-programs .directory-search {
+    flex: 1 1 auto;
+    max-width: none;
+  }
+
+  .footer-inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 36px;
+  }
+
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
 }
 
-.contact-card--highlight .hotline-corner--tl {
-  top: 14px;
-  left: 14px;
-  border-top-width: 1.25px;
-  border-left-width: 1.25px;
+@media (max-width: 900px) {
+  /* Chuyển form tra cứu sang 1 cột dọc trên tablet dọc để 2 ô select/input không bị lệch cao 11px */
+  .lookup-form__fields {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
 }
 
-.contact-card--highlight .hotline-corner--tr {
-  top: 14px;
-  right: 14px;
-  border-top-width: 1.25px;
-  border-right-width: 1.25px;
+/* C. Mobile (<= 640px): Chuyển 3 thẻ #overview sang 1 cột gọn đều (~74px/thẻ), triệt tiêu lỗi ép chữ 6 dòng dài 179px */
+@media (max-width: 640px) {
+  #overview .stats-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  #overview .stat-card {
+    padding: 14px 16px;
+    gap: 12px;
+  }
+
+  #overview .stat-card:nth-child(3) {
+    grid-column: auto;
+  }
+
+  #overview .stat-card__icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  #overview .stat-card__value {
+    font-size: 0.94rem;
+    line-height: 1.35;
+  }
 }
 
-.contact-card--highlight .hotline-corner--bl {
-  bottom: 14px;
-  left: 14px;
-  border-bottom-width: 1.25px;
-  border-left-width: 1.25px;
-}
-
-.contact-card--highlight .hotline-corner--br {
-  bottom: 14px;
-  right: 14px;
-  border-bottom-width: 1.25px;
-  border-right-width: 1.25px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .contact-card--highlight:hover .hotline-corner {
-    border-color: rgba(147, 243, 255, 0.72);
+@media (max-width: 480px) {
+  .footer-inner {
+    grid-template-columns: 1fr;
+    gap: 22px;
   }
 }
 
