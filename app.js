@@ -144,6 +144,15 @@
       busyAt: 0,
     },
     guideFlowPlayed: false,
+    guideObserver: null,
+    guideFlowTimers: [],
+    guideFlowRaf: 0,
+    guideFlowResizeTimer: null,
+    settleGuideFlowInstant: null,
+    odometerObserver: null,
+    faqStageAnimTimers: [],
+    faqStageResizeTimer: null,
+    syncHeroStreamPlayback: null,
     updateFaqRail: null,
     selectFaqStageItem: null,
     syncFaqStage: null,
@@ -495,6 +504,12 @@
         toast.style.pointerEvents = 'none';
         toast.classList.add('is-leaving');
         const dist = 320;
+        let swipeDone = false;
+        const finishSwipeRemove = function () {
+          if (swipeDone) return;
+          swipeDone = true;
+          if (toast.parentNode) toast.parentNode.removeChild(toast);
+        };
         const anim = toast.animate(
           [
             { transform: 'translate3d(' + swipeDx.toFixed(1) + 'px, 0, 0)', opacity: Number(toast.style.opacity) || 1 },
@@ -502,9 +517,9 @@
           ],
           { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
         );
-        anim.onfinish = function () {
-          if (toast.parentNode) toast.parentNode.removeChild(toast);
-        };
+        anim.onfinish = finishSwipeRemove;
+        anim.oncancel = finishSwipeRemove;
+        window.setTimeout(finishSwipeRemove, 320);
         return;
       }
       let cleaned = false;
@@ -1796,9 +1811,13 @@
           rollStatOdometer(0);
         }
         observer.disconnect();
+        if (state.odometerObserver === observer) {
+          state.odometerObserver = null;
+        }
       },
       { threshold: 0.35 }
     );
+    state.odometerObserver = observer;
     observer.observe(target);
   }
 
@@ -2392,6 +2411,10 @@
       if (modalEl === els.resultModal) {
         state.lastModalResultState = null;
         modalEl.removeAttribute('aria-describedby');
+        if (els.resultModalBody) {
+          els.resultModalBody.classList.remove('is-retrying');
+          els.resultModalBody.removeAttribute('aria-busy');
+        }
       }
       modalEl.hidden = true;
       document.documentElement.classList.remove('modal-open');
@@ -5496,6 +5519,23 @@
       if (state.navListObserver) state.navListObserver.disconnect();
       if (state.revealObserver) state.revealObserver.disconnect();
       if (state.ambientObserver) state.ambientObserver.disconnect();
+      if (state.odometerObserver) state.odometerObserver.disconnect();
+      if (state.guideObserver) state.guideObserver.disconnect();
+      if (state.guideFlowRaf) window.cancelAnimationFrame(state.guideFlowRaf);
+      if (Array.isArray(state.guideFlowTimers)) {
+        state.guideFlowTimers.forEach(function (tId) {
+          window.clearTimeout(tId);
+        });
+        state.guideFlowTimers = [];
+      }
+      if (state.guideFlowResizeTimer) window.clearTimeout(state.guideFlowResizeTimer);
+      if (Array.isArray(state.faqStageAnimTimers)) {
+        state.faqStageAnimTimers.forEach(function (tId) {
+          window.clearTimeout(tId);
+        });
+        state.faqStageAnimTimers = [];
+      }
+      if (state.faqStageResizeTimer) window.clearTimeout(state.faqStageResizeTimer);
       clearModalOpenFrame(els.resultModal);
       clearModalTimer(els.resultModal);
       clearModalErrorShake();
@@ -5666,6 +5706,13 @@
             }
           };
 
+          containerAnim.oncancel = function () {
+            if (animStateMap.get(item) !== record) return;
+            item.classList.remove('is-closing');
+            cleanupStyles(answer);
+            animStateMap.delete(item);
+          };
+
           return;
         }
 
@@ -5731,6 +5778,13 @@
               // Bỏ qua nếu trình duyệt cũ không hỗ trợ
             }
           }
+        };
+
+        containerAnim.oncancel = function () {
+          if (animStateMap.get(item) !== record) return;
+          item.classList.remove('is-opening');
+          cleanupStyles(answer);
+          animStateMap.delete(item);
         };
       });
     });
@@ -5833,9 +5887,6 @@
     function applyFaqFilter(raw) {
       if (typeof state.cancelAllFaqAnimations === 'function') {
         state.cancelAllFaqAnimations();
-      }
-      if (state.statOdometer && state.statOdometer.cols.length && !state.statOdometer.rolled) {
-        rollStatOdometer(null);
       }
       const q = normalizeText(raw || '');
       if (q && !wasFilteringFaq) {
@@ -5972,12 +6023,38 @@
 
   function initAmbientViewportObserver() {
     const sections = Array.from(document.querySelectorAll('main > section'));
-    if (!sections.length) return;
+    const heroSection = document.getElementById('hero');
+    const heroStreamSvg = document.querySelector('#hero .hero-stream__svg');
+    let heroInView = true;
+
+    function syncHeroStreamPlayback() {
+      if (!heroStreamSvg) return;
+      const shouldPause =
+        isReducedMotionPreferred() ||
+        document.visibilityState === 'hidden' ||
+        !heroInView;
+      try {
+        if (shouldPause && typeof heroStreamSvg.pauseAnimations === 'function') {
+          heroStreamSvg.pauseAnimations();
+        } else if (!shouldPause && typeof heroStreamSvg.unpauseAnimations === 'function') {
+          heroStreamSvg.unpauseAnimations();
+        }
+      } catch (_) {
+        // Bỏ qua nếu trình duyệt không hỗ trợ SVG SMIL pauseAnimations
+      }
+    }
+
+    state.syncHeroStreamPlayback = syncHeroStreamPlayback;
+    if (!sections.length) {
+      syncHeroStreamPlayback();
+      return;
+    }
 
     if (!('IntersectionObserver' in window) || isReducedMotionPreferred()) {
       sections.forEach(function (sec) {
         sec.classList.add('is-in-view');
       });
+      syncHeroStreamPlayback();
       return;
     }
 
@@ -5985,6 +6062,10 @@
       function (entries) {
         entries.forEach(function (entry) {
           entry.target.classList.toggle('is-in-view', entry.isIntersecting);
+          if (entry.target === heroSection) {
+            heroInView = entry.isIntersecting;
+            syncHeroStreamPlayback();
+          }
         });
       },
       { rootMargin: '120px 0px 120px 0px', threshold: 0.01 }
@@ -6000,17 +6081,27 @@
         'is-page-hidden',
         document.visibilityState === 'hidden'
       );
+      syncHeroStreamPlayback();
     });
+
+    syncHeroStreamPlayback();
   }
 
   function initReducedMotionListener() {
     if (!window.matchMedia) return;
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     const onChange = function (e) {
+      if (typeof state.syncHeroStreamPlayback === 'function') {
+        state.syncHeroStreamPlayback();
+      }
       if (!e.matches) return;
       if (state.revealObserver) {
         state.revealObserver.disconnect();
         state.revealObserver = null;
+      }
+      if (state.odometerObserver) {
+        state.odometerObserver.disconnect();
+        state.odometerObserver = null;
       }
       document.querySelectorAll('.reveal').forEach(function (el) {
         el.style.setProperty('--reveal-delay', '0ms');
@@ -6018,6 +6109,9 @@
       });
       if (typeof state.cancelAllFaqAnimations === 'function') {
         state.cancelAllFaqAnimations();
+      }
+      if (typeof state.settleGuideFlowInstant === 'function') {
+        state.settleGuideFlowInstant();
       }
       if (state.statOdometer && state.statOdometer.cols.length && !state.statOdometer.rolled) {
         rollStatOdometer(null);
@@ -6513,8 +6607,16 @@
         });
       }
 
+      if (Array.isArray(state.faqStageAnimTimers) && state.faqStageAnimTimers.length) {
+        state.faqStageAnimTimers.forEach(function (tId) {
+          window.clearTimeout(tId);
+        });
+        state.faqStageAnimTimers = [];
+      }
+
       if (animate && !isReducedMotionPreferred()) {
-        [els.faqStageIndex, els.faqStageQuestion, els.faqStageAnswer].forEach(function (el) {
+        const swapTargets = [els.faqStageIndex, els.faqStageQuestion, els.faqStageAnswer];
+        swapTargets.forEach(function (el) {
           if (!el) return;
           el.classList.remove('is-swapping');
           void el.offsetWidth;
@@ -6525,6 +6627,17 @@
           void els.faqConnectorNode.offsetWidth;
           els.faqConnectorNode.classList.add('is-pulsing');
         }
+        state.faqStageAnimTimers.push(
+          window.setTimeout(function () {
+            swapTargets.forEach(function (el) {
+              if (el) el.classList.remove('is-swapping');
+            });
+            if (els.faqConnectorNode) {
+              els.faqConnectorNode.classList.remove('is-pulsing');
+            }
+            state.faqStageAnimTimers = [];
+          }, 560)
+        );
       } else {
         [els.faqStageIndex, els.faqStageQuestion, els.faqStageAnswer].forEach(function (el) {
           if (el) el.classList.remove('is-swapping');
@@ -6561,17 +6674,27 @@
       });
     });
 
-    let resizeFaqTimer = null;
+    let wasDesktopStage = isDesktopStage();
     window.addEventListener(
       'resize',
       function () {
-        if (resizeFaqTimer) window.clearTimeout(resizeFaqTimer);
-        resizeFaqTimer = window.setTimeout(function () {
+        if (state.faqStageResizeTimer) window.clearTimeout(state.faqStageResizeTimer);
+        state.faqStageResizeTimer = window.setTimeout(function () {
+          state.faqStageResizeTimer = null;
+          const nowDesktopStage = isDesktopStage();
           const active =
             items.find(function (el) {
               return !el.hidden && el.classList.contains('is-stage-active');
             }) || items[0];
-          positionConnectorNode(active);
+          if (nowDesktopStage !== wasDesktopStage) {
+            wasDesktopStage = nowDesktopStage;
+            if (typeof state.cancelAllFaqAnimations === 'function') {
+              state.cancelAllFaqAnimations();
+            }
+            selectFaqStageItem(active, false);
+          } else {
+            positionConnectorNode(active);
+          }
         }, 120);
       },
       { passive: true }
@@ -6687,10 +6810,57 @@
       }
     }
 
+    function scheduleGuideTimer(fn, ms) {
+      const tId = window.setTimeout(function () {
+        const idx = state.guideFlowTimers.indexOf(tId);
+        if (idx !== -1) state.guideFlowTimers.splice(idx, 1);
+        fn();
+      }, ms);
+      state.guideFlowTimers.push(tId);
+      return tId;
+    }
+
+    function clearGuideFlowPending() {
+      if (state.guideFlowRaf) {
+        window.cancelAnimationFrame(state.guideFlowRaf);
+        state.guideFlowRaf = 0;
+      }
+      if (Array.isArray(state.guideFlowTimers) && state.guideFlowTimers.length) {
+        state.guideFlowTimers.forEach(function (tId) {
+          window.clearTimeout(tId);
+        });
+        state.guideFlowTimers = [];
+      }
+    }
+
+    function settleGuideFlowInstant() {
+      clearGuideFlowPending();
+      if (state.guideObserver) {
+        state.guideObserver.disconnect();
+        state.guideObserver = null;
+      }
+      state.guideFlowPlayed = true;
+      nodes.forEach(function (n) {
+        n.classList.remove('is-hit');
+        n.classList.add('is-done');
+      });
+      cards.forEach(function (c) {
+        c.classList.remove('is-u201-hit');
+      });
+      segPaths.forEach(function (p) {
+        p.style.strokeDasharray = '';
+        p.style.strokeDashoffset = '';
+        p.classList.add('is-on', 'is-settled');
+      });
+      dot.style.opacity = '0';
+      halo.style.opacity = '0';
+    }
+    state.settleGuideFlowInstant = settleGuideFlowInstant;
+
     function pulseStep(idx) {
       if (nodes[idx]) nodes[idx].classList.add('is-hit');
       if (cards[idx]) cards[idx].classList.add('is-u201-hit');
-      window.setTimeout(function () {
+      scheduleGuideTimer(function () {
         if (nodes[idx]) {
           nodes[idx].classList.remove('is-hit');
           nodes[idx].classList.add('is-done');
@@ -6707,6 +6877,7 @@
       p.classList.add('is-on');
       if (!L || isReducedMotionPreferred() || window.innerWidth <= 900) {
         p.style.strokeDashoffset = '0';
+        p.classList.add('is-settled');
         done();
         return;
       }
@@ -6714,6 +6885,10 @@
       halo.style.opacity = '1';
       const t0 = performance.now();
       (function frame(now) {
+        if (isReducedMotionPreferred()) {
+          settleGuideFlowInstant();
+          return;
+        }
         const q = Math.min(1, (now - t0) / ms);
         const e = q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2;
         const pt = p.getPointAtLength(L * e);
@@ -6723,8 +6898,9 @@
         halo.setAttribute('cy', pt.y.toFixed(1));
         p.style.strokeDashoffset = String((L * (1 - e)).toFixed(1));
         if (q < 1) {
-          window.requestAnimationFrame(frame);
+          state.guideFlowRaf = window.requestAnimationFrame(frame);
         } else {
+          state.guideFlowRaf = 0;
           p.classList.add('is-settled');
           done();
         }
@@ -6736,20 +6912,15 @@
       state.guideFlowPlayed = true;
       syncRailGeometry();
       if (isReducedMotionPreferred()) {
-        nodes.forEach(function (n) {
-          n.classList.add('is-done');
-        });
-        segPaths.forEach(function (p) {
-          p.classList.add('is-on', 'is-settled');
-        });
+        settleGuideFlowInstant();
         return;
       }
-      window.setTimeout(function () {
+      scheduleGuideTimer(function () {
         pulseStep(0);
-        window.setTimeout(function () {
+        scheduleGuideTimer(function () {
           travelSegment(0, 560, function () {
             pulseStep(1);
-            window.setTimeout(function () {
+            scheduleGuideTimer(function () {
               travelSegment(1, 560, function () {
                 pulseStep(2);
                 dot.style.opacity = '0';
@@ -6762,12 +6933,14 @@
     }
 
     syncRailGeometry();
-    let resizeRailTimer = null;
     window.addEventListener(
       'resize',
       function () {
-        if (resizeRailTimer) window.clearTimeout(resizeRailTimer);
-        resizeRailTimer = window.setTimeout(syncRailGeometry, 120);
+        if (state.guideFlowResizeTimer) window.clearTimeout(state.guideFlowResizeTimer);
+        state.guideFlowResizeTimer = window.setTimeout(function () {
+          state.guideFlowResizeTimer = null;
+          syncRailGeometry();
+        }, 120);
       },
       { passive: true }
     );
@@ -6782,9 +6955,13 @@
         if (!entries[0] || !entries[0].isIntersecting) return;
         playOnce();
         observer.disconnect();
+        if (state.guideObserver === observer) {
+          state.guideObserver = null;
+        }
       },
       { threshold: 0.3 }
     );
+    state.guideObserver = observer;
     observer.observe(els.guideGrid);
   }
 

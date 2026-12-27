@@ -17320,3 +17320,39 @@ html:not(.js) #faq-stage-panel {
     display: none;
   }
 }
+
+/* ==========================================================================
+   V65-M — Hạng mục 3 Motion Sync, Off-screen Pause & Reduced Motion Coverage
+   (Tuyệt đối không rút ngắn bất kỳ thời lượng animation hiện có nào)
+   ========================================================================== */
+
+/* Tạm dừng chuyển động nền gradient Hero khi cuộn ra ngoài viewport hoặc ẩn tab */
+#hero:not(.is-in-view) .hero-title__accent,
+html.is-page-hidden #hero .hero-title__accent {
+  animation-play-state: paused;
+}
+
+/* Phủ đầy đủ prefers-reduced-motion cho các chuyển động mới và thành phần Lucian */
+@media (prefers-reduced-motion: reduce) {
+  #hero .hero-title__accent {
+    animation: none !important;
+    background-position: 0% 50%;
+  }
+
+  .section-faq .faq-stage__index.is-swapping,
+  .section-faq .faq-stage__question.is-swapping,
+  .section-faq .faq-stage__answer.is-swapping,
+  .u435-t,
+  .u435-t .u435-pb i,
+  .u004-dl .u004-chk path,
+  .u004-dl .u004-arw .u004-a,
+  .u002-btn .u002-orb svg,
+  .u426-col span {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .u004-dl[data-state='done'] .u004-chk path {
+    stroke-dashoffset: 0 !important;
+  }
+}
