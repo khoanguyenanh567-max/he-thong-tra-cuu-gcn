@@ -48,7 +48,7 @@
    rel="stylesheet"
  />
  <script>document.documentElement.classList.add('js');</script>
- <link rel="stylesheet" href="./styles.css?v=20261227-v64" />
+ <link rel="stylesheet" href="./styles.css?v=20261227-v65" />
 </head>
 <body>
  <noscript>
@@ -378,7 +378,7 @@
            </p>
          </div>
 
-         <div id="hero-program-ticker" class="hero-ticker" data-hero-anim="3" aria-label="Chương trình mới cập nhật">
+         <div id="hero-program-ticker" class="hero-ticker" role="region" data-hero-anim="3" aria-label="Chương trình mới cập nhật">
            <span class="hero-ticker__label">Đang mở tra cứu</span>
            <span class="hero-ticker__sep" aria-hidden="true"></span>
            <div class="hero-ticker__viewport">
@@ -387,7 +387,6 @@
                id="hero-ticker-btn"
                class="hero-ticker__item"
                disabled
-               aria-label="Chọn nhanh chương trình đang hiển thị"
              >
                <span id="hero-ticker-text" class="hero-ticker__text">Đang đồng bộ danh mục chương trình...</span>
                <span class="hero-ticker__arrow" aria-hidden="true">
@@ -903,7 +902,8 @@
 
        <p id="faq-status-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
        <div id="faq-empty-state" class="faq-empty-state" role="status" hidden>
-         Không tìm thấy câu hỏi phù hợp — thử từ khóa khác hoặc <a href="#contact" class="faq-inline-link">liên hệ hỗ trợ</a>.
+         <span>Không tìm thấy câu hỏi phù hợp — thử từ khóa khác hoặc <a href="#contact" class="faq-inline-link">liên hệ hỗ trợ</a>.</span>
+         <button type="button" id="faq-empty-clear" class="faq-empty-state__clear">Xóa từ khóa tìm kiếm</button>
        </div>
 
        <div id="faq-stage-frame" class="faq-stage-frame reveal">
@@ -1002,7 +1002,7 @@
            <span id="faq-connector-node" class="faq-stage__node"></span>
          </div>
 
-         <div id="faq-stage-panel" class="faq-stage__panel" aria-live="polite">
+         <div id="faq-stage-panel" class="faq-stage__panel" role="region" aria-labelledby="faq-stage-question">
            <div class="faq-stage__panel-head">
              <span id="faq-stage-index" class="faq-stage__index">Câu hỏi 01</span>
              <h3 id="faq-stage-question" class="faq-stage__question">Vì sao tôi đã nhập đúng họ và tên nhưng không tìm thấy kết quả?</h3>
@@ -1230,7 +1230,7 @@
      </div>
 
      <div class="footer-links">
-       <h3 class="footer-heading">Điều hướng nhanh</h3>
+       <h2 class="footer-heading">Điều hướng nhanh</h2>
        <ul>
          <li><a href="#lookup">Tra cứu giấy chứng nhận</a></li>
          <li><a href="#programs">Các chương trình có thể tra cứu</a></li>
@@ -1241,7 +1241,7 @@
      </div>
 
      <div class="footer-links">
-       <h3 class="footer-heading">Kênh chính thức</h3>
+       <h2 class="footer-heading">Kênh chính thức</h2>
        <ul>
          <li>
            <a href="https://www.facebook.com/doanthanhniendhtn/" target="_blank" rel="noopener noreferrer">
@@ -1273,11 +1273,11 @@
    role="dialog"
    aria-modal="true"
    aria-labelledby="result-modal-title"
-   aria-describedby="result-modal-body"
    hidden
  >
    <div id="result-modal-backdrop" class="modal-backdrop"></div>
    <div class="modal-dialog" role="document">
+     <span id="modal-status-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></span>
      <div class="modal-header">
        <div class="modal-header__main">
          <span id="result-modal-icon" class="modal-status-icon" aria-hidden="true"></span>
@@ -1305,7 +1305,7 @@
  </div>
 
  <!-- Thông báo nổi (Lucian UX/UI Prompt #435 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#435) -->
- <div id="toast-container" class="ux u435-rg toast-container" aria-live="polite" aria-atomic="true"></div>
+ <div id="toast-container" class="ux u435-rg toast-container"></div>
 
  <!-- Thanh điều hướng nhanh cố định phía dưới trên điện thoại (Thumb-zone Mobile Dock) -->
  <nav id="mobile-bottom-dock" class="mobile-dock" aria-label="Điều hướng nhanh trên điện thoại">
@@ -1358,6 +1358,6 @@
  </button>
 
  <script src="./config.js?v=20261216" defer></script>
- <script src="./app.js?v=20261227-v64" defer></script>
+ <script src="./app.js?v=20261227-v65" defer></script>
 </body>
 </html>

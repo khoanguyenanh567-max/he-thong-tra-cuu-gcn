@@ -16205,7 +16205,7 @@ html.is-page-hidden .section-deco-orbit--contact circle {
 
 .program-card,
 .fanpage-item__link,
-#hero .hero-ticker__btn {
+#hero .hero-ticker__item {
   transition:
     transform 240ms var(--ux-spring),
     border-color 260ms var(--ux-ease),
@@ -16218,7 +16218,7 @@ html.is-page-hidden .section-deco-orbit--contact circle {
   transform: scale(0.985);
 }
 
-#hero .hero-ticker__btn:active:not(:disabled) {
+#hero .hero-ticker__item:active:not(:disabled) {
   transform: scale(0.988);
 }
 
@@ -16365,7 +16365,7 @@ html.is-page-hidden .section-deco-orbit--contact circle {
   #result-modal .btn-result-copy,
   .program-card,
   .fanpage-item__link,
-  #hero .hero-ticker__btn,
+  #hero .hero-ticker__item,
   .input-clear-btn,
   .directory-search__clear,
   #result-modal.is-open .result-suggestions .result-item {
@@ -16378,7 +16378,7 @@ html.is-page-hidden .section-deco-orbit--contact circle {
   #result-modal .btn-result-copy:active,
   .program-card:active,
   .fanpage-item__link:active,
-  #hero .hero-ticker__btn:active {
+  #hero .hero-ticker__item:active {
     transform: none !important;
   }
 }
@@ -16928,5 +16928,395 @@ html.is-page-hidden .section-faq .section-deco-rings--faq {
 
   #result-modal .result-double-pill__check path {
     stroke-dashoffset: 0 !important;
+  }
+}
+
+/* ==========================================================================
+   V65 — Hạng mục 2 Acceptance Audit: WCAG 2.2 AA Contrast, Touch Targets,
+         Modal/Drawer Responsive, Result States & Full Program Title Display
+   (Giữ nguyên nhận diện Modern Corporate, bảng màu đại dương & tốc độ animation)
+   ========================================================================== */
+
+:root {
+  /* Nâng tương phản hover nút trắng lên 5.23:1 (WCAG AA >= 4.5:1) trong cùng dải màu teal */
+  --pal-teal-hover: #057584;
+  --type-ink-dark-muted: rgba(231, 253, 255, 0.82);
+}
+
+/* 1. WCAG 2.2 SC 2.4.11 Focus Not Obscured & High-Contrast Focus Ring */
+html {
+  scroll-padding-top: 88px;
+}
+
+html.modal-open,
+html.nav-open {
+  overflow: hidden;
+}
+
+.modal-backdrop,
+.nav-backdrop {
+  touch-action: none;
+}
+
+.form-control:focus,
+.result-item:focus-visible {
+  outline: 2px solid transparent;
+}
+
+/* 2. WCAG 2.2 AA Contrast (>= 4.5:1 chữ & >= 3.0:1 thành phần UI) */
+.program-card.is-selected .program-card__badge {
+  background: var(--pal-teal-dark);
+  border-color: var(--pal-teal-dark);
+  color: var(--color-white);
+}
+
+.btn-banner-copy:hover {
+  background: var(--pal-teal-dark);
+  border-color: var(--pal-teal-dark);
+  color: var(--color-white);
+}
+
+.form-label-link:hover,
+.faq-inline-link:hover {
+  color: var(--pal-teal-dark);
+}
+
+.form-input::placeholder {
+  color: #4b686e;
+  opacity: 1;
+}
+
+.section-faq .faq-search__input {
+  border-color: rgba(147, 243, 255, 0.5);
+}
+
+.section-faq .faq-search__input::placeholder {
+  color: rgba(231, 253, 255, 0.8);
+  opacity: 1;
+}
+
+#hero .hero-sublead {
+  color: rgba(231, 253, 255, 0.82);
+}
+
+#hero .hero-ticker__item:disabled {
+  color: rgba(231, 253, 255, 0.82);
+  opacity: 1;
+}
+
+#overview .status-dot--ready {
+  background: #007a5b;
+}
+
+#overview .status-dot--loading,
+#overview .status-dot--degraded {
+  background: #8f5400;
+}
+
+#overview .status-dot--error {
+  background: #c03939;
+}
+
+.section-lookup .form-control,
+.directory-search__input {
+  border-color: rgba(0, 50, 66, 0.52);
+}
+
+#result-modal .btn-result-secondary,
+#result-modal .btn-result-copy {
+  border-color: rgba(0, 50, 66, 0.5);
+}
+
+@media (max-width: 1024px) {
+  .faq-question__text::before {
+    color: var(--pal-teal-dark);
+  }
+}
+
+/* 3. Hiển thị đầy đủ tên chương trình dài (không cắt 3/4 dòng bằng ellipsis) */
+.program-card__title {
+  display: block;
+  -webkit-line-clamp: unset;
+  -webkit-box-orient: initial;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+/* 4. Vùng chạm tối thiểu 44×44px (WCAG 2.2 / Mobile Usability) */
+#result-modal .modal-close-btn {
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+}
+
+.result-accentless-extra__btn,
+#result-modal .result-suggestions .result-item__actions .btn-result-copy {
+  min-height: 44px;
+}
+
+.form-label-link {
+  min-height: 44px;
+  padding-block: 6px;
+}
+
+/* Giữ nút đóng Toast gọn 28×28px về thị giác nhưng vùng chạm đạt chuẩn 44×44px */
+.u435-t .u435-x {
+  position: relative;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -8px -8px -8px 0;
+  background: transparent;
+}
+
+.u435-t .u435-x::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: 999px;
+  background: rgba(0, 50, 66, 0.06);
+  pointer-events: none;
+}
+
+.u435-t .u435-x:hover::before {
+  background: rgba(0, 50, 66, 0.12);
+}
+
+.u435-t .u435-x svg {
+  position: relative;
+  z-index: 1;
+}
+
+/* Hỗ trợ đầy đủ biến thể Toast cảnh báo (warning) thay vì hiện dấu tích xanh */
+.u435-t.toast--warning {
+  border-color: rgba(143, 84, 0, 0.34);
+}
+
+.u435-t.toast--warning .u435-ic .warn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.u435-t.toast--warning .u435-ic .warn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 5. Kết quả tra cứu: sửa tương phản nút Tải phụ khi chạy tiến trình & trạng thái :disabled */
+#result-modal .u004-dl.btn-result-secondary[data-state='run'] {
+  color: var(--pal-deep);
+  background: var(--pal-ice);
+  border-color: var(--pal-teal-dark);
+}
+
+#result-modal .u004-dl.btn-result-secondary[data-state='run'] .u004-bar {
+  background: rgba(0, 71, 87, 0.16);
+}
+
+#result-modal .btn-result-primary:disabled,
+#result-modal .btn-result-secondary:disabled,
+#result-modal .btn-result-copy:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+  pointer-events: none;
+  transform: none;
+  box-shadow: none;
+}
+
+#result-modal .btn-result-primary:hover:not(:disabled) {
+  background: var(--pal-teal-hover);
+  border-color: var(--pal-teal-hover);
+}
+
+#result-modal .btn-result-secondary:hover:not(:disabled),
+#result-modal .btn-result-copy:hover:not(:disabled) {
+  border-color: var(--pal-teal-dark);
+  color: var(--pal-teal-dark);
+}
+
+/* FAQ Empty state có nút xóa từ khóa & ẩn stage rỗng khi tắt JS */
+html:not(.js) #faq-stage-panel {
+  display: none;
+}
+
+.faq-empty-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 16px;
+}
+
+.faq-empty-state[hidden] {
+  display: none;
+}
+
+.faq-empty-state__clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(147, 243, 255, 0.55);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--color-white);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.faq-empty-state__clear:hover {
+  background: rgba(147, 243, 255, 0.2);
+  border-color: var(--pal-cyan-bright);
+}
+
+/* 6. Responsive Drawer, Safe Area & Breakpoint Polish */
+@media (max-width: 1200px) {
+  .site-nav {
+    right: max(12px, env(safe-area-inset-right, 0px));
+    max-height: calc(100dvh - var(--nav-drawer-top, 80px) - 24px - env(safe-area-inset-bottom, 0px));
+  }
+
+  .site-header.is-nav-open .btn-nav-cta {
+    min-height: 46px;
+  }
+}
+
+/* Tránh cộng dồn safe-area-inset-top khi thanh cảnh báo trình duyệt tích hợp đang mở */
+#inapp-banner:not([hidden]) ~ #site-header .header-inner {
+  padding-top: 10px;
+}
+
+@media (max-width: 767px) {
+  html {
+    scroll-padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .section-lookup .lookup-card__header .btn-icon-subtle {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .btn-banner-copy,
+  .btn-banner-dismiss {
+    min-height: 44px;
+  }
+
+  #hero .hero-ticker__viewport {
+    height: 44px;
+  }
+
+  #hero .hero-ticker__item {
+    min-height: 44px;
+    height: 44px;
+  }
+
+  .section-lookup .input-wrapper.has-error .form-input {
+    padding-right: 74px;
+  }
+
+  .section-programs .section-title {
+    white-space: normal;
+    text-wrap: balance;
+  }
+
+  .footer-links a,
+  .faq-note-card__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  body.modal-open .toast-container {
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    bottom: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  #result-modal .modal-dialog {
+    max-height: calc(min(var(--vvh, 100dvh), 100dvh) - 16px - env(safe-area-inset-top, 0px));
+  }
+
+  #result-modal .modal-close-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* Khi footer modal có 3 nút (Đóng, Liên hệ, Hành động chính), nút chính trải rộng toàn hàng 2 */
+  #result-modal .modal-footer:has(> :nth-child(3):last-child) > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .result-item__actions:has(> :nth-child(2):last-child) .btn-result-copy {
+    grid-column: auto;
+  }
+}
+
+/* Modal gọn gàng trên màn hình điện thoại xoay ngang (max-height: 520px) */
+@media (max-height: 520px) {
+  #result-modal .modal-header {
+    padding: 12px 56px 10px 16px;
+  }
+
+  #result-modal .modal-header__main {
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+    gap: 12px;
+  }
+
+  #result-modal .modal-header__meta {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  #result-modal .modal-status-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+
+  #result-modal .modal-status-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  #result-modal .modal-title {
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+
+  #result-modal .modal-body {
+    padding: 14px 16px;
+  }
+
+  #result-modal .modal-footer {
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-height: 460px) and (orientation: landscape) {
+  .mobile-dock {
+    display: none;
   }
 }
