@@ -2809,11 +2809,46 @@
     } else if (mime.indexOf('jpeg') !== -1 || mime.indexOf('jpg') !== -1) {
       formatLabel = 'JPG';
     }
-    if (formatLabel) {
-      const fmtChip = document.createElement('span');
-      fmtChip.className = 'result-chip result-chip--format';
-      fmtChip.textContent = formatLabel;
-      chipsWrap.appendChild(fmtChip);
+
+    const rawMatchReason = typeof match.matchReason === 'string' ? match.matchReason.trim() : '';
+    const matchReason =
+      rawMatchReason === 'Tên tệp có kèm thông tin bổ sung (lớp/MSSV)' ? '' : rawMatchReason;
+    const showExactBadge = isExactMatch && !matchReason;
+
+    if (formatLabel && showExactBadge) {
+      const doublePill = document.createElement('span');
+      doublePill.className = 'result-double-pill';
+
+      const fmtPart = document.createElement('span');
+      fmtPart.className = 'result-double-pill__fmt';
+      fmtPart.textContent = formatLabel;
+
+      const verPart = document.createElement('span');
+      verPart.className = 'result-double-pill__ver';
+      verPart.innerHTML =
+        '<svg class="result-double-pill__check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M3.2 8.4l3.1 3.1 6.5-6.8"></path>' +
+        '</svg><span>Khớp chính xác</span>';
+
+      doublePill.appendChild(fmtPart);
+      doublePill.appendChild(verPart);
+      chipsWrap.appendChild(doublePill);
+    } else {
+      if (formatLabel) {
+        const fmtChip = document.createElement('span');
+        fmtChip.className = 'result-chip result-chip--format';
+        fmtChip.textContent = formatLabel;
+        chipsWrap.appendChild(fmtChip);
+      }
+      if (showExactBadge) {
+        const verifiedChip = document.createElement('span');
+        verifiedChip.className = 'result-chip result-chip--verified';
+        verifiedChip.innerHTML =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true">' +
+          '<polyline points="20 6 9 17 4 12"></polyline>' +
+          '</svg><span>Khớp chính xác</span>';
+        chipsWrap.appendChild(verifiedChip);
+      }
     }
 
     const sizeText = formatFileSizeVi(match.fileSize);
@@ -2822,19 +2857,6 @@
       sizeChip.className = 'result-chip';
       sizeChip.textContent = sizeText;
       chipsWrap.appendChild(sizeChip);
-    }
-
-    const rawMatchReason = typeof match.matchReason === 'string' ? match.matchReason.trim() : '';
-    const matchReason =
-      rawMatchReason === 'Tên tệp có kèm thông tin bổ sung (lớp/MSSV)' ? '' : rawMatchReason;
-    if (isExactMatch && !matchReason) {
-      const verifiedChip = document.createElement('span');
-      verifiedChip.className = 'result-chip result-chip--verified';
-      verifiedChip.innerHTML =
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true">' +
-        '<polyline points="20 6 9 17 4 12"></polyline>' +
-        '</svg><span>Khớp chính xác</span>';
-      chipsWrap.appendChild(verifiedChip);
     }
 
     if (chipsWrap.childNodes.length) {
@@ -6014,10 +6036,18 @@
           void el.offsetWidth;
           el.classList.add('is-swapping');
         });
+        if (els.faqConnectorNode) {
+          els.faqConnectorNode.classList.remove('is-pulsing');
+          void els.faqConnectorNode.offsetWidth;
+          els.faqConnectorNode.classList.add('is-pulsing');
+        }
       } else {
         [els.faqStageIndex, els.faqStageQuestion, els.faqStageAnswer].forEach(function (el) {
           if (el) el.classList.remove('is-swapping');
         });
+        if (els.faqConnectorNode) {
+          els.faqConnectorNode.classList.remove('is-pulsing');
+        }
       }
 
       window.requestAnimationFrame(function () {
@@ -6136,6 +6166,7 @@
     const basePaths = Array.from(els.guideFlowSvg.querySelectorAll('.u201-base'));
     const segPaths = Array.from(els.guideFlowSvg.querySelectorAll('.u201-seg'));
     const nodes = Array.from(els.guideFlowSvg.querySelectorAll('.u201-node'));
+    const crosses = Array.from(els.guideFlowSvg.querySelectorAll('.u201-cross'));
     const dot = els.guideFlowSvg.querySelector('.u201-dot');
     const halo = els.guideFlowSvg.querySelector('.u201-dot-halo');
     if (cards.length < 3 || segPaths.length < 2 || nodes.length < 3 || !dot || !halo) return;
@@ -6145,24 +6176,33 @@
       const stageRect = els.guideGrid.getBoundingClientRect();
       if (!stageRect.width) return;
       const w = Math.max(300, Math.round(stageRect.width));
-      els.guideFlowSvg.setAttribute('viewBox', '0 0 ' + w + ' 28');
+      els.guideFlowSvg.setAttribute('viewBox', '0 0 ' + w + ' 36');
       const xs = cards.slice(0, 3).map(function (card) {
         const r = card.getBoundingClientRect();
         return Math.round(r.left - stageRect.left + r.width / 2);
       });
-      const d1 = 'M' + xs[0] + ' 14 H' + xs[1];
-      const d2 = 'M' + xs[1] + ' 14 H' + xs[2];
+      const d1 = 'M' + xs[0] + ' 12 H' + xs[1];
+      const d2 = 'M' + xs[1] + ' 12 H' + xs[2];
       if (basePaths[0]) basePaths[0].setAttribute('d', d1);
       if (basePaths[1]) basePaths[1].setAttribute('d', d2);
       segPaths[0].setAttribute('d', d1);
       segPaths[1].setAttribute('d', d2);
       nodes.forEach(function (node, idx) {
         node.setAttribute('cx', String(xs[idx]));
-        node.setAttribute('cy', '14');
+        node.setAttribute('cy', '12');
+      });
+      crosses.forEach(function (cross, idx) {
+        const cx = xs[idx];
+        cross.setAttribute(
+          'd',
+          'M' + (cx - 3.5) + ' 29 H' + (cx + 3.5) + ' M' + cx + ' 25.5 V32.5'
+        );
       });
       if (!state.guideFlowPlayed) {
         dot.setAttribute('cx', String(xs[0]));
+        dot.setAttribute('cy', '12');
         halo.setAttribute('cx', String(xs[0]));
+        halo.setAttribute('cy', '12');
       } else {
         segPaths.forEach(function (p) {
           p.style.strokeDasharray = '';

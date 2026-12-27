@@ -16570,3 +16570,331 @@ html.is-page-hidden .section-deco-orbit--contact circle {
     transform: none !important;
   }
 }
+
+/* ==========================================================================
+   V63 — Nâng cấp có chọn lọc lấy cảm hứng từ DOE Media, HODL.swiss & CCO Padel
+         1) Vị trí, hình dạng đồ họa & nhịp animation cho #faq
+         2) Ô KPI #1 (#stat-programs-card) nền đậm đại dương #003242
+         3) Double-pill [PDF | Khớp chính xác] vẽ nét dấu tích 280ms trong #result-modal
+         4) Tonal progression 3 bước (#FFFFFF -> #F4FBFC -> #E6F4F1) + crosshair +
+         5) Hairline 1px cho danh sách Fanpage & 4 góc chữ L trên thẻ Hotline
+   ========================================================================== */
+
+/* --- 1. #faq: Cân chỉnh vị trí neo chặt góc, hình dạng quỹ đạo & animation thở/nhịp nút --- */
+@keyframes faqArcBreath {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.032);
+  }
+}
+
+@keyframes faqNodeRipple {
+  0% {
+    box-shadow:
+      0 0 0 2px rgba(0, 199, 246, 0.35),
+      0 2px 8px rgba(0, 50, 66, 0.2);
+  }
+  55% {
+    box-shadow:
+      0 0 0 8px rgba(0, 199, 246, 0.14),
+      0 2px 10px rgba(0, 50, 66, 0.22);
+  }
+  100% {
+    box-shadow:
+      0 0 0 4px rgba(0, 199, 246, 0.18),
+      0 2px 8px rgba(0, 50, 66, 0.2);
+  }
+}
+
+.section-faq .section-deco-arcs {
+  left: 0;
+  bottom: 0;
+  width: 380px;
+  height: 380px;
+  transform-origin: 0% 100%;
+  color: rgba(147, 243, 255, 0.8);
+  opacity: 0.34;
+  -webkit-mask-image: radial-gradient(circle at 0% 100%, #000 32%, transparent 82%);
+  mask-image: radial-gradient(circle at 0% 100%, #000 32%, transparent 82%);
+  animation: faqArcBreath 18s ease-in-out infinite !important;
+  animation-play-state: paused !important;
+}
+
+.section-faq .section-deco-rings--faq {
+  top: -115px;
+  right: -115px;
+  width: 360px;
+  height: 360px;
+  transform-origin: 50% 50%;
+  color: rgba(147, 243, 255, 0.76);
+  opacity: 0.3;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 34%, transparent 78%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 34%, transparent 78%);
+  animation: bgMotifSpin 112s linear infinite !important;
+  animation-play-state: paused !important;
+}
+
+.section-faq.is-in-view .section-deco-arcs,
+.section-faq.is-in-view .section-deco-rings--faq {
+  animation-play-state: running !important;
+}
+
+html.is-page-hidden .section-faq .section-deco-arcs,
+html.is-page-hidden .section-faq .section-deco-rings--faq {
+  animation-play-state: paused !important;
+}
+
+@media (min-width: 1025px) {
+  .section-faq .faq-stage__node.is-pulsing {
+    animation: faqNodeRipple 420ms var(--ux-ease) 1;
+  }
+}
+
+@media (max-width: 767px) {
+  .section-faq .section-deco-arcs {
+    width: 240px;
+    height: 240px;
+    opacity: 0.22;
+  }
+
+  .section-faq .section-deco-rings--faq {
+    width: 220px;
+    height: 220px;
+    top: -78px;
+    right: -78px;
+    opacity: 0.2;
+  }
+}
+
+/* --- 2. #overview: Ô KPI #1 (#stat-programs-card) nền Đậm Đại Dương #003242 (ô neo Bento) --- */
+#overview #stat-programs-card {
+  background: linear-gradient(135deg, #003242 0%, #004757 100%);
+  border-color: rgba(147, 243, 255, 0.24);
+  color: #ffffff;
+  box-shadow: 0 14px 32px -20px rgba(0, 50, 66, 0.55);
+}
+
+#overview #stat-programs-card:hover {
+  background: linear-gradient(135deg, #00394b 0%, #055264 100%);
+  border-color: rgba(147, 243, 255, 0.44);
+}
+
+#overview #stat-programs-card .stat-card__icon {
+  background: rgba(147, 243, 255, 0.12);
+  border-color: rgba(147, 243, 255, 0.28);
+  color: #93f3ff;
+}
+
+#overview #stat-programs-card .stat-card__label {
+  color: rgba(231, 253, 255, 0.84);
+}
+
+#overview #stat-programs-card .stat-card__value {
+  color: #ffffff;
+}
+
+#overview #stat-programs-card .u426-col {
+  color: #93f3ff;
+}
+
+#overview #stat-programs-card .u426-suf {
+  color: #ffffff;
+}
+
+/* 2 thẻ KPI còn lại giữ nền sáng sạch #FFFFFF / #E6F4F1 tạo tương phản rõ với ô neo #003242 */
+#overview .stat-card:nth-child(2) {
+  background: #ffffff;
+  border-color: rgba(0, 50, 66, 0.09);
+}
+
+#overview .stat-card:nth-child(3) {
+  background: #f5fbfb;
+  border-color: rgba(22, 138, 155, 0.14);
+}
+
+/* --- 3. #result-modal: Cụm Double-Pill [PDF | ✓ Khớp chính xác] tách biệt hình khối nút 14px --- */
+@keyframes resultVerifyDraw {
+  from {
+    stroke-dashoffset: 22;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+#result-modal .result-double-pill {
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 122, 91, 0.24);
+  background: #ffffff;
+  line-height: 1.25;
+  vertical-align: middle;
+}
+
+#result-modal .result-double-pill__fmt {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px 3px 10px;
+  background: #e6f4f1;
+  border-right: 1px solid rgba(0, 122, 91, 0.18);
+  color: #004757;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+#result-modal .result-double-pill__ver {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 11px 3px 9px;
+  background: #ffffff;
+  color: #007a5b;
+  font-size: 0.73rem;
+  font-weight: 650;
+  letter-spacing: 0.005em;
+}
+
+#result-modal .result-double-pill__check {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+#result-modal .result-double-pill__check path {
+  stroke-dasharray: 22;
+  stroke-dashoffset: 0;
+}
+
+#result-modal.is-open .result-double-pill__check path {
+  animation: resultVerifyDraw 280ms var(--ux-ease) 180ms both;
+}
+
+/* --- 4. #guide: Tonal Progression 3 bước (#FFFFFF -> #F4FBFC -> #E6F4F1) + điểm giao + crosshair --- */
+.u201-rail {
+  height: 36px;
+  margin-bottom: 10px;
+}
+
+.u201-rail .u201-cv {
+  height: 36px;
+}
+
+.u201-rail .u201-cross {
+  fill: none;
+  stroke: rgba(22, 138, 155, 0.52);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+
+.guide-grid .guide-card:nth-child(1) {
+  background: #ffffff;
+  border-color: rgba(0, 50, 66, 0.1);
+}
+
+.guide-grid .guide-card:nth-child(2) {
+  background: #f4fbfc;
+  border-color: rgba(22, 138, 155, 0.18);
+}
+
+.guide-grid .guide-card:nth-child(3) {
+  background: #e6f4f1;
+  border-color: rgba(22, 138, 155, 0.25);
+}
+
+/* --- 5. #contact: Hairline 1px cho danh sách Fanpage & 4 góc chữ L (┌ ┐ └ ┘) trên thẻ Hotline --- */
+.contact-card--fanpage .fanpage-list {
+  gap: 0;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 50, 66, 0.1);
+  overflow: hidden;
+}
+
+.contact-card--fanpage .fanpage-item + .fanpage-item {
+  border-top: 1px solid rgba(0, 50, 66, 0.1);
+}
+
+.contact-card--fanpage .fanpage-item__link {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 15px 18px;
+  box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contact-card--fanpage .fanpage-item__link:hover {
+    background: #f4fbfc;
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+.contact-card--highlight {
+  position: relative;
+}
+
+.contact-card--highlight .hotline-corner {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  z-index: 2;
+  border-color: rgba(147, 243, 255, 0.36);
+  border-style: solid;
+  border-width: 0;
+  transition: border-color 280ms var(--ux-ease), opacity 280ms var(--ux-ease);
+}
+
+.contact-card--highlight .hotline-corner--tl {
+  top: 14px;
+  left: 14px;
+  border-top-width: 1.25px;
+  border-left-width: 1.25px;
+}
+
+.contact-card--highlight .hotline-corner--tr {
+  top: 14px;
+  right: 14px;
+  border-top-width: 1.25px;
+  border-right-width: 1.25px;
+}
+
+.contact-card--highlight .hotline-corner--bl {
+  bottom: 14px;
+  left: 14px;
+  border-bottom-width: 1.25px;
+  border-left-width: 1.25px;
+}
+
+.contact-card--highlight .hotline-corner--br {
+  bottom: 14px;
+  right: 14px;
+  border-bottom-width: 1.25px;
+  border-right-width: 1.25px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contact-card--highlight:hover .hotline-corner {
+    border-color: rgba(147, 243, 255, 0.72);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-faq .section-deco-arcs,
+  .section-faq .section-deco-rings--faq,
+  .section-faq .faq-stage__node.is-pulsing,
+  #result-modal.is-open .result-double-pill__check path {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  #result-modal .result-double-pill__check path {
+    stroke-dashoffset: 0 !important;
+  }
+}
