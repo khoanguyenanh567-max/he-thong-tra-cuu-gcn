@@ -1573,15 +1573,35 @@
     );
 
     let visibleOrder = 0;
+    const animateNewlyExpanded = state._animateExpandedPrograms === true && !isReducedMotionPreferred();
+    state._animateExpandedPrograms = false;
+    let newlyRevealedIdx = 0;
+
     state.programs.forEach(function (prog) {
       const card = state.programCardMap.get(prog.id);
       if (!card) return;
+      const wasHidden = card.hidden;
       const isVisible = visibleIds.has(prog.id);
       card.hidden = !isVisible;
       if (isVisible) {
         visibleOrder += 1;
         const idxEl = card.querySelector('.program-card__index');
         if (idxEl) idxEl.textContent = '#' + String(visibleOrder).padStart(2, '0');
+        if (animateNewlyExpanded && wasHidden) {
+          const staggerIdx = Math.min(newlyRevealedIdx, 5);
+          newlyRevealedIdx += 1;
+          card.style.setProperty('--card-index', String(staggerIdx));
+          card.classList.remove('is-card-enter');
+          void card.offsetWidth;
+          card.classList.add('is-card-enter');
+          const clearExpandEnter = function () {
+            card.classList.remove('is-card-enter');
+            card.style.removeProperty('--card-index');
+            card.removeEventListener('animationend', clearExpandEnter);
+          };
+          card.addEventListener('animationend', clearExpandEnter);
+          window.setTimeout(clearExpandEnter, 680);
+        }
       }
     });
 
@@ -1590,11 +1610,22 @@
     if (els.programsDirectoryFooter && els.programsToggleMore) {
       if (!normQuery && filtered.length > INITIAL_VISIBLE_PROGRAMS) {
         els.programsDirectoryFooter.hidden = false;
-        els.programsToggleMore.textContent = state.showAllPrograms
+        const isExpanded = Boolean(state.showAllPrograms);
+        els.programsToggleMore.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+        els.programsToggleMore.classList.toggle('is-expanded', isExpanded);
+        const labelText = isExpanded
           ? 'Thu gọn danh sách'
           : 'Xem tất cả chương trình (' + filtered.length + ')';
+        const toggleLabelEl = els.programsToggleMore.querySelector('.btn-programs-toggle__label');
+        if (toggleLabelEl) {
+          toggleLabelEl.textContent = labelText;
+        } else {
+          els.programsToggleMore.textContent = labelText;
+        }
       } else {
         els.programsDirectoryFooter.hidden = true;
+        els.programsToggleMore.setAttribute('aria-expanded', 'false');
+        els.programsToggleMore.classList.remove('is-expanded');
       }
     }
 
@@ -5153,11 +5184,44 @@
       });
     }
 
+    const formProgramsLinks = document.querySelectorAll('a.form-label-link[href="#programs"]');
+    formProgramsLinks.forEach(function (linkEl) {
+      linkEl.addEventListener('click', function () {
+        if (typeof state.selectNavSection === 'function') {
+          state.selectNavSection('programs');
+        }
+        if (
+          state.programsLoaded &&
+          !state.showAllPrograms &&
+          state.programs.length > INITIAL_VISIBLE_PROGRAMS
+        ) {
+          state.showAllPrograms = true;
+          state._animateExpandedPrograms = true;
+          renderProgramsDirectory();
+          announceProgramsStatus('Đang hiển thị tất cả ' + state.programs.length + ' chương trình.');
+          if (typeof state.recalcLayout === 'function') {
+            window.requestAnimationFrame(state.recalcLayout);
+          }
+        }
+      });
+    });
+
     if (els.programsToggleMore) {
       els.programsToggleMore.addEventListener('click', function () {
         const wasShowingAll = state.showAllPrograms;
         state.showAllPrograms = !state.showAllPrograms;
+        if (state.showAllPrograms) {
+          state._animateExpandedPrograms = true;
+        }
         renderProgramsDirectory();
+        announceProgramsStatus(
+          state.showAllPrograms
+            ? 'Đang hiển thị tất cả ' + state.programs.length + ' chương trình.'
+            : 'Đã thu gọn danh sách chương trình.'
+        );
+        if (typeof state.recalcLayout === 'function') {
+          window.requestAnimationFrame(state.recalcLayout);
+        }
         if (wasShowingAll) {
           const sec = document.getElementById('programs');
           if (sec && typeof sec.scrollIntoView === 'function') {

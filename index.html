@@ -48,7 +48,7 @@
    rel="stylesheet"
  />
  <script>document.documentElement.classList.add('js');</script>
- <link rel="stylesheet" href="./styles.css?v=20261227-v65" />
+ <link rel="stylesheet" href="./styles.css?v=20261227-v66" />
 </head>
 <body>
  <noscript>
@@ -720,8 +720,17 @@
        </div>
 
        <div id="programs-directory-footer" class="directory-footer" hidden>
-         <button type="button" id="programs-toggle-more" class="btn-outline-md">
-           Xem tất cả chương trình
+         <button
+           type="button"
+           id="programs-toggle-more"
+           class="btn-outline-md btn-programs-toggle"
+           aria-expanded="false"
+           aria-controls="programs-directory-grid"
+         >
+           <span class="btn-programs-toggle__label">Xem tất cả chương trình</span>
+           <svg class="btn-programs-toggle__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+             <polyline points="6 9 12 15 18 9"></polyline>
+           </svg>
          </button>
        </div>
      </div>
@@ -1358,6 +1367,6 @@
  </button>
 
  <script src="./config.js?v=20261216" defer></script>
- <script src="./app.js?v=20261227-v65" defer></script>
+ <script src="./app.js?v=20261227-v66" defer></script>
 </body>
 </html>

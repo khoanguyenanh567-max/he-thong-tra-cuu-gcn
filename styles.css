@@ -17064,9 +17064,111 @@ html.nav-open {
   min-height: 44px;
 }
 
+/* 1. Chip [Xem tất cả chương trình] trên biểu mẫu: giữ chiều cao 28px đồng trục 0px với cột Họ tên,
+      vùng chạm ẩn ::before đạt chuẩn 44px và bỏ đường gạch chân thừa dưới viền bo tròn */
 .form-label-link {
-  min-height: 44px;
-  padding-block: 6px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(0, 71, 87, 0.34);
+  background: var(--color-surface-tint);
+  color: var(--pal-teal-dark);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  transition:
+    background-color 180ms var(--ux-ease),
+    border-color 180ms var(--ux-ease),
+    color 180ms var(--ux-ease),
+    transform 160ms var(--ux-ease);
+}
+
+.form-label-link::before {
+  content: '';
+  position: absolute;
+  inset: -8px -4px;
+}
+
+.form-label-link::after {
+  content: none !important;
+  display: none !important;
+}
+
+.form-label-link:hover {
+  background: var(--pal-ice);
+  border-color: var(--pal-teal-dark);
+  color: var(--pal-teal-dark);
+}
+
+.form-label-link:active {
+  transform: scale(0.97);
+}
+
+/* 2. Nút [Xem tất cả chương trình (N)] cuối danh mục (#programs-toggle-more / .btn-outline-md) */
+.btn-outline-md {
+  border: 1.5px solid rgba(0, 50, 66, 0.54);
+  background: var(--color-white);
+  color: var(--pal-deep);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 8px rgba(0, 50, 66, 0.05);
+}
+
+.btn-outline-md:hover:not(:disabled) {
+  border-color: var(--pal-teal-dark);
+  background: var(--pal-ice);
+  color: var(--pal-teal-dark);
+  box-shadow: 0 8px 20px -12px rgba(0, 71, 87, 0.28);
+}
+
+.btn-programs-toggle {
+  gap: 8px;
+  min-height: 48px;
+  padding: 11px 24px;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+
+.btn-programs-toggle__chevron {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  transition: transform 260ms var(--ux-spring);
+}
+
+.btn-programs-toggle.is-expanded .btn-programs-toggle__chevron,
+.btn-programs-toggle[aria-expanded='true'] .btn-programs-toggle__chevron {
+  transform: rotate(180deg);
+}
+
+@media (max-width: 767px) {
+  .form-label-link {
+    min-height: 28px;
+    height: 28px;
+    padding: 0 10px;
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .directory-footer .btn-programs-toggle {
+    width: 100%;
+    padding: 11px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form-label-link,
+  .btn-programs-toggle__chevron {
+    transition: none !important;
+  }
 }
 
 /* Giữ nút đóng Toast gọn 28×28px về thị giác nhưng vùng chạm đạt chuẩn 44×44px, căn giữa sát mép phải */
