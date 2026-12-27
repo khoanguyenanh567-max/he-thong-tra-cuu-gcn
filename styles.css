@@ -16950,7 +16950,15 @@ html {
 
 html.modal-open,
 html.nav-open {
-  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.site-header.is-nav-open {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
 }
 
 .modal-backdrop,
@@ -17061,12 +17069,21 @@ html.nav-open {
   padding-block: 6px;
 }
 
-/* Giữ nút đóng Toast gọn 28×28px về thị giác nhưng vùng chạm đạt chuẩn 44×44px */
+/* Giữ nút đóng Toast gọn 28×28px về thị giác nhưng vùng chạm đạt chuẩn 44×44px, căn giữa sát mép phải */
+.u435-t.toast {
+  padding-right: 52px;
+}
+
 .u435-t .u435-x {
-  position: relative;
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
   min-width: 44px;
   min-height: 44px;
-  margin: -8px -8px -8px 0;
+  margin: 0;
   background: transparent;
 }
 
