@@ -17171,6 +17171,62 @@ html.nav-open {
   }
 }
 
+/* ==========================================================================
+   V67 — Section Hỗ trợ người dùng (#faq): Căn chỉnh liền mạch thanh nhấn trái
+         ôm khít đường bo 16px của khung thẻ (0px thừa góc, 0px chồng viền)
+         và đồng trục biên trái danh sách thẻ với ô tìm kiếm trên Tablet
+   ========================================================================== */
+
+/* 1. Tắt pseudo ::before 3.5px gây đâm lồi khỏi góc bo 16px khi overflow: visible
+      và thay bằng dải inset box-shadow đồng màu viền, ôm khít 100% đường cong khung thẻ */
+.section-faq .faq-item::before {
+  content: none !important;
+  display: none !important;
+}
+
+@media (min-width: 1025px) {
+  .section-faq .faq-stage__list .faq-item {
+    box-shadow:
+      inset 0 0 0 0 transparent,
+      0 1px 2px rgba(20, 40, 61, 0.03);
+  }
+
+  .section-faq .faq-stage__list .faq-item.is-stage-active {
+    border-color: var(--pal-teal);
+    box-shadow:
+      inset 3.5px 0 0 0 var(--pal-teal),
+      0 12px 28px -18px rgba(0, 50, 66, 0.26);
+  }
+}
+
+@media (max-width: 1024px) {
+  /* Ẩn thanh ray phụ bên ngoài trên Tablet để không lặp 2 dải xanh và thẳng biên trái 0px với ô tìm kiếm */
+  .section-faq .faq-items-shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .section-faq .faq-rail {
+    display: none;
+  }
+
+  .section-faq .faq-item {
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow:
+      inset 0 0 0 0 transparent,
+      0 8px 22px -16px rgba(0, 18, 28, 0.45);
+  }
+
+  .section-faq .faq-item[open]:not(.is-closing),
+  .section-faq .faq-item.is-opening {
+    background: var(--color-surface-tint);
+    border-color: var(--pal-teal);
+    box-shadow:
+      inset 3.5px 0 0 0 var(--pal-teal),
+      0 10px 26px -16px rgba(0, 18, 28, 0.52);
+  }
+}
+
 /* Giữ nút đóng Toast gọn 28×28px về thị giác nhưng vùng chạm đạt chuẩn 44×44px, căn giữa sát mép phải */
 .u435-t.toast {
   padding-right: 52px;
