@@ -17533,16 +17533,21 @@ html.is-page-hidden #hero .hero-title__accent {
 }
 
 /* ==========================================================================
-   V68–V70 — Design DNA & Hệ thống Typography di động chuẩn MTX Finance (CHỈ MOBILE)
-   Phạm vi: Strictly <= 767px (giữ nguyên 100% Desktop >= 1025px & Tablet).
-   Thang chữ 6 bậc tỷ lệ MTX tối ưu tiếng Việt (Google Sans Flex):
-   H1 27–34px / H2 23–25px / H3 16.5–18px / Body 14.5px (lh 1.68–1.74) /
-   Meta 13px / Label 11px; 3 trọng lượng chuẩn (700/600/400) & bậc tương phản
-   opacity MTX (100% -> 78% -> 64% -> 62%, toàn bộ >= 4.94:1 WCAG AA).
+   V71 — Tái tạo toàn diện kiến trúc giao diện ĐIỆN THOẠI (MTX Finance DNA)
+   Phạm vi: Strictly <= 767px (tuyệt đối KHÔNG tác động Desktop & Tablet).
+   1. Thanh điều hướng di động 1 hàng gọn ~56px (giảm từ 82px) + Drawer MTX.
+   2. Hero nhỏ gọn đẩy đầu khung Tra cứu lên ngay màn hình đầu tiên.
+   3. Bỏ khung lồng kép rườm rà ở #lookup & gộp 3 ô #overview thành bảng
+      hairline liền khối chuẩn MTX Mobile Portal (.pt-card).
+   4. Thanh tìm kiếm #programs 1 hàng gọn (nút làm mới 48×48px) & thẻ gọn.
+   5. Quy trình 3 bước (#guide) dạng thanh trượt ngang scroll-snap chuẩn MTX
+      Section 5 (thẻ 82% + lộ mép bước tiếp theo, cắt ~65% chiều cao cuộn).
+   6. #faq tối bo 24px (giữ chuẩn v67 0px flush), #contact sạch khối,
+      Footer 2 cột liên kết gọn (~-38% chiều cao) & phản hồi chạm Animate UI.
    ========================================================================== */
 
 @media (max-width: 767px) {
-  /* --- 1. Lưới, Thang cơ sở & Kiểm soát xuống dòng tiếng Việt chuẩn MTX Mobile --- */
+  /* --- 1. Hệ biến màu, Lưới & Thang chữ 6 bậc chuẩn MTX Mobile --- */
   :root {
     --mob-ink-primary: var(--pal-deep);
     --mob-ink-secondary: #3b5963;
@@ -17556,7 +17561,7 @@ html.is-page-hidden #hero .hero-title__accent {
   body {
     font-size: 0.90625rem;
     font-weight: 400;
-    line-height: 1.68;
+    line-height: 1.66;
     letter-spacing: 0;
     hyphens: none;
     -webkit-hyphens: none;
@@ -17569,21 +17574,21 @@ html.is-page-hidden #hero .hero-title__accent {
   .section-programs,
   .section-guide,
   .section-contact {
-    padding: 68px 0;
+    padding: 52px 0;
   }
 
   .section-contact {
-    padding-bottom: 48px;
+    padding-bottom: 40px;
   }
 
   .section-programs .section-header,
   .section-guide .section-header,
   .section-faq .section-header,
   .section-contact .section-header {
-    margin-bottom: 36px;
+    margin-bottom: 26px;
   }
 
-  /* --- 2. Mobile Header Glass Morph (cuộn -> pill kính 16px) & Open Drawer Dark Bar --- */
+  /* --- 2. Header di động tinh gọn ~56px (bỏ divider thừa, 1 dòng org + 2 dòng system) & MTX Drawer --- */
   .site-header {
     position: fixed;
     top: 0;
@@ -17591,7 +17596,7 @@ html.is-page-hidden #hero .hero-title__accent {
     right: 0;
     margin-bottom: 0;
     padding:
-      calc(22px + env(safe-area-inset-top, 0px))
+      calc(20px + env(safe-area-inset-top, 0px))
       max(18px, calc(env(safe-area-inset-right, 0px) + 6px))
       0
       max(18px, calc(env(safe-area-inset-left, 0px) + 6px));
@@ -17612,34 +17617,57 @@ html.is-page-hidden #hero .hero-title__accent {
 
   .site-header .header-inner {
     top: 0;
-    min-height: 56px;
-    padding: 8px 12px;
+    min-height: 54px;
+    padding: 6px 10px;
+    gap: 8px;
     border-radius: 16px;
   }
 
   .site-header .brand {
     gap: 8px;
+    min-width: 0;
+  }
+
+  .site-header .brand-divider {
+    display: none;
+  }
+
+  .site-header .brand-picture {
+    padding: 2px 5px;
+    border-radius: 8px;
+  }
+
+  .site-header .brand-logo {
+    height: 22px;
+  }
+
+  .site-header .brand-text {
+    gap: 1px;
+    min-width: 0;
   }
 
   .site-header .brand-org {
     font-size: 0.5625rem;
     font-weight: 400;
-    line-height: 1.28;
-    letter-spacing: 0.012em;
-    opacity: 0.88;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    opacity: 0.84;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .site-header .brand-system {
-    font-size: 0.7rem;
+    font-size: 0.6875rem;
     font-weight: 700;
-    line-height: 1.24;
-    letter-spacing: 0.01em;
+    line-height: 1.22;
+    letter-spacing: 0.008em;
   }
 
   .site-header.is-scrolled .header-inner {
     top: 0;
-    min-height: 56px;
-    padding: 8px 14px;
+    min-height: 54px;
+    padding: 6px 12px;
     border-radius: 16px;
     background: rgba(255, 255, 255, 0.94);
     backdrop-filter: blur(20px) saturate(160%);
@@ -17647,14 +17675,13 @@ html.is-page-hidden #hero .hero-title__accent {
     border-color: rgba(0, 50, 66, 0.12);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.85),
-      0 18px 44px -26px rgba(0, 50, 66, 0.42);
+      0 16px 40px -24px rgba(0, 50, 66, 0.42);
   }
 
-  /* Khi mở menu di động: thanh đỉnh chuyển sang nền đậm đại dương (#003242) chuẩn MTX Drawer */
   .site-header.is-nav-open .header-inner {
     top: 0;
-    min-height: 56px;
-    padding: 8px 14px;
+    min-height: 54px;
+    padding: 6px 12px;
     border-radius: 16px;
     background: var(--pal-deep);
     backdrop-filter: none;
@@ -17664,14 +17691,10 @@ html.is-page-hidden #hero .hero-title__accent {
   }
 
   .site-header.is-nav-open .brand-picture {
-    padding: 3px 6px;
+    padding: 2px 5px;
     border-radius: 8px;
     background: rgba(255, 255, 255, 0.96);
     box-shadow: 0 2px 8px rgba(0, 20, 30, 0.24);
-  }
-
-  .site-header.is-nav-open .brand-divider {
-    background: linear-gradient(180deg, transparent, rgba(147, 243, 255, 0.34), transparent);
   }
 
   .site-header.is-nav-open .brand-org {
@@ -17691,14 +17714,14 @@ html.is-page-hidden #hero .hero-title__accent {
     background: var(--color-white);
   }
 
-  /* Drawer di động tràn gọn theo lề 12px chuẩn MTX: liên kết 15.5px 600/700 & CTA pill 48px */
+  /* Drawer di động tràn gọn theo lề 12px chuẩn MTX: danh sách hairline + CTA pill 48px */
   .site-nav {
-    top: calc(var(--nav-drawer-top, 84px) + 8px);
+    top: calc(var(--nav-drawer-top, 72px) + 8px);
     left: max(12px, env(safe-area-inset-left, 0px));
     right: max(12px, env(safe-area-inset-right, 0px));
     width: auto;
-    padding: 20px;
-    border-radius: 20px;
+    padding: 18px;
+    border-radius: 22px;
     background: var(--color-white);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
@@ -17724,7 +17747,7 @@ html.is-page-hidden #hero .hero-title__accent {
     border: 0;
     font-size: 0.96875rem;
     font-weight: 600;
-    line-height: 1.45;
+    line-height: 1.44;
     letter-spacing: 0.004em;
     color: var(--mob-ink-primary);
   }
@@ -17738,7 +17761,7 @@ html.is-page-hidden #hero .hero-title__accent {
   .site-header .site-nav .btn-nav-cta,
   .site-header.is-nav-open .site-nav .btn-nav-cta {
     width: 100%;
-    margin-top: 16px;
+    margin-top: 14px;
     min-height: 48px;
     padding: 12px 20px;
     border-radius: var(--radius-pill);
@@ -17750,12 +17773,12 @@ html.is-page-hidden #hero .hero-title__accent {
     justify-content: center;
   }
 
-  /* --- 3. Hero Section chuẩn tỷ lệ MTX (Display 700 nổi bật / Lead 400 dịu opacity 0.78 / Sublead 0.64) --- */
+  /* --- 3. Hero Section di động gọn gàng — kéo đầu khung Tra cứu lên ngay màn hình đầu tiên --- */
   #hero.hero-stage {
     margin-top: calc(12px + env(safe-area-inset-top, 0px));
     margin-left: max(12px, env(safe-area-inset-left, 0px));
     margin-right: max(12px, env(safe-area-inset-right, 0px));
-    padding: 118px 0 56px;
+    padding: 90px 0 34px;
     border-radius: 24px;
   }
 
@@ -17764,12 +17787,12 @@ html.is-page-hidden #hero .hero-title__accent {
   }
 
   #hero .hero-title {
-    gap: 8px;
-    margin-bottom: 22px;
+    gap: 6px;
+    margin-bottom: 14px;
   }
 
   #hero .hero-title__prefix {
-    font-size: clamp(0.95rem, 3.8vw, 1.12rem);
+    font-size: clamp(0.88rem, 3.6vw, 1.04rem);
     font-weight: 600;
     line-height: 1.24;
     letter-spacing: 0.055em;
@@ -17778,65 +17801,73 @@ html.is-page-hidden #hero .hero-title__accent {
   }
 
   #hero .hero-title__accent {
-    font-size: clamp(1.72rem, 7vw, 2.15rem);
+    font-size: clamp(1.66rem, 6.8vw, 2.08rem);
     font-weight: 700;
-    line-height: 1.16;
+    line-height: 1.15;
     letter-spacing: 0.008em;
     text-wrap: balance;
     overflow-wrap: break-word;
   }
 
   #hero .hero-description {
-    gap: 10px;
-    max-width: 33ch;
+    gap: 8px;
+    max-width: 34ch;
     margin-inline: auto;
   }
 
   #hero .hero-lead {
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
     font-weight: 400;
-    line-height: 1.72;
+    line-height: 1.66;
     letter-spacing: 0;
     color: var(--mob-dark-secondary);
     text-wrap: pretty;
   }
 
   #hero .hero-sublead {
-    font-size: 0.8125rem;
+    font-size: 0.78125rem;
     font-weight: 400;
-    line-height: 1.66;
+    line-height: 1.58;
     letter-spacing: 0;
     color: var(--mob-dark-muted);
     text-wrap: pretty;
   }
 
+  /* Ticker gọn kiểu MTX status pill, bỏ chiều cao dư thừa nhưng giữ vùng chạm >= 44px */
   #hero .hero-ticker {
-    margin-top: 24px;
+    margin-top: 18px;
     border-radius: 16px;
-    padding: 8px 12px;
+    padding: 7px 12px 4px;
+    gap: 2px;
     border-color: rgba(147, 243, 255, 0.22);
   }
 
   #hero .hero-ticker__label {
-    font-size: 0.6875rem;
+    font-size: 0.65625rem;
     font-weight: 600;
-    line-height: 1.36;
+    line-height: 1.3;
     letter-spacing: 0.08em;
-    color: rgba(231, 253, 255, 0.82);
+    color: rgba(231, 253, 255, 0.8);
+  }
+
+  #hero .hero-ticker__viewport {
+    height: 40px;
   }
 
   #hero .hero-ticker__item {
     min-width: 0;
+    min-height: 40px;
+    height: 40px;
     font-size: 0.8125rem;
     font-weight: 400;
-    line-height: 1.42;
+    line-height: 1.35;
     letter-spacing: 0;
   }
 
   #hero .hero-ticker__text {
     font-size: 0.8125rem;
     font-weight: 600;
-    line-height: 1.42;
+    line-height: 1.35;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -17844,7 +17875,7 @@ html.is-page-hidden #hero .hero-title__accent {
   }
 
   #hero .hero-actions {
-    margin-top: 24px;
+    margin-top: 16px;
   }
 
   #hero .u002-btn.btn-hero-cta {
@@ -17855,33 +17886,33 @@ html.is-page-hidden #hero .hero-title__accent {
     letter-spacing: 0.008em;
   }
 
-  /* --- 4. Thang tiêu đề & văn bản 6 bậc chuẩn MTX (H2 23–25px / Body 14.5px / Label 11px) --- */
+  /* --- 4. Thang tiêu đề Section chuẩn MTX Mobile (H2 22–25px / Subtitle 14.5px / Label 11px) --- */
   .section-eyebrow {
     font-size: 0.6875rem;
     font-weight: 600;
     line-height: 1.36;
     letter-spacing: 0.08em;
     padding: 4px 11px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
 
   .section-title,
   .section-guide .section-title,
   .section-programs .section-title {
-    font-size: clamp(1.42rem, 5.8vw, 1.58rem);
+    font-size: clamp(1.38rem, 5.6vw, 1.54rem);
     font-weight: 700;
     line-height: 1.18;
     letter-spacing: 0.002em;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     white-space: normal;
     text-wrap: balance;
     overflow-wrap: break-word;
   }
 
   .section-subtitle {
-    font-size: 0.90625rem;
+    font-size: 0.875rem;
     font-weight: 400;
-    line-height: 1.68;
+    line-height: 1.66;
     letter-spacing: 0;
     color: var(--mob-ink-secondary);
     max-width: 36ch;
@@ -17896,25 +17927,36 @@ html.is-page-hidden #hero .hero-title__accent {
     color: rgba(231, 253, 255, 0.74);
   }
 
-  /* --- 5. Khung Tra cứu (#lookup) & Dải KPI (#overview) chuẩn MTX Mobile Portal --- */
+  /* --- 5. Khung Tra cứu (#lookup) 1 lớp sắc nét & Bảng tóm tắt KPI (#overview) liền khối chuẩn MTX --- */
   .section-lookup {
-    padding: 28px 0 18px;
+    padding: 18px 0 12px;
   }
 
+  /* Gỡ khung lồng kép ngoài trên di động để tối đa chiều rộng ô nhập và bớt nặng thị giác */
   .section-lookup .lookup-frame {
-    padding: 8px;
-    border-radius: 26px;
-    box-shadow: 0 20px 44px -28px rgba(0, 50, 66, 0.22);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .section-lookup .lookup-frame__backdrop {
+    display: none;
   }
 
   .section-lookup .lookup-card {
-    padding: 0 20px 24px;
-    border-radius: 18px;
+    padding: 0 18px 22px;
+    border-radius: 24px;
+    border: 1px solid rgba(0, 50, 66, 0.14);
+    box-shadow:
+      0 2px 6px rgba(0, 50, 66, 0.04),
+      0 20px 44px -26px rgba(0, 50, 66, 0.24);
   }
 
   .section-lookup .lookup-card__header {
-    margin: 0 -20px 22px;
-    padding: 20px 66px 18px 20px;
+    margin: 0 -18px 20px;
+    padding: 18px 64px 16px 18px;
   }
 
   .section-lookup .lookup-card__kicker {
@@ -17922,46 +17964,57 @@ html.is-page-hidden #hero .hero-title__accent {
     font-weight: 600;
     line-height: 1.36;
     letter-spacing: 0.075em;
-    padding: 4px 11px;
-    margin-bottom: 8px;
+    padding: 3px 10px;
+    margin-bottom: 6px;
     color: rgba(231, 253, 255, 0.84);
   }
 
   .section-lookup .lookup-card__title {
-    font-size: 1.15rem;
+    font-size: 1.125rem;
     font-weight: 700;
-    line-height: 1.22;
+    line-height: 1.24;
     letter-spacing: 0.008em;
     text-wrap: balance;
   }
 
   .section-lookup .lookup-card__header .btn-icon-subtle {
-    right: 14px;
+    right: 12px;
     width: 44px;
     height: 44px;
     border-radius: 12px;
   }
 
   .section-lookup .lookup-form {
-    gap: 22px;
+    gap: 18px;
   }
 
   .section-lookup .lookup-form__fields {
-    gap: 20px;
+    gap: 16px;
+  }
+
+  /* Giữ nhãn Bước 1 & nút "Xem tất cả chương trình" gọn trên 1 hàng duy nhất */
+  .section-lookup .form-label-row {
+    flex-wrap: nowrap;
+    gap: 8px;
+    align-items: center;
   }
 
   .section-lookup .form-label {
-    font-size: 0.875rem;
+    min-width: 0;
+    gap: 7px;
+    font-size: 0.84375rem;
     font-weight: 600;
-    line-height: 1.4;
+    line-height: 1.35;
     letter-spacing: 0.004em;
     color: var(--mob-ink-primary);
   }
 
   .section-lookup .form-label-link {
-    font-size: 0.75rem;
+    flex-shrink: 0;
+    padding: 0 9px;
+    font-size: 0.71875rem;
     font-weight: 600;
-    letter-spacing: 0.004em;
+    letter-spacing: 0.002em;
   }
 
   /* Giữ 16px chuẩn cho input/select để tránh tự phóng to trên iOS Safari */
@@ -17976,7 +18029,7 @@ html.is-page-hidden #hero .hero-title__accent {
   .section-lookup .form-error {
     font-size: 0.8125rem;
     font-weight: 600;
-    line-height: 1.52;
+    line-height: 1.5;
   }
 
   .section-lookup .btn-submit {
@@ -17987,24 +18040,41 @@ html.is-page-hidden #hero .hero-title__accent {
     letter-spacing: 0.01em;
   }
 
+  /* Gộp 3 thẻ #overview thành 1 bảng trắng hairline gọn kiểu MTX .pt-card (giảm ~80px chiều cao thừa) */
   .section-stats-band {
-    padding: 12px 0 8px;
+    padding: 8px 0 18px;
   }
 
   #overview .stats-panel {
-    padding: 10px;
-    border-radius: 22px;
+    padding: 0;
+    border-radius: 20px;
+    background: var(--color-white);
+    border: 1px solid rgba(0, 50, 66, 0.11);
+    box-shadow: 0 12px 30px -22px rgba(0, 50, 66, 0.18);
+    overflow: hidden;
+  }
+
+  #overview .stats-panel__pattern {
+    display: none;
   }
 
   #overview .stats-grid {
     grid-template-columns: 1fr;
-    gap: 10px;
+    gap: 0;
   }
 
-  #overview .stat-card {
-    padding: 14px 16px;
-    border-radius: 16px;
+  #overview .stat-card,
+  #overview #stat-programs-card {
+    padding: 13px 16px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
     gap: 12px;
+  }
+
+  #overview .stat-card + .stat-card {
+    border-top: 1px solid rgba(0, 50, 66, 0.08);
   }
 
   #overview .stat-card:nth-child(3) {
@@ -18012,22 +18082,21 @@ html.is-page-hidden #hero .hero-title__accent {
   }
 
   #overview .stat-card__icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
   }
 
-  /* Phân tầng KPI chuẩn MTX .pt-card: nhãn 11px dịu + số liệu 15px 700 tabular-nums nổi bật */
   #overview .stat-card__label {
     font-size: 0.6875rem;
     font-weight: 600;
-    line-height: 1.36;
-    letter-spacing: 0.065em;
+    line-height: 1.34;
+    letter-spacing: 0.06em;
     color: var(--mob-ink-muted);
   }
 
   #overview .stat-card__value {
-    font-size: 0.9375rem;
+    font-size: 0.90625rem;
     font-weight: 700;
     line-height: 1.34;
     letter-spacing: 0.002em;
@@ -18036,29 +18105,58 @@ html.is-page-hidden #hero .hero-title__accent {
   }
 
   .overview-health-notice {
+    margin: 0;
+    padding: 12px 16px;
+    border: 0;
+    border-top: 1px solid rgba(0, 50, 66, 0.08);
+    border-radius: 0;
     font-size: 0.8125rem;
     font-weight: 400;
-    line-height: 1.62;
+    line-height: 1.58;
     color: var(--mob-ink-secondary);
   }
 
-  /* --- 6. Danh mục (#programs), Quy trình (#guide) & Liên hệ (#contact) chuẩn MTX Card Hierarchy --- */
-  .programs-grid,
-  .guide-grid,
-  .contact-grid {
-    gap: 18px;
+  /* --- 6. Danh mục (#programs): Toolbar 1 hàng gọn (ô tìm kiếm + nút làm mới vuông 48×48px) --- */
+  .section-programs .directory-toolbar {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
   }
 
-  .directory-search__input,
-  #programs-directory-refresh {
+  .section-programs .directory-search {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .directory-search__input {
     border-radius: 14px;
     min-height: 48px;
   }
 
+  #programs-directory-refresh {
+    flex: 0 0 48px;
+    width: 48px;
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0;
+    border-radius: 14px;
+    justify-content: center;
+  }
+
+  #programs-directory-refresh span {
+    display: none;
+  }
+
+  .programs-grid {
+    gap: 12px;
+  }
+
   .program-card {
-    padding: 20px;
-    border-radius: 20px;
-    gap: 14px;
+    padding: 16px;
+    border-radius: 18px;
+    gap: 12px;
   }
 
   .program-card__index,
@@ -18072,7 +18170,7 @@ html.is-page-hidden #hero .hero-title__accent {
   }
 
   .program-card__title {
-    font-size: 1rem;
+    font-size: 0.96875rem;
     font-weight: 700;
     line-height: 1.4;
     letter-spacing: 0.003em;
@@ -18084,7 +18182,7 @@ html.is-page-hidden #hero .hero-title__accent {
   .program-card__footer {
     font-size: 0.8125rem;
     font-weight: 600;
-    line-height: 1.4;
+    line-height: 1.38;
   }
 
   /* Nút mũi tên vuông bo 12px (40×40px) đặc trưng MTX Service Card */
@@ -18108,9 +18206,36 @@ html.is-page-hidden #hero .hero-title__accent {
     letter-spacing: 0.008em;
   }
 
-  .guide-card {
-    padding: 24px 20px;
-    border-radius: 20px;
+  /* --- 7. Quy trình 3 bước (#guide): Carousel trượt ngang Scroll-Snap chuẩn MTX Section 5 --- */
+  #guide-grid.guide-grid {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 12px;
+    overflow-x: auto;
+    overflow-y: visible;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 20px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin-inline: -20px;
+    padding: 4px 20px 14px;
+  }
+
+  #guide-grid.guide-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  #guide-grid .guide-card {
+    flex: 0 0 82%;
+    min-width: 264px;
+    max-width: 316px;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    padding: 22px 18px 20px;
+    border-radius: 22px;
+    box-shadow: 0 12px 28px -22px rgba(0, 50, 66, 0.22);
   }
 
   .guide-step-num {
@@ -18122,34 +18247,115 @@ html.is-page-hidden #hero .hero-title__accent {
   }
 
   .guide-card__title {
-    font-size: 1.0625rem;
+    font-size: 1.03125rem;
     font-weight: 700;
     line-height: 1.28;
     letter-spacing: 0.003em;
     color: var(--mob-ink-primary);
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     text-wrap: balance;
   }
 
   .guide-card__desc {
-    font-size: 0.90625rem;
+    flex: 1 1 auto;
+    font-size: 0.875rem;
     font-weight: 400;
-    line-height: 1.68;
+    line-height: 1.66;
     letter-spacing: 0;
     color: var(--mob-ink-secondary);
-    margin-bottom: 20px;
+    margin-bottom: 18px;
     text-wrap: pretty;
   }
 
   .guide-card__tag {
+    margin-top: auto;
     font-size: 0.78125rem;
     font-weight: 600;
     line-height: 1.4;
   }
 
-  .contact-card {
-    padding: 24px 20px;
+  /* --- 8. Hỗ trợ người dùng (#faq): Dark Inset Panel 24px (giữ chuẩn v67 0px flush & viền cong) --- */
+  .section-faq {
+    padding: 48px 0 44px;
     border-radius: 24px;
+  }
+
+  .section-faq > .container {
+    padding-inline: 16px;
+  }
+
+  .section-faq .faq-search__input {
+    font-size: 1rem;
+    font-weight: 400;
+    min-height: 48px;
+    border-radius: 14px;
+  }
+
+  .section-faq .faq-items-stack {
+    gap: 10px;
+  }
+
+  .section-faq .faq-question {
+    min-height: 54px;
+    padding: 15px 16px;
+    font-size: 0.90625rem;
+    font-weight: 600;
+    line-height: 1.46;
+    letter-spacing: 0.003em;
+    overflow-wrap: break-word;
+  }
+
+  .section-faq .faq-answer {
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.7;
+    letter-spacing: 0;
+    color: #2e4c56;
+    text-wrap: pretty;
+  }
+
+  .section-faq .faq-answer__inner {
+    padding: 2px 16px 18px;
+  }
+
+  .section-faq .faq-note-card {
+    border-radius: 18px;
+    padding: 18px;
+  }
+
+  .section-faq .faq-note-card__body h3 {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.38;
+    margin-bottom: 6px;
+  }
+
+  .section-faq .faq-note-card__body p {
+    font-size: 0.84375rem;
+    font-weight: 400;
+    line-height: 1.66;
+    color: rgba(231, 253, 255, 0.74);
+  }
+
+  /* --- 9. Thông tin liên hệ (#contact): Thẻ Fanpage trắng phẳng + Hotline Dark CTA Panel chuẩn MTX --- */
+  .contact-grid {
+    gap: 14px;
+  }
+
+  .contact-card {
+    padding: 22px 18px;
+    border-radius: 22px;
+  }
+
+  .contact-card--fanpage {
+    background: var(--color-white);
+    border: 1px solid rgba(0, 50, 66, 0.1);
+    box-shadow: 0 12px 30px -24px rgba(0, 50, 66, 0.18);
+  }
+
+  .contact-card--highlight {
+    border-radius: 24px;
+    padding: 24px 18px;
   }
 
   .contact-card__tag {
@@ -18160,18 +18366,18 @@ html.is-page-hidden #hero .hero-title__accent {
   }
 
   .contact-card__title {
-    font-size: 1.125rem;
+    font-size: 1.09375rem;
     font-weight: 700;
     line-height: 1.26;
     letter-spacing: 0.003em;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     text-wrap: balance;
   }
 
   .contact-card__desc {
-    font-size: 0.90625rem;
+    font-size: 0.875rem;
     font-weight: 400;
-    line-height: 1.68;
+    line-height: 1.66;
     letter-spacing: 0;
     color: var(--mob-ink-secondary);
     text-wrap: pretty;
@@ -18182,15 +18388,15 @@ html.is-page-hidden #hero .hero-title__accent {
   }
 
   .contact-card--fanpage .fanpage-item__link {
-    min-height: 58px;
-    padding: 14px 16px;
-    gap: 12px;
+    min-height: 56px;
+    padding: 12px 14px;
+    gap: 10px;
   }
 
   .fanpage-item__name {
-    font-size: 0.90625rem;
+    font-size: 0.875rem;
     font-weight: 600;
-    line-height: 1.44;
+    line-height: 1.42;
     letter-spacing: 0.003em;
     color: var(--mob-ink-primary);
     overflow-wrap: break-word;
@@ -18198,7 +18404,7 @@ html.is-page-hidden #hero .hero-title__accent {
 
   .hotline-person {
     gap: 6px;
-    margin-bottom: 22px;
+    margin-bottom: 20px;
   }
 
   .hotline-person__name {
@@ -18212,7 +18418,7 @@ html.is-page-hidden #hero .hero-title__accent {
   .hotline-person__org {
     font-size: 0.8125rem;
     font-weight: 400;
-    line-height: 1.62;
+    line-height: 1.6;
     letter-spacing: 0;
     color: rgba(231, 253, 255, 0.72);
   }
@@ -18234,72 +18440,9 @@ html.is-page-hidden #hero .hero-title__accent {
     letter-spacing: 0.008em;
   }
 
-  /* --- 7. Section Hỗ trợ người dùng (#faq): câu hỏi 600 rõ trục, câu trả lời 14.5px / 1.72 thoáng --- */
-  .section-faq {
-    padding: 60px 0;
-    border-radius: 24px;
-  }
-
-  .section-faq > .container {
-    padding-inline: 16px;
-  }
-
-  .section-faq .faq-search__input {
-    font-size: 1rem;
-    font-weight: 400;
-    min-height: 48px;
-    border-radius: 14px;
-  }
-
-  .section-faq .faq-items-stack {
-    gap: 12px;
-  }
-
-  .section-faq .faq-question {
-    min-height: 56px;
-    padding: 16px 18px;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    line-height: 1.46;
-    letter-spacing: 0.003em;
-    overflow-wrap: break-word;
-  }
-
-  .section-faq .faq-answer {
-    font-size: 0.90625rem;
-    font-weight: 400;
-    line-height: 1.72;
-    letter-spacing: 0;
-    color: #2e4c56;
-    text-wrap: pretty;
-  }
-
-  .section-faq .faq-answer__inner {
-    padding: 2px 18px 20px;
-  }
-
-  .section-faq .faq-note-card {
-    border-radius: 20px;
-    padding: 20px;
-  }
-
-  .section-faq .faq-note-card__body h3 {
-    font-size: 0.96875rem;
-    font-weight: 700;
-    line-height: 1.38;
-    margin-bottom: 8px;
-  }
-
-  .section-faq .faq-note-card__body p {
-    font-size: 0.84375rem;
-    font-weight: 400;
-    line-height: 1.68;
-    color: rgba(231, 253, 255, 0.74);
-  }
-
-  /* --- 8. Floating Dark Pill Bottom Dock (chuyển thể từ .pt-tabs trên MTX Mobile) --- */
+  /* --- 10. Floating Dark Pill Bottom Dock (chuyển thể từ .pt-tabs trên MTX Mobile) --- */
   .mobile-dock {
-    min-height: 62px;
+    min-height: 60px;
     padding: 5px;
     border-radius: 22px;
     background: rgba(0, 50, 66, 0.94);
@@ -18314,7 +18457,7 @@ html.is-page-hidden #hero .hero-title__accent {
   .mobile-dock__item {
     min-height: 48px;
     border-radius: 16px;
-    color: rgba(231, 253, 255, 0.72);
+    color: rgba(231, 253, 255, 0.74);
     font-size: 0.65625rem;
     font-weight: 600;
     letter-spacing: 0.004em;
@@ -18331,29 +18474,35 @@ html.is-page-hidden #hero .hero-title__accent {
     color: var(--pal-cyan-bright);
   }
 
-  /* --- 9. Inset Rounded Footer chuẩn MTX (28px radius, nhãn 11px 0.09em / link 14px 400 / legal 12px) --- */
+  /* --- 11. Inset Rounded Footer 2 cột gọn gàng (giảm ~38% chiều cao cuộn thừa) --- */
   .site-footer {
     margin:
-      12px
+      10px
       max(12px, env(safe-area-inset-right, 0px))
-      calc(96px + env(safe-area-inset-bottom, 0px))
+      calc(92px + env(safe-area-inset-bottom, 0px))
       max(12px, env(safe-area-inset-left, 0px));
-    padding: 40px 0 24px;
+    padding: 32px 0 22px;
     border-radius: 28px;
   }
 
   .site-footer .container {
-    padding-inline: 20px;
+    padding-inline: 18px;
   }
 
   .footer-inner {
-    grid-template-columns: 1fr;
-    gap: 28px;
-    padding-bottom: 26px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 22px 16px;
+    padding-bottom: 22px;
+  }
+
+  .footer-brand {
+    grid-column: 1 / -1;
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(147, 243, 255, 0.12);
   }
 
   .footer-org {
-    font-size: 0.96875rem;
+    font-size: 0.9375rem;
     font-weight: 700;
     line-height: 1.4;
     letter-spacing: 0.004em;
@@ -18361,9 +18510,9 @@ html.is-page-hidden #hero .hero-title__accent {
   }
 
   .footer-desc {
-    font-size: 0.875rem;
+    font-size: 0.84375rem;
     font-weight: 400;
-    line-height: 1.68;
+    line-height: 1.64;
     letter-spacing: 0;
     color: rgba(231, 253, 255, 0.72);
     max-width: 34ch;
@@ -18375,23 +18524,40 @@ html.is-page-hidden #hero .hero-title__accent {
     font-weight: 700;
     line-height: 1.36;
     letter-spacing: 0.09em;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
     opacity: 0.88;
   }
 
   .footer-links a {
-    font-size: 0.875rem;
+    min-height: 44px;
+    padding-block: 6px;
+    font-size: 0.8125rem;
     font-weight: 400;
-    line-height: 1.45;
+    line-height: 1.4;
     color: rgba(231, 253, 255, 0.9);
   }
 
   .footer-bottom {
-    padding-top: 20px;
+    padding-top: 18px;
     font-size: 0.75rem;
     font-weight: 400;
-    line-height: 1.67;
+    line-height: 1.64;
     color: var(--mob-dark-fine);
+  }
+
+  /* --- 12. Phản hồi chạm xúc giác Animate UI (spring press, không lạm dụng hover trên cảm ứng) --- */
+  .program-card:active,
+  .contact-card--fanpage .fanpage-item__link:active,
+  .section-faq .faq-question:active {
+    transform: scale(0.985);
+  }
+
+  .section-lookup .btn-submit:active:not(:disabled):not(.is-disabled-soft),
+  .directory-footer .btn-programs-toggle:active,
+  .btn-hotline-call:active,
+  .u008-copy.btn-hotline-copy:active,
+  .site-nav .btn-nav-cta:active {
+    transform: scale(0.97);
   }
 }
 
@@ -18420,7 +18586,7 @@ html.is-page-hidden #hero .hero-title__accent {
   #result-modal .modal-message {
     font-size: 0.90625rem;
     font-weight: 400;
-    line-height: 1.68;
+    line-height: 1.66;
     color: var(--mob-ink-primary);
   }
 
@@ -18430,13 +18596,13 @@ html.is-page-hidden #hero .hero-title__accent {
   #result-modal .result-suggestions__warning {
     font-size: 0.8125rem;
     font-weight: 400;
-    line-height: 1.64;
+    line-height: 1.62;
     color: var(--mob-ink-secondary);
   }
 
   #result-modal .result-summary__row {
     font-size: 0.8125rem;
-    line-height: 1.56;
+    line-height: 1.54;
   }
 
   #result-modal .result-item {
@@ -18459,16 +18625,16 @@ html.is-page-hidden #hero .hero-title__accent {
 
 @media (max-width: 480px) {
   #hero.hero-stage {
-    padding-top: 116px;
-    padding-bottom: 50px;
+    padding-top: 86px;
+    padding-bottom: 30px;
   }
 
   #hero .hero-title__prefix {
-    font-size: clamp(0.9rem, 3.7vw, 1.02rem);
+    font-size: clamp(0.84rem, 3.6vw, 0.98rem);
   }
 
   #hero .hero-title__accent {
-    font-size: clamp(1.62rem, 6.8vw, 1.94rem);
+    font-size: clamp(1.56rem, 6.6vw, 1.88rem);
   }
 }
 
@@ -18482,20 +18648,53 @@ html.is-page-hidden #hero .hero-title__accent {
   }
 
   #hero .hero-title__accent {
-    font-size: 1.52rem;
+    font-size: 1.46rem;
   }
 
   .section-title,
   .section-guide .section-title,
   .section-programs .section-title {
-    font-size: 1.32rem;
+    font-size: 1.28rem;
+  }
+
+  #guide-grid.guide-grid {
+    margin-inline: -16px;
+    padding: 4px 16px 14px;
+  }
+
+  #guide-grid .guide-card {
+    flex-basis: 85%;
+    min-width: 248px;
+  }
+
+  .section-lookup .form-label-row {
+    flex-wrap: wrap;
   }
 
   .guide-card__desc,
   .contact-card__desc,
   .section-faq .faq-answer,
   .section-subtitle {
-    font-size: 0.875rem;
-    line-height: 1.66;
+    font-size: 0.84375rem;
+    line-height: 1.64;
+  }
+}
+
+@media (max-width: 349px) {
+  .footer-inner {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .program-card:active,
+  .contact-card--fanpage .fanpage-item__link:active,
+  .section-faq .faq-question:active,
+  .section-lookup .btn-submit:active,
+  .directory-footer .btn-programs-toggle:active,
+  .btn-hotline-call:active,
+  .u008-copy.btn-hotline-copy:active,
+  .site-nav .btn-nav-cta:active {
+    transform: none !important;
   }
 }
