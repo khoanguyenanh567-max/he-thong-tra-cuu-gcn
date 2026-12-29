@@ -4563,9 +4563,10 @@
         els.header.classList.remove('is-scroll-hidden');
         document.documentElement.classList.remove('header-is-hidden');
       }
+      els.header.classList.add('is-nav-open');
       const headerBox = els.header.querySelector('.header-inner') || els.header;
-      const headerTopOffset = parseFloat(window.getComputedStyle(els.header).top) || 0;
-      const headerBottom = Math.max(58, Math.round((headerBox.offsetHeight || 64) + headerTopOffset));
+      const headerRect = headerBox.getBoundingClientRect();
+      const headerBottom = Math.max(58, Math.ceil(headerRect.bottom));
       document.documentElement.style.setProperty('--nav-drawer-top', headerBottom + 'px');
     }
     if (state.navBackdropTimer) {
